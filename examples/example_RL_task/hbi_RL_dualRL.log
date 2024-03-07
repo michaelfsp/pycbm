@@ -1,1 +1,120 @@
-{"payload":{"allShortcutsEnabled":false,"fileTree":{"example_RL_task":{"items":[{"name":"all_data.mat","path":"example_RL_task/all_data.mat","contentType":"file"},{"name":"hbi_RL_dualRL.log","path":"example_RL_task/hbi_RL_dualRL.log","contentType":"file"},{"name":"hbi_RL_dualRL.mat","path":"example_RL_task/hbi_RL_dualRL.mat","contentType":"file"},{"name":"hbi_RL_dualRL_null.log","path":"example_RL_task/hbi_RL_dualRL_null.log","contentType":"file"},{"name":"hbi_RL_dualRL_null.mat","path":"example_RL_task/hbi_RL_dualRL_null.mat","contentType":"file"},{"name":"lap_RL.mat","path":"example_RL_task/lap_RL.mat","contentType":"file"},{"name":"lap_dualRL.mat","path":"example_RL_task/lap_dualRL.mat","contentType":"file"},{"name":"model_RL.m","path":"example_RL_task/model_RL.m","contentType":"file"},{"name":"model_dualRL.m","path":"example_RL_task/model_dualRL.m","contentType":"file"}],"totalCount":9},"":{"items":[{"name":"codes","path":"codes","contentType":"directory"},{"name":"example_2step_task","path":"example_2step_task","contentType":"directory"},{"name":"example_RL_task","path":"example_RL_task","contentType":"directory"},{"name":"README.md","path":"README.md","contentType":"file"},{"name":"license","path":"license","contentType":"file"},{"name":"manual.html","path":"manual.html","contentType":"file"},{"name":"manual.pdf","path":"manual.pdf","contentType":"file"}],"totalCount":7}},"fileTreeProcessingTime":6.470638,"foldersToFetch":[],"repo":{"id":145880863,"defaultBranch":"master","name":"cbm","ownerLogin":"payampiray","currentUserCanPush":false,"isFork":false,"isEmpty":false,"createdAt":"2018-08-23T16:36:33.000Z","ownerAvatar":"https://avatars.githubusercontent.com/u/20888496?v=4","public":true,"private":false,"isOrgOwned":false},"symbolsExpanded":false,"treeExpanded":true,"refInfo":{"name":"master","listCacheKey":"v0:1535042194.0","canEdit":false,"refType":"branch","currentOid":"11b5ad6dbcb0475b49564f8888515a6c06a76f18"},"path":"example_RL_task/hbi_RL_dualRL.log","currentUser":null,"blob":{"rawLines":["cbm_hbi                                           22-Aug-2018 11:40:34","Running hierarchical bayesian inference (HBI)...","","HBI has been initialized according to","\tlap_RL.mat [for model 1]","\tlap_dualRL.mat [for model 2]"," ","Number of samples: 40","Number of models: 2","======================================================================","Iteration 01","Iteration 02","\tmodel frequencies (percent)","\tmodel 1: 50.5| model 2: 49.5| ","                                                           dL:    6.62","                                                           dm:   49.48","                                                           dx:    0.22","Iteration 03","\tmodel frequencies (percent)","\tmodel 1: 48.6| model 2: 51.4| ","                                                           dL:    2.14","                                                           dm:    1.91","                                                           dx:    0.12","Iteration 04","\tmodel frequencies (percent)","\tmodel 1: 46.3| model 2: 53.7| ","                                                           dL:    3.09","                                                           dm:    2.30","                                                           dx:    0.13","Iteration 05","\tmodel frequencies (percent)","\tmodel 1: 43.3| model 2: 56.7| ","                                                           dL:    4.28","                                                           dm:    3.04","                                                           dx:    0.16","Iteration 06","\tmodel frequencies (percent)","\tmodel 1: 39.4| model 2: 60.6| ","                                                           dL:    4.91","                                                           dm:    3.84","                                                           dx:    0.18","Iteration 07","\tmodel frequencies (percent)","\tmodel 1: 35.6| model 2: 64.4| ","                                                           dL:    4.10","                                                           dm:    3.81","                                                           dx:    0.17","Iteration 08","\tmodel frequencies (percent)","\tmodel 1: 32.7| model 2: 67.3| ","                                                           dL:    3.42","                                                           dm:    2.93","                                                           dx:    0.15","Iteration 09","\tmodel frequencies (percent)","\tmodel 1: 31.2| model 2: 68.8| ","                                                           dL:    2.08","                                                           dm:    1.47","                                                           dx:    0.11","Iteration 10","\tmodel frequencies (percent)","\tmodel 1: 30.5| model 2: 69.5| ","                                                           dL:    1.40","                                                           dm:    0.72","                                                           dx:    0.12","Iteration 11","\tmodel frequencies (percent)","\tmodel 1: 30.0| model 2: 70.0| ","                                                           dL:    0.99","                                                           dm:    0.53","                                                           dx:    0.10","Iteration 12","\tmodel frequencies (percent)","\tmodel 1: 29.6| model 2: 70.4| ","                                                           dL:    0.65","                                                           dm:    0.34","                                                           dx:    0.08","Iteration 13","\tmodel frequencies (percent)","\tmodel 1: 29.4| model 2: 70.6| ","                                                           dL:    0.44","                                                           dm:    0.21","                                                           dx:    0.06","Iteration 14","\tmodel frequencies (percent)","\tmodel 1: 29.3| model 2: 70.7| ","                                                           dL:    0.30","                                                           dm:    0.13","                                                           dx:    0.04","Iteration 15","\tmodel frequencies (percent)","\tmodel 1: 29.2| model 2: 70.8| ","                                                           dL:    0.21","                                                           dm:    0.07","                                                           dx:    0.03","Iteration 16","\tmodel frequencies (percent)","\tmodel 1: 29.2| model 2: 70.8| ","                                                           dL:    0.15","                                                           dm:    0.04","                                                           dx:    0.02","Iteration 17","\tmodel frequencies (percent)","\tmodel 1: 29.1| model 2: 70.9| ","                                                           dL:    0.11","                                                           dm:    0.02","                                                           dx:    0.01","Iteration 18","\tmodel frequencies (percent)","\tmodel 1: 29.1| model 2: 70.9| ","                                                           dL:    0.08","                                                           dm:    0.01","                                                           dx:    0.01","Iteration 19","\tmodel frequencies (percent)","\tmodel 1: 29.1| model 2: 70.9| ","                                                           dL:    0.06","                                                           dm:    0.00","                                                           dx:    0.01","                                                          Converged :]"],"stylingDirectives":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"csv":null,"csvError":null,"dependabotInfo":{"showConfigurationBanner":false,"configFilePath":null,"networkDependabotPath":"/payampiray/cbm/network/updates","dismissConfigurationNoticePath":"/settings/dismiss-notice/dependabot_configuration_notice","configurationNoticeDismissed":null},"displayName":"hbi_RL_dualRL.log","displayUrl":"https://github.com/payampiray/cbm/blob/master/example_RL_task/hbi_RL_dualRL.log?raw=true","headerInfo":{"blobSize":"5.45 KB","deleteTooltip":"You must be signed in to make or propose changes","editTooltip":"You must be signed in to make or propose changes","deleteInfo":{"deleteTooltip":"You must be signed in to make or propose changes"},"editInfo":{"editTooltip":"You must be signed in to make or propose changes"},"ghDesktopPath":"https://desktop.github.com","isGitLfs":false,"gitLfsPath":null,"onBranch":true,"shortPath":"50dd981","siteNavLoginPath":"/login?return_to=https%3A%2F%2Fgithub.com%2Fpayampiray%2Fcbm%2Fblob%2Fmaster%2Fexample_RL_task%2Fhbi_RL_dualRL.log","isCSV":false,"isRichtext":false,"toc":null,"lineInfo":{"truncatedLoc":"120","truncatedSloc":"118"},"mode":"file"},"image":false,"isCodeownersFile":null,"isPlain":false,"isValidLegacyIssueTemplate":false,"issueTemplateHelpUrl":"https://docs.github.com/articles/about-issue-and-pull-request-templates","issueTemplate":null,"discussionTemplate":null,"language":null,"languageID":null,"large":false,"loggedIn":false,"planSupportInfo":{"repoIsFork":null,"repoOwnedByCurrentUser":null,"requestFullPath":"/payampiray/cbm/blob/master/example_RL_task/hbi_RL_dualRL.log","showFreeOrgGatedFeatureMessage":null,"showPlanSupportBanner":null,"upgradeDataAttributes":null,"upgradePath":null},"publishBannersInfo":{"dismissActionNoticePath":"/settings/dismiss-notice/publish_action_from_dockerfile","releasePath":"/payampiray/cbm/releases/new?marketplace=true","showPublishActionBanner":false},"rawBlobUrl":"https://github.com/payampiray/cbm/raw/master/example_RL_task/hbi_RL_dualRL.log","renderImageOrRaw":false,"richText":null,"renderedFileInfo":null,"shortPath":null,"symbolsEnabled":true,"tabSize":8,"topBannersInfo":{"overridingGlobalFundingFile":false,"globalPreferredFundingPath":null,"repoOwner":"payampiray","repoName":"cbm","showInvalidCitationWarning":false,"citationHelpUrl":"https://docs.github.com/github/creating-cloning-and-archiving-repositories/creating-a-repository-on-github/about-citation-files","actionsOnboardingTip":null},"truncated":false,"viewable":true,"workflowRedirectUrl":null,"symbols":{"timed_out":false,"not_analyzed":true,"symbols":[]}},"copilotInfo":null,"copilotAccessAllowed":false,"csrf_tokens":{"/payampiray/cbm/branches":{"post":"O9g3KF7pe7l8KiUy7EhTsIbuh7Jett3qEOXjfdUfjnZz3Uu-9hMLh2j79Ssk1vvGrtQ12-0QstntcUlMmZFLFQ"},"/repos/preferences":{"post":"N9NSxcQewM2LD1zd9D7W9Gcg2QoKyTuY8EHFW27YxCJGHJO0b4TYlZf0XvqeixWEn9C5WNfDJbztI8OMo05SHg"}}},"title":"cbm/example_RL_task/hbi_RL_dualRL.log at master · payampiray/cbm"}
+cbm_hbi_hbi                                       19-Feb-2024 18:53:41
+Running hierarchical bayesian inference (HBI)...
+
+HBI has been initialized according to
+	lap_RL.mat [for model 1]
+	lap_dualRL.mat [for model 2]
+ 
+Number of samples: 40
+Number of models: 2
+======================================================================
+Iteration 01
+Iteration 02
+	model frequencies (percent)
+	model 1: 50.5| model 2: 49.5| 
+                                                           dL:    6.62
+                                                           dm:   49.48
+                                                           dx:    0.22
+Iteration 03
+	model frequencies (percent)
+	model 1: 48.6| model 2: 51.4| 
+                                                           dL:    2.14
+                                                           dm:    1.91
+                                                           dx:    0.12
+Iteration 04
+	model frequencies (percent)
+	model 1: 46.3| model 2: 53.7| 
+                                                           dL:    3.09
+                                                           dm:    2.30
+                                                           dx:    0.13
+Iteration 05
+	model frequencies (percent)
+	model 1: 43.3| model 2: 56.7| 
+                                                           dL:    4.28
+                                                           dm:    3.04
+                                                           dx:    0.16
+Iteration 06
+	model frequencies (percent)
+	model 1: 39.4| model 2: 60.6| 
+                                                           dL:    4.91
+                                                           dm:    3.84
+                                                           dx:    0.18
+Iteration 07
+	model frequencies (percent)
+	model 1: 35.6| model 2: 64.4| 
+                                                           dL:    4.10
+                                                           dm:    3.81
+                                                           dx:    0.17
+Iteration 08
+	model frequencies (percent)
+	model 1: 32.7| model 2: 67.3| 
+                                                           dL:    3.42
+                                                           dm:    2.93
+                                                           dx:    0.15
+Iteration 09
+	model frequencies (percent)
+	model 1: 31.2| model 2: 68.8| 
+                                                           dL:    2.08
+                                                           dm:    1.47
+                                                           dx:    0.11
+Iteration 10
+	model frequencies (percent)
+	model 1: 30.5| model 2: 69.5| 
+                                                           dL:    1.40
+                                                           dm:    0.72
+                                                           dx:    0.12
+Iteration 11
+	model frequencies (percent)
+	model 1: 30.0| model 2: 70.0| 
+                                                           dL:    0.99
+                                                           dm:    0.53
+                                                           dx:    0.10
+Iteration 12
+	model frequencies (percent)
+	model 1: 29.6| model 2: 70.4| 
+                                                           dL:    0.65
+                                                           dm:    0.34
+                                                           dx:    0.08
+Iteration 13
+	model frequencies (percent)
+	model 1: 29.4| model 2: 70.6| 
+                                                           dL:    0.44
+                                                           dm:    0.21
+                                                           dx:    0.06
+Iteration 14
+	model frequencies (percent)
+	model 1: 29.3| model 2: 70.7| 
+                                                           dL:    0.30
+                                                           dm:    0.13
+                                                           dx:    0.04
+Iteration 15
+	model frequencies (percent)
+	model 1: 29.2| model 2: 70.8| 
+                                                           dL:    0.21
+                                                           dm:    0.07
+                                                           dx:    0.03
+Iteration 16
+	model frequencies (percent)
+	model 1: 29.2| model 2: 70.8| 
+                                                           dL:    0.15
+                                                           dm:    0.04
+                                                           dx:    0.02
+Iteration 17
+	model frequencies (percent)
+	model 1: 29.1| model 2: 70.9| 
+                                                           dL:    0.11
+                                                           dm:    0.02
+                                                           dx:    0.01
+Iteration 18
+	model frequencies (percent)
+	model 1: 29.1| model 2: 70.9| 
+                                                           dL:    0.08
+                                                           dm:    0.01
+                                                           dx:    0.01
+Iteration 19
+	model frequencies (percent)
+	model 1: 29.1| model 2: 70.9| 
+                                                           dL:    0.06
+                                                           dm:    0.00
+                                                           dx:    0.01
+                                                          Converged :]

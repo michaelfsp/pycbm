@@ -1,1 +1,52 @@
-{"payload":{"allShortcutsEnabled":false,"fileTree":{"example_RL_task":{"items":[{"name":"all_data.mat","path":"example_RL_task/all_data.mat","contentType":"file"},{"name":"hbi_RL_dualRL.log","path":"example_RL_task/hbi_RL_dualRL.log","contentType":"file"},{"name":"hbi_RL_dualRL.mat","path":"example_RL_task/hbi_RL_dualRL.mat","contentType":"file"},{"name":"hbi_RL_dualRL_null.log","path":"example_RL_task/hbi_RL_dualRL_null.log","contentType":"file"},{"name":"hbi_RL_dualRL_null.mat","path":"example_RL_task/hbi_RL_dualRL_null.mat","contentType":"file"},{"name":"lap_RL.mat","path":"example_RL_task/lap_RL.mat","contentType":"file"},{"name":"lap_dualRL.mat","path":"example_RL_task/lap_dualRL.mat","contentType":"file"},{"name":"model_RL.m","path":"example_RL_task/model_RL.m","contentType":"file"},{"name":"model_dualRL.m","path":"example_RL_task/model_dualRL.m","contentType":"file"}],"totalCount":9},"":{"items":[{"name":"codes","path":"codes","contentType":"directory"},{"name":"example_2step_task","path":"example_2step_task","contentType":"directory"},{"name":"example_RL_task","path":"example_RL_task","contentType":"directory"},{"name":"README.md","path":"README.md","contentType":"file"},{"name":"license","path":"license","contentType":"file"},{"name":"manual.html","path":"manual.html","contentType":"file"},{"name":"manual.pdf","path":"manual.pdf","contentType":"file"}],"totalCount":7}},"fileTreeProcessingTime":3.461216,"foldersToFetch":[],"repo":{"id":145880863,"defaultBranch":"master","name":"cbm","ownerLogin":"payampiray","currentUserCanPush":false,"isFork":false,"isEmpty":false,"createdAt":"2018-08-23T16:36:33.000Z","ownerAvatar":"https://avatars.githubusercontent.com/u/20888496?v=4","public":true,"private":false,"isOrgOwned":false},"symbolsExpanded":false,"treeExpanded":true,"refInfo":{"name":"master","listCacheKey":"v0:1535042194.0","canEdit":false,"refType":"branch","currentOid":"11b5ad6dbcb0475b49564f8888515a6c06a76f18"},"path":"example_RL_task/model_RL.m","currentUser":null,"blob":{"rawLines":["function [loglik] = model_RL(parameters,subj)","nd_alpha  = parameters(1); % normally-distributed alpha","alpha     = 1/(1+exp(-nd_alpha)); % alpha (transformed to be between zero and one)","","nd_beta  = parameters(2);","beta    = exp(nd_beta);","","% unpack data","actions = subj.actions; % 1 for action=1 and 2 for action=2","outcome = subj.outcome; % 1 for outcome=1 and 0 for outcome=0","","% number of trials","T       = size(outcome,1);","","% Q-value for each action","q       = zeros(1,2); % Q-value for both actions initialized at 0","","% to save probability of choice. Currently NaNs, will be filled below","p       = nan(T,1);","","for t=1:T    ","    % probability of action 1","    % this is equivalant to the softmax function, but overcomes the problem","    % of overflow when q-values or beta is big.","    p1   = 1./(1+exp(-beta*(q(1)-q(2))));","    ","    % probability of action 2","    p2   = 1-p1;","    ","    % read info for the current trial","    a    = actions(t); % action on this trial","    o    = outcome(t); % outcome on this trial","    ","    % store probability of the chosen action","    if a==1","        p(t) = p1;","    elseif a==2","        p(t) = p2;","    end","    ","    delta    = o - q(a); % prediction error","    q(a)     = q(a) + (alpha*delta);    ","end","","% log-likelihood is defined as the sum of log-probability of choice data ","% (given the parameters).","loglik = sum(log(p+eps));","% Note that eps is a very small number in matlab (type eps in the command ","% window to see how small it is), which does not have any effect in practice, ","% but it overcomes the problem of underflow when p is very very small ","% (effectively 0).","end"],"stylingDirectives":[[{"start":0,"end":8,"cssClass":"pl-k"},{"start":10,"end":16,"cssClass":"pl-v"},{"start":18,"end":19,"cssClass":"pl-k"},{"start":20,"end":28,"cssClass":"pl-en"},{"start":29,"end":39,"cssClass":"pl-v"},{"start":40,"end":44,"cssClass":"pl-v"}],[{"start":10,"end":11,"cssClass":"pl-k"},{"start":23,"end":24,"cssClass":"pl-c1"},{"start":27,"end":55,"cssClass":"pl-c"},{"start":27,"end":28,"cssClass":"pl-c"}],[{"start":0,"end":82,"cssClass":"pl-c"}],[{"start":0,"end":0,"cssClass":"pl-c"}],[{"start":0,"end":25,"cssClass":"pl-c"}],[{"start":0,"end":23,"cssClass":"pl-c"}],[{"start":0,"end":0,"cssClass":"pl-c"}],[{"start":0,"end":13,"cssClass":"pl-c"}],[{"start":0,"end":59,"cssClass":"pl-c"}],[{"start":0,"end":61,"cssClass":"pl-c"}],[{"start":0,"end":0,"cssClass":"pl-c"}],[{"start":0,"end":18,"cssClass":"pl-c"}],[{"start":0,"end":26,"cssClass":"pl-c"}],[{"start":0,"end":0,"cssClass":"pl-c"}],[{"start":0,"end":25,"cssClass":"pl-c"}],[{"start":0,"end":65,"cssClass":"pl-c"}],[{"start":0,"end":0,"cssClass":"pl-c"}],[{"start":0,"end":69,"cssClass":"pl-c"}],[{"start":0,"end":19,"cssClass":"pl-c"}],[{"start":0,"end":0,"cssClass":"pl-c"}],[{"start":0,"end":13,"cssClass":"pl-c"}],[{"start":0,"end":29,"cssClass":"pl-c"}],[{"start":0,"end":75,"cssClass":"pl-c"}],[{"start":0,"end":47,"cssClass":"pl-c"}],[{"start":0,"end":41,"cssClass":"pl-c"}],[{"start":0,"end":4,"cssClass":"pl-c"}],[{"start":0,"end":29,"cssClass":"pl-c"}],[{"start":0,"end":16,"cssClass":"pl-c"}],[{"start":0,"end":4,"cssClass":"pl-c"}],[{"start":0,"end":37,"cssClass":"pl-c"}],[{"start":0,"end":45,"cssClass":"pl-c"}],[{"start":0,"end":46,"cssClass":"pl-c"}],[{"start":0,"end":4,"cssClass":"pl-c"}],[{"start":0,"end":44,"cssClass":"pl-c"}],[{"start":0,"end":11,"cssClass":"pl-c"}],[{"start":0,"end":18,"cssClass":"pl-c"}],[{"start":0,"end":15,"cssClass":"pl-c"}],[{"start":0,"end":18,"cssClass":"pl-c"}],[{"start":0,"end":7,"cssClass":"pl-c"}],[{"start":0,"end":4,"cssClass":"pl-c"}],[{"start":0,"end":43,"cssClass":"pl-c"}],[{"start":0,"end":40,"cssClass":"pl-c"}],[{"start":0,"end":3,"cssClass":"pl-c"}],[{"start":0,"end":0,"cssClass":"pl-c"}],[{"start":0,"end":73,"cssClass":"pl-c"}],[{"start":0,"end":25,"cssClass":"pl-c"}],[{"start":0,"end":25,"cssClass":"pl-c"}],[{"start":0,"end":74,"cssClass":"pl-c"}],[{"start":0,"end":78,"cssClass":"pl-c"}],[{"start":0,"end":70,"cssClass":"pl-c"}],[{"start":0,"end":18,"cssClass":"pl-c"}],[{"start":0,"end":3,"cssClass":"pl-c"}]],"csv":null,"csvError":null,"dependabotInfo":{"showConfigurationBanner":false,"configFilePath":null,"networkDependabotPath":"/payampiray/cbm/network/updates","dismissConfigurationNoticePath":"/settings/dismiss-notice/dependabot_configuration_notice","configurationNoticeDismissed":null},"displayName":"model_RL.m","displayUrl":"https://github.com/payampiray/cbm/blob/master/example_RL_task/model_RL.m?raw=true","headerInfo":{"blobSize":"1.56 KB","deleteTooltip":"You must be signed in to make or propose changes","editTooltip":"You must be signed in to make or propose changes","deleteInfo":{"deleteTooltip":"You must be signed in to make or propose changes"},"editInfo":{"editTooltip":"You must be signed in to make or propose changes"},"ghDesktopPath":"https://desktop.github.com","isGitLfs":false,"gitLfsPath":null,"onBranch":true,"shortPath":"ab561a5","siteNavLoginPath":"/login?return_to=https%3A%2F%2Fgithub.com%2Fpayampiray%2Fcbm%2Fblob%2Fmaster%2Fexample_RL_task%2Fmodel_RL.m","isCSV":false,"isRichtext":false,"toc":null,"lineInfo":{"truncatedLoc":"52","truncatedSloc":"41"},"mode":"file"},"image":false,"isCodeownersFile":null,"isPlain":false,"isValidLegacyIssueTemplate":false,"issueTemplateHelpUrl":"https://docs.github.com/articles/about-issue-and-pull-request-templates","issueTemplate":null,"discussionTemplate":null,"language":"MATLAB","languageID":225,"large":false,"loggedIn":false,"planSupportInfo":{"repoIsFork":null,"repoOwnedByCurrentUser":null,"requestFullPath":"/payampiray/cbm/blob/master/example_RL_task/model_RL.m","showFreeOrgGatedFeatureMessage":null,"showPlanSupportBanner":null,"upgradeDataAttributes":null,"upgradePath":null},"publishBannersInfo":{"dismissActionNoticePath":"/settings/dismiss-notice/publish_action_from_dockerfile","releasePath":"/payampiray/cbm/releases/new?marketplace=true","showPublishActionBanner":false},"rawBlobUrl":"https://github.com/payampiray/cbm/raw/master/example_RL_task/model_RL.m","renderImageOrRaw":false,"richText":null,"renderedFileInfo":null,"shortPath":null,"symbolsEnabled":true,"tabSize":8,"topBannersInfo":{"overridingGlobalFundingFile":false,"globalPreferredFundingPath":null,"repoOwner":"payampiray","repoName":"cbm","showInvalidCitationWarning":false,"citationHelpUrl":"https://docs.github.com/github/creating-cloning-and-archiving-repositories/creating-a-repository-on-github/about-citation-files","actionsOnboardingTip":null},"truncated":false,"viewable":true,"workflowRedirectUrl":null,"symbols":{"timed_out":false,"not_analyzed":true,"symbols":[]}},"copilotInfo":null,"copilotAccessAllowed":false,"csrf_tokens":{"/payampiray/cbm/branches":{"post":"UKBWSBgM6VXmm8VA6X8UsE5bLt3u4vt_0GY4EqH8qV_45PnZNzba_36rFNzlMXhc4GiQFDCqPtlH7sEXn4b2OQ"},"/repos/preferences":{"post":"fJiYNDxLY9NEhMOKEr0Bpf5hxcCp4Acd6lvs2iMYMkkWWJREL7CQWCvtFZN37F9hQSGlLrCjQclea01DYjIa6g"}}},"title":"cbm/example_RL_task/model_RL.m at master · payampiray/cbm"}
+function [loglik] = model_RL(parameters,subj)
+nd_alpha  = parameters(1); % normally-distributed alpha
+alpha     = 1/(1+exp(-nd_alpha)); % alpha (transformed to be between zero and one)
+
+nd_beta  = parameters(2);
+beta    = exp(nd_beta);
+
+% unpack data
+actions = subj.actions; % 1 for action=1 and 2 for action=2
+outcome = subj.outcome; % 1 for outcome=1 and 0 for outcome=0
+
+% number of trials
+T       = size(outcome,1);
+
+% Q-value for each action
+q       = zeros(1,2); % Q-value for both actions initialized at 0
+
+% to save probability of choice. Currently NaNs, will be filled below
+p       = nan(T,1);
+
+for t=1:T    
+    % probability of action 1
+    % this is equivalant to the softmax function, but overcomes the problem
+    % of overflow when q-values or beta is big.
+    p1   = 1./(1+exp(-beta*(q(1)-q(2))));
+    
+    % probability of action 2
+    p2   = 1-p1;
+    
+    % read info for the current trial
+    a    = actions(t); % action on this trial
+    o    = outcome(t); % outcome on this trial
+    
+    % store probability of the chosen action
+    if a==1
+        p(t) = p1;
+    elseif a==2
+        p(t) = p2;
+    end
+    
+    delta    = o - q(a); % prediction error
+    q(a)     = q(a) + (alpha*delta);    
+end
+
+% log-likelihood is defined as the sum of log-probability of choice data 
+% (given the parameters).
+loglik = sum(log(p+eps));
+% Note that eps is a very small number in matlab (type eps in the command 
+% window to see how small it is), which does not have any effect in practice, 
+% but it overcomes the problem of underflow when p is very very small 
+% (effectively 0).
+end
