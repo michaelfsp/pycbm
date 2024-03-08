@@ -1,9 +1,15 @@
-import pdbp
 import os
-import pycbm
+
 import scipy.io as scio
 
+import pycbm
+
 example_RL_task_dir = "./examples/example_RL_task/"
+
+# Usage example
+d = 3  # Number of dimensions or parameters
+optconfig = pycbm.cbm_optim_config(d, {"gradient": "on"})
+print(optconfig)
 
 
 def test_answer():
