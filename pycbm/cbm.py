@@ -1,12 +1,14 @@
 import datetime
-import pickle
+import json
 import os
 import pathlib
+import pickle
+import datetime
 
 import numpy as np
-import numpy as np
+from scipy.linalg import cholesky, inv
 from scipy.optimize import minimize
-from scipy.special import gammaln, logsumexp, psi, log1p
+from scipy.special import gammaln, log1p, logsumexp, psi
 
 
 def cbm_hbi_config(pconfig=None):
@@ -127,13 +129,6 @@ def validate_flog(arg):
             raise Exception(f"Invalid directory for flog {arg}")
     else:
         raise Exception(f"Invalid flog {arg}")
-
-
-import numpy as np
-from scipy.linalg import cholesky, inv
-from scipy.optimize import minimize
-import json
-from datetime import datetime
 
 
 def cbm_lap(data, model, prior, fname=None, pconfig=None):
@@ -1045,6 +1040,10 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
     mu = prior["mean"]
     T = prior["precision"]
     logdetT = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(T))))
+
+    theta = theta.reshape(-1, 1)  # Ensure theta is a column vector
+    mu = mu.reshape(-1, 1)  # Ensure mu is a column vector
+
     prior_logp = (
         -d / 2 * np.log(2 * np.pi)
         + 0.5 * logdetT
@@ -1065,9 +1064,9 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
         F, G, H = model(theta, data)  # Returning logpdf(X|theta)
 
     # Combine model and prior contributions
-    F += prior_logp
+    F += prior_logp.item()  # convert to scalar
     if not np.isnan(G).all():
-        G += prior_dlogp
+        G += prior_dlogp.reshape(-1)  # ensure G is a 1D array
     if not np.isnan(H).all():
         H += prior_ddlogp
 
@@ -1087,7 +1086,8 @@ def cbm_quad_lap(data, model, prior, config, fid, mode):
 
 def quad_map(data, model, prior, config, fid):
     pconfig = config
-    pconfig["chance_v"] = np.linalg.inv(prior["precision"])
+    # pconfig["chance_v"] = np.linalg.inv(prior["precision"])
+    pconfig["chance_v"] = 1 / prior["precision"]
     numinit = pconfig["numinit"]
     init0 = pconfig["inits"]
     rng = pconfig["range"]
@@ -1095,28 +1095,46 @@ def quad_map(data, model, prior, config, fid):
     Gconf = pconfig["gradient"]
     Hconf = pconfig["hessian"]
 
-    init = np.vstack([prior["mean"].reshape(-1, 1), init0]).flatten()
-    hfunc = lambda theta: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)
-    # Placeholder for cbm_optim; replace with your actual optimization function
-    result = minimize(hfunc, init)  # Simplified call for demonstration
-    if result.success:
-        tx = result.x
-        negloglik = result.fun
-        H = result.hess_inv  # Assuming this is available or computed separately
-        G = result.jac
-        flag = 1
-    else:
+    # init = np.vstack([prior["mean"].reshape(-1, 1), init0]).flatten()
+    init = np.array([prior["mean"]] + [init0])
+    hfunc = lambda theta: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)  # noqa: E731
+
+    # # Placeholder for cbm_optim; replace with your actual optimization function
+    # result = minimize(hfunc, init)  # Simplified call for demonstration
+    # if result.success:
+    #     tx = result.x
+    #     negloglik = result.fun
+    #     H = result.hess_inv  # Assuming this is available or computed separately
+    #     G = result.jac
+    #     flag = 1
+    # else:
+    #     d = len(prior["mean"])
+    #     tx = np.nan * np.ones(d)
+    #     H = np.nan * np.ones((d, d))
+    #     G = np.nan * np.ones(d)
+    #     flag = 0
+    #
+    # loglik = -negloglik
+    # x = tx
+    # A = H
+    # G = G.flatten()
+    # kopt = None  # Placeholder, define according to your optimization result details
+    #
+    # return loglik, x, A, G, flag, kopt
+
+    tx, negloglik, H, G, flag, kopt = cbm_optim(hfunc, pconfig, rng, numinit, init, fid)
+
+    if flag == 0:
         d = len(prior["mean"])
+        # TODO: check whether tx and G shouldn't be of sizes 1,d and d,1 respectively
         tx = np.nan * np.ones(d)
         H = np.nan * np.ones((d, d))
         G = np.nan * np.ones(d)
-        flag = 0
 
     loglik = -negloglik
-    x = tx
+    x = tx.T
     A = H
-    G = G.flatten()
-    kopt = None  # Placeholder, define according to your optimization result details
+    G = G.T
 
     return loglik, x, A, G, flag, kopt
 
@@ -1221,13 +1239,6 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=None, fid=1):
 def logging(verbose, message):
     if verbose:
         print(message)
-
-
-import numpy as np
-from scipy.linalg import cholesky, inv
-from scipy.optimize import minimize
-import json
-from datetime import datetime
 
 
 def cbm_lap(data, model, prior, fname=None, pconfig=None):

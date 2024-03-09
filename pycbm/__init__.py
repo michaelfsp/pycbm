@@ -21,5 +21,7 @@ from .cbm import (
     quad_map,
     neglogloggaussian,
     cbm_optim,
+    cbm_optim_config,
     cbm_lap,
 )
+from .examples import model_RL, model_dualRL
