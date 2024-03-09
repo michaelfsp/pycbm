@@ -19,3 +19,6 @@ def test_answer():
     data = fdata["data"]
     subj1 = data[0]
     subj2 = data[1]
+
+    parameters = np.random.randn(1, 2)
+    F1 = model_RL(parameters, subj1)
