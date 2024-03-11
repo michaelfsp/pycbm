@@ -197,12 +197,14 @@ def cbm_optim_config(d, optconfig=None):
         "gradient": "off",
         "hessian": "off",
         "ObjectiveLimit": -1e-10,
-        "range": [
-            np.full(d, -5),
-            np.full(d, 5),
-        ],  # Replaces MATLAB's -5*ones(1,d);5*ones(1,d)
+        "range": np.array(
+            [
+                np.full(d, -5),
+                np.full(d, 5),
+            ]
+        ),  # Replaces MATLAB's -5*ones(1,d);5*ones(1,d)
         "tolgrad": 0.001001,
-        "tolgrad_liberal": 0.1,
+        "tolgrad_liberal": [0.1],
         "inits": [],
         "numinit": min(7 * d, 100),
         "numinit_med": 70,
@@ -983,6 +985,7 @@ def cbm_check_input(mu, hfunc, data, fname=None):
         try:
             fcheck[s] = hfunc(mu, data[s])
         except Exception as e:
+            breakpoint()
             print(f"Error evaluating model function for sample {s}: {e}")
             return False
 
@@ -1097,33 +1100,19 @@ def quad_map(data, model, prior, config, fid):
     Hconf = pconfig["hessian"]
 
     # init = np.vstack([prior["mean"].reshape(-1, 1), init0]).flatten()
-    init = np.array([prior["mean"]] + [init0])
+
+    # if init0 is an empty list we don't need to vstack
+    if init0:
+        init = np.array([prior["mean"], init0])
+    else:
+        init = prior["mean"].reshape(1, -1)
+
     hfunc = lambda theta: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)  # noqa: E731
 
-    # # Placeholder for cbm_optim; replace with your actual optimization function
-    # result = minimize(hfunc, init)  # Simplified call for demonstration
-    # if result.success:
-    #     tx = result.x
-    #     negloglik = result.fun
-    #     H = result.hess_inv  # Assuming this is available or computed separately
-    #     G = result.jac
-    #     flag = 1
-    # else:
-    #     d = len(prior["mean"])
-    #     tx = np.nan * np.ones(d)
-    #     H = np.nan * np.ones((d, d))
-    #     G = np.nan * np.ones(d)
-    #     flag = 0
-    #
-    # loglik = -negloglik
-    # x = tx
-    # A = H
-    # G = G.flatten()
-    # kopt = None  # Placeholder, define according to your optimization result details
-    #
-    # return loglik, x, A, G, flag, kopt
-
-    tx, negloglik, H, G, flag, kopt = cbm_optim(hfunc, pconfig, rng, numinit, init, fid)
+    tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
+        hfunc, pconfig, rng, numinit, init, fid
+    )
+    breakpoint()
 
     if flag == 0:
         d = len(prior["mean"])
@@ -1147,99 +1136,6 @@ def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
     G = -G
     H = -H
     return F, G, H
-
-
-# def cbm_optim(h, optconfig, rng, numrep=1, init0=None, fid=1):
-#     if init0 is None:
-#         init0 = []
-#     if fid > 1:
-#         # In Python, fid>1 doesn't directly translate to MATLAB's file ID concept.
-#         # You would need to implement a logging mechanism that writes to a file if needed.
-#         pass
-#
-#     # Set optimization options
-#     method = optconfig["algorithm"]
-#     tolG = optconfig["tolgrad"]
-#     numrep_up = optconfig["numinit_up"]
-#     numrep_med = optconfig["numinit_med"]
-#     verbose = optconfig["verbose"]
-#
-#     # Prepare for optimization
-#     F = 1e16
-#     flag = 0
-#     tx = np.nan
-#     H = np.nan
-#     G = np.nan
-#     r = rng[1, :] - rng[0, :]
-#     numrep += len(init0)
-#
-#     P = []
-#     NLL = []
-#     k = 0
-#
-#     while (
-#         (k < numrep)
-#         or (k >= numrep and k < numrep_med and flag == 0.5)
-#         or (k >= numrep and k < numrep_up and flag == 0)
-#     ):
-#         k += 1
-#         if k <= len(init0):
-#             init = init0[k - 1]
-#         else:
-#             init = np.random.rand(*r.shape) * r + rng[0, :]
-#
-#         try:
-#             res = minimize(h, init, method=method, options={"disp": False})
-#             tx_tmp = res.x
-#             F_tmp = res.fun
-#             G_tmp = res.jac if "jac" in res else np.nan
-#             H_tmp = res.hess if "hess" in res else np.nan
-#             ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
-#
-#             sumG = np.mean(np.abs(G_tmp))
-#
-#             if (flag != 1 or (F_tmp < F)) and ishesspos and (sumG < tolG):
-#                 flag = 1
-#                 tx = tx_tmp
-#                 F = F_tmp
-#                 H = H_tmp
-#                 G = G_tmp
-#             elif (
-#                 (flag != 1 and (F_tmp < F)) and ishesspos and (sumG > tolG)
-#             ):  # minimal condition
-#                 flag = 0.5
-#                 tx = tx_tmp
-#                 F = F_tmp
-#                 H = H_tmp
-#                 G = G_tmp
-#
-#             P.append(tx_tmp)
-#             NLL.append(F_tmp)
-#         except Exception as e:
-#             logging(
-#                 verbose,
-#                 f"--- This initialization was aborted (there might be a problem with the model)\n",
-#             )
-#             logging(verbose, f"--- The message of optimization routine is:\n")
-#             logging(verbose, f"---    {str(e)}\n")
-#
-#     # Post optimization logging
-#     if flag == 0:
-#         logging(
-#             verbose, f"--- No positive Hessian found in spite of {k} initialization.\n"
-#         )
-#     elif flag == 0.5:
-#         logging(
-#             verbose,
-#             f"--- Positive Hessian found, but not a good gradient in spite of {k} initialization.\n",
-#         )
-#
-#     return tx, F, H, G, flag, k, P, NLL
-#
-#
-# def logging(verbose, message):
-#     if verbose:
-#         print(message)
 
 
 def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
@@ -1339,155 +1235,6 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
     return tx, F, H, G, flag, k, P, NLL
 
 
-# def logging(verbose, fid, str):
-#     if verbose:
-#         print(str, end="")
-#     if fid > 1:
-#         with open(fid, "a") as file:
-#             file.write(str)
-
-
-# def cbm_lap(data, model, prior, fname=None, pconfig=None):
-#     """
-#     Perform Laplace approximation for computational Bayesian modeling.
-#     """
-#     # Process prior information
-#     mu = np.asarray(prior["mean"])
-#     v = np.asarray(prior["variance"])
-#     d = len(mu)  # Dimensionality (number of parameters)
-#     if np.isscalar(v):
-#         v = v * np.eye(d)
-#     elif v.ndim == 1:
-#         v = np.diag(v)
-#     if mu.ndim == 1:
-#         mu = mu.reshape(-1, 1)
-#     A = inv(v)
-#     prior_processed = {"mean": mu, "precision": A}
-#
-#     # Check and process configurations
-#     if pconfig is None:
-#         pconfig = {}
-#     # Assume `cbm_optim_config` is a function that configures optimization settings
-#     # This would need to be implemented based on the MATLAB counterpart
-#     config = cbm_optim_config(d, pconfig)
-#
-#     N = len(data)  # Number of samples
-#     verbose = config.get("verbose", 1)
-#
-#     # Initial report
-#     if verbose:
-#         print(f"{'-'*40}\nCBM Laplace Approximation\n{'-'*40}")
-#         print(f"Number of samples: {N}\nNumber of parameters: {d}")
-#
-#     # Main algorithm placeholder
-#     # You'll need to implement or adapt cbm_quad_lap and related functions from MATLAB to Python
-#     # This involves statistical modeling and optimization that are specific to your problem
-#
-#     # Output preparation and saving (if filename is provided)
-#     cbm = {
-#         # Prepare CBM data structure as per MATLAB code
-#         "method": "cbm_lap",
-#         # Fill in other fields based on algorithm results
-#     }
-#
-#     if fname:
-#         with open(fname, "w") as f:
-#             json.dump(cbm, f)
-#
-#     success = True  # Assuming the process is successful
-#     return cbm, success
-#
-#
-# # Placeholder for cbm_quad_lap and related optimization/statistical functions
-# # These need to be adapted or implemented in Python based on their MATLAB counterparts
-#
-#
-# def cbm_lap(data, model, prior, fname=None, pconfig=None):
-#     """
-#     Laplace approximation in Python.
-#     """
-#     # Check if necessary inputs are provided
-#     if not data or model is None or prior is None:
-#         raise ValueError("Not enough inputs")
-#
-#     # Evaluation of prior
-#     mu = np.array(prior["mean"]).flatten()
-#     v = prior["variance"]
-#     d = len(mu)  # number of parameters
-#     if np.isscalar(v):
-#         v = v * np.eye(d)
-#     elif np.ndim(v) == 1:
-#         v = np.diag(v)
-#     A = np.linalg.inv(v)
-#     prior = {"mean": mu, "precision": A}
-#     N = len(data)  # number of samples (subjects)
-#
-#     # Configuration using optimization config function
-#     if pconfig is None:
-#         pconfig = {}  # Define or fetch default config
-#     pconfig = cbm_optim_config(d, pconfig)
-#     rng = pconfig.get("range", np.array([-5 * np.ones(d), 5 * np.ones(d)]))
-#     numinit = pconfig.get("numinit", min(7 * d, 100))
-#     verbose = pconfig.get("verbose", 1)
-#
-#     # Initial report
-#     start_time = datetime.datetime.now()
-#     if verbose:
-#         print(f"{__file__} {start_time.strftime('%Y-%m-%d %H:%M:%S')}")
-#         print("=" * 70)
-#         print(f"Number of samples: {N}")
-#         print(f"Number of parameters: {d}")
-#         print(f"Number of initializations: {numinit}")
-#         print("-" * 70)
-#
-#     # Test the model
-#     ok = cbm_check_input(mu, model, data, fname)
-#     if not ok:
-#         return None, False
-#
-#     # The main algorithm
-#     flags = np.nan * np.ones(N)
-#     loglik = np.nan * np.ones(N)
-#     theta = [None] * N
-#     A_matrices = [None] * N
-#     G = np.nan * np.ones((d, N))
-#     lme = np.nan * np.ones(N)  # log-model-evidence
-#     Ainvdiag = [None] * N
-#     logdetA = np.nan * np.ones(N)
-#     success = True
-#
-#     for n in range(N):
-#         if verbose:
-#             print(f"Subject: {n+1:02d}")
-#
-#         dat = data[n]
-#         result = cbm_quad_lap(dat, model, prior, pconfig, fname, mode="LAP")
-#         loglik_n, theta_n, A_n, G_n, flag_n = result
-#
-#         # Handle results, including retries for bad subjects as per pconfig
-#         # This part needs to replicate the logic from MATLAB for handling retries
-#         # and adjusting tolerances as specified in pconfig
-#
-#         # Final adjustments and calculations for each subject
-#         # Similar to the MATLAB code, including computing Ainvdiag and logdetA
-#         # for each subject based on the results from cbm_quad_lap
-#
-#     # Output construction
-#     # This would involve converting the MATLAB struct outputs to Python dictionary equivalents
-#
-#     # Save output to file if fname is provided
-#     if fname:
-#         with open(fname, "wb") as f:
-#             # FIXME: this needs to be fixed
-#             pass
-#             # Use an appropriate method to save the 'cbm' dictionary, e.g., pickle
-#
-#     if verbose:
-#         print("done :]")
-#
-#     return cbm, success
-
-
 def cbm_lap(data, model, prior, fname="", pconfig={}):
     logfile = "testlog.txt"
     # Evaluate prior
@@ -1498,8 +1245,8 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
         v = v * np.eye(d)
     if np.ndim(v) == 1:
         v = np.diag(v)
-    if mu.ndim == 1:
-        mu = mu.reshape(-1, 1)
+    # if mu.ndim == 1:
+    #     mu = mu.reshape(-1, 1)
     A = np.linalg.inv(v)
     prior = {"mean": mu, "precision": A}
     N = len(data)  # number of samples (subjects)
@@ -1530,7 +1277,8 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
 
     # The main algorithm
     flags = np.nan * np.ones(N)
-    loglik = np.nan * np.ones(N)
+    # loglik = np.nan * np.ones(N)
+    loglik = [np.nan] * N
     theta = [None] * N
     A = [None] * N
     G = np.nan * np.ones((d, N))
@@ -1551,7 +1299,7 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
                 print(f"Subject: {n+1:02d}", file=fid)
 
         dat = data[n]
-        loglik_n, theta_n, A_n, G_n, flag_n = cbm_quad_lap(
+        loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
             dat, model, prior, pconfig, None, "LAP"
         )
 
@@ -1574,8 +1322,8 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
                                 file=fid,
                             )
                     ptconfig = pconfig.copy()
-                    ptconfig.tolgrad = tolgrad
-                    loglik_n, theta_n, A_n, G_n, flag_n = cbm_quad_lap(
+                    ptconfig["tolgrad"] = tolgrad
+                    loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
                         dat, model, prior, ptconfig, 0, "LAP"
                     )
                     theta_n_l.append(theta_n)

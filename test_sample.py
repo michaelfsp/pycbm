@@ -8,13 +8,12 @@ import pycbm
 
 example_RL_task_dir = "./pycbm/examples/example_RL_task/"
 
-# Usage example
-d = 3  # Number of dimensions or parameters
-optconfig = pycbm.cbm_optim_config(d, {"gradient": "on"})
-print(optconfig)
+# # Usage example
+# d = 3  # Number of dimensions or parameters
+# optconfig = pycbm.cbm_optim_config(d, {"gradient": "on"})
+# print(optconfig)
 
 
-# %%
 def test_answer():
     fdata = scio.loadmat(
         os.path.join(example_RL_task_dir, "all_data.mat"), simplify_cells=True
@@ -32,8 +31,8 @@ def test_answer():
     assert np.isclose(F2, -57.2433)
 
     v = 6.25
-    prior_RL = {"mean": np.zeros((2, 1)), "variance": v}
-    prior_dualRL = {"mean": np.zeros((3, 1)), "variance": v}
+    prior_RL = {"mean": np.zeros(2), "variance": v}
+    prior_dualRL = {"mean": np.zeros(3), "variance": v}
 
     fname_RL = "lap_RL.pickle"
     fname_dualRL = "lap_dualRL.pickle"
