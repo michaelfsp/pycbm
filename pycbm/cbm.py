@@ -132,57 +132,6 @@ def validate_flog(arg):
         raise Exception(f"Invalid flog {arg}")
 
 
-# def cbm_lap(data, model, prior, fname=None, pconfig=None):
-#     """
-#     Perform Laplace approximation for computational Bayesian modeling.
-#     """
-#     # Process prior information
-#     mu = np.asarray(prior["mean"])
-#     v = np.asarray(prior["variance"])
-#     d = len(mu)  # Dimensionality (number of parameters)
-#     if np.isscalar(v):
-#         v = v * np.eye(d)
-#     elif v.ndim == 1:
-#         v = np.diag(v)
-#     if mu.ndim == 1:
-#         mu = mu.reshape(-1, 1)
-#     A = inv(v)
-#     prior_processed = {"mean": mu, "precision": A}
-#
-#     # Check and process configurations
-#     if pconfig is None:
-#         pconfig = {}
-#     # Assume `cbm_optim_config` is a function that configures optimization settings
-#     # This would need to be implemented based on the MATLAB counterpart
-#     config = cbm_optim_config(d, pconfig)
-#
-#     N = len(data)  # Number of samples
-#     verbose = config.get("verbose", 1)
-#
-#     # Initial report
-#     if verbose:
-#         print(f"{'-'*40}\nCBM Laplace Approximation\n{'-'*40}")
-#         print(f"Number of samples: {N}\nNumber of parameters: {d}")
-#
-#     # Main algorithm placeholder
-#     # You'll need to implement or adapt cbm_quad_lap and related functions from MATLAB to Python
-#     # This involves statistical modeling and optimization that are specific to your problem
-#
-#     # Output preparation and saving (if filename is provided)
-#     cbm = {
-#         # Prepare CBM data structure as per MATLAB code
-#         "method": "cbm_lap",
-#         # Fill in other fields based on algorithm results
-#     }
-#
-#     if fname:
-#         with open(fname, "w") as f:
-#             json.dump(cbm, f)
-#
-#     success = True  # Assuming the process is successful
-#     return cbm, success
-
-
 def cbm_optim_config(d, optconfig=None):
     """
     Configures optimization algorithm parameters for cbm_lap and cbm_hbi.
@@ -985,7 +934,7 @@ def cbm_check_input(mu, hfunc, data, fname=None):
         try:
             fcheck[s] = hfunc(mu, data[s])
         except Exception as e:
-            breakpoint()
+            # breakpoint()
             print(f"Error evaluating model function for sample {s}: {e}")
             return False
 
@@ -1089,9 +1038,8 @@ def cbm_quad_lap(data, model, prior, config, fid, mode):
 
 
 def quad_map(data, model, prior, config, fid):
-    pconfig = config
-    # pconfig["chance_v"] = np.linalg.inv(prior["precision"])
-    pconfig["chance_v"] = 1 / prior["precision"]
+    pconfig = config.copy()
+    pconfig["chance_v"] = np.linalg.inv(prior["precision"])
     numinit = pconfig["numinit"]
     init0 = pconfig["inits"]
     rng = pconfig["range"]
@@ -1107,12 +1055,12 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    hfunc = lambda theta: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)  # noqa: E731
+    hfunc = lambda theta: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)[0]  # noqa: E731
 
     tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
         hfunc, pconfig, rng, numinit, init, fid
     )
-    breakpoint()
+    # breakpoint()
 
     if flag == 0:
         d = len(prior["mean"])
@@ -1170,16 +1118,19 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             else:
                 init = np.random.rand(*r.shape) * r + rng[0, :]
 
+            if optconfig["algorithm"] == "quasi-newton":
+                optim_method = "BFGS"
             res = minimize(
                 h,
                 init,
-                method=optconfig["algorithm"],
+                method=optim_method,
                 jac="2-point",
                 options=options,
-                hess=None,
+                # hess=None,
             )
 
-            ishesspos = np.all(np.linalg.eigvals(res.hess) > 0)
+            # TODO: we probably don't need to first invert to then condition on the eigenvalues; condition on the eigenvalues of the Hessian inverse directly to save compute
+            ishesspos = np.all(np.linalg.eigvals(np.linalg.inv(res.hess_inv)) > 0)
             sumG = np.mean(np.abs(res.jac))
 
             if (
@@ -1190,7 +1141,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 flag = 1
                 tx = res.x
                 F = res.fun
-                H = res.hess
+                H = np.linalg.inv(res.hess_inv)
                 G = res.jac
 
             if (
@@ -1201,12 +1152,13 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 flag = 0.5
                 tx = res.x
                 F = res.fun
-                H = res.hess
+                H = np.linalg.inv(res.hess_inv)
                 G = res.jac
 
             P.append(tx)
             NLL.append(F)
         except Exception as e:
+            breakpoint()
             logging(
                 optconfig["verbose"],
                 fid,
@@ -1310,6 +1262,7 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
         loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
             dat, model, prior, pconfig, None, "LAP"
         )
+        # breakpoint()
 
         if flag_n != 1 and pconfig["tolgrad_liberal"]:
             # init vars
@@ -1364,7 +1317,7 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
                             file=fid,
                         )
                 theta_n = mu
-                loglik_n = cbm_loggaussian(theta_n.T, model, prior, dat)
+                loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, dat)
                 A_n = np.nan * np.ones((d, d))
                 G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
             else:

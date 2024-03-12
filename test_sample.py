@@ -6,6 +6,12 @@ import numpy as np
 from pycbm import model_RL, model_dualRL
 import pycbm
 
+# del pycbm
+
+import importlib
+
+importlib.reload(pycbm)
+
 example_RL_task_dir = "./pycbm/examples/example_RL_task/"
 
 # # Usage example
@@ -22,13 +28,19 @@ def test_answer():
     subj1 = data[0]
     subj2 = data[1]
 
-    # parameters = np.random.randn(2)
     parameters = np.array([0.5377, 1.8339])
     F1 = model_RL(parameters, subj1)
     assert np.isclose(F1, -200.9629)
     parameters = np.array([-2.2588, 0.8622, 0.3188])
     F2 = model_dualRL(parameters, subj1)
     assert np.isclose(F2, -57.2433)
+
+    parameters = np.array([-10, 10])
+    F1 = model_RL(parameters, subj1)
+    assert np.isclose(F1, -654.4651)
+    parameters = np.array([-10, 10, 10])
+    F2 = model_dualRL(parameters, subj1)
+    assert np.isclose(F2, -169.2246)
 
     v = 6.25
     prior_RL = {"mean": np.zeros(2), "variance": v}
