@@ -11,6 +11,8 @@ from scipy.linalg import cholesky, inv
 from scipy.optimize import minimize
 from scipy.special import gammaln, log1p, logsumexp, psi
 
+# TODO: implement cbm_lap_aggregate()
+
 
 def cbm_hbi_config(pconfig=None):
     """
@@ -58,7 +60,7 @@ def cbm_hbi_config(pconfig=None):
     pconfig["flog"] = validate_flog(pconfig["flog"])
 
     assert pconfig["initialize"] in ("all_r_1", "cluster_r")
-    assert np.isscalar(pconfig["tolX"])
+    assert np.isscalar(pconfig["tolx"])
     assert np.isscalar(pconfig["tolL"])
     assert isinstance(pconfig["verbose"], bool)
     assert isinstance(pconfig["save_prog"], bool)
@@ -242,101 +244,10 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
     return cbm
 
 
-# def cbm_hbi_init(flap, hyper, limInf=0, initialize_r='all_r_1', families=None):
-#     b = hyper['b']
-#     v = hyper['v']
-#     s = hyper['s']
-#     K = len(flap)
-#
-#     # Initialize using fcbm_maps
-#     cbm_maps = [None] * K
-#     for k, fcbm_map in enumerate(flap):
-#         if isinstance(fcbm_map, str):  # address of a cbm saved by cbm_lap?
-#             with open(fcbm_map, 'rb') as f:  # Assuming saved as a binary file (adjust as necessary)
-#                 cbm_maps[k] = np.load(f, allow_pickle=True)['cbm']
-#         elif isinstance(fcbm_map, dict):  # or itself a cbm dict?
-#             cbm_maps[k] = fcbm_map
-#         else:  # or something is wrong
-#             raise ValueError(f'fcbm_map input has not been properly specified for model {k}!')
-#
-#     # Initializing of G and H parameters
-#     logrho, theta, Ainvdiag, logdetA, logf = [], [], [], [], []
-#     D = []
-#     a0 = []
-#     N = len(cbm_maps[0]['output']['parameters'])
-#     for cbm_map in cbm_maps:
-#         logrho.append(cbm_map['math']['lme'])
-#         logf.append(cbm_map['math']['loglik'])
-#         a0.append(cbm_map['input']['prior']['mean'])
-#         theta.append(np.vstack(cbm_map['math']['theta']))
-#         Ainvdiag.append(np.vstack(cbm_map['math']['Ainvdiag']))
-#         logdetA.append(cbm_map['math']['logdetA'])
-#         D.append(theta[-1].shape[0])
-#     logf = np.hstack(logf)
-#     logdetA = np.hstack(logdetA)
-#     qh = {'logf': logf, 'theta': theta, 'Ainvdiag': Ainvdiag, 'logdetA': logdetA}
-#
-#     # p(mu,tau)
-#     a, beta, sigma, nu, alpha0 = [], [], [], [], np.ones(K)
-#     for k in range(K):
-#         a.append(a0[k])
-#         beta.append(b)
-#         sigma.append(s * np.ones_like(a0[k]))  # V0[k];
-#         nu.append(v)
-#
-#     # Handle families if provided
-#     if families is not None:
-#         alpha0 = np.nan * np.ones(K)
-#         for f in np.unique(families):
-#             nf = np.sum(families == f)
-#             alpha0[families == f] = 1 / nf
-#
-#     pmutau = {'name': 'GaussianGamma', 'a': a, 'beta': beta, 'nu': nu, 'sigma': sigma}
-#     pm = {'name': 'Dirichlet', 'limInf': limInf, 'alpha': alpha0}
-#
-#     # Complete pmutau (ref: Bishop 2006)
-#     for k in range(K):
-#         # B.30
-#         Elogtau = psi(nu[k]) - np.log(sigma[k])
-#
-#         # B.27
-#         Etau = nu[k] / sigma[k]
-#
-#         # logG
-#         logG = np.sum(-gammaln(nu[k]) + nu[k] * np.log(sigma[k]))
-#
-#         # Update
-#         pmutau[k].update({'Etau': Etau, 'Elogtau': Elogtau, 'logG': logG})
-#
-#     alpha = pm['alpha']
-#     alpha_star = np.sum(alpha)
-#     Elogm = psi(alpha) - psi(alpha_star)
-#
-#     loggamma1 = gammaln(alpha)
-#     logC = gammaln(alpha_star) - np.sum(loggamma1)
-#
-#     if pm['limInf']:
-#         pm['alpha'] = np.inf * np.ones_like(alpha)
-#         Elogm = np.inf * np.ones_like(alpha)
-#         logC = 0
-#
-#     pm.update({'Elogm': Elogm, 'logC': logC})
-#
-#     # Initialize r
-#     lme = np.vstack(logrho)
-#     if initialize_r == 'all_r_1':
-#         r = np.ones((K, N))
-#     elif initialize_r == 'cluster_r':
-#         r =
-#
-# import numpy as np
-# from scipy.special import psi, gammaln
-
-
 def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
-    if families is None:
-        families = []
-
+    """
+    Initializes HBI algorithm
+    """
     b = hyper["b"]
     v = hyper["v"]
     s = hyper["s"]
@@ -348,12 +259,12 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
     for k in range(K):
         fcbm_map = flap[k]
         if isinstance(fcbm_map, str):  # address of a cbm saved by cbm_lap?
-            allfiles_map = allfiles_map and True
+            allfiles_map = allfiles_map
             with open(fcbm_map, "rb") as file:  # Assuming a pickle file for simplicity
                 fcbm_map = pickle.load(file)
-            cbm_maps[k] = fcbm_map["cbm"]
+            cbm_maps[k] = fcbm_map
         elif isinstance(fcbm_map, dict):  # or itself a cbm struct?
-            allfiles_map = allfiles_map and False
+            allfiles_map = False
             cbm_maps[k] = fcbm_map
         else:  # or something is wrong
             raise ValueError(
@@ -376,7 +287,11 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
     )
 
     # Initializing of G and H parameters
-    logrho, theta, Ainvdiag, logdetA, logf = ([None] * K for _ in range(5))
+    logrho = [None] * K
+    theta = [None] * K
+    Ainvdiag = [None] * K
+    logdetA = [None] * K
+    logf = [None] * K
     D = np.nan * np.ones(K)
     a0 = [None] * K
     N = len(cbm_maps[0]["output"]["parameters"])
@@ -394,7 +309,10 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
     qh = {"logf": logf, "theta": theta, "Ainvdiag": Ainvdiag, "logdetA": logdetA}
 
     # p(mu, tau)
-    a, beta, sigma, nu, alpha0 = ([None] * K for _ in range(5))
+    a = [None] * K
+    beta = [None] * K
+    sigma = [None] * K
+    nu = [None] * K
     alpha0 = np.ones(K)
     for k in range(K):
         a[k] = a0[k]
@@ -409,20 +327,59 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
             nf = np.sum(families == f)
             alpha0[families == f] = 1 / nf
 
-    # The following code block calculates various statistics and updates the pmutau structure.
-    # It's been omitted for brevity but follows a similar pattern to the previous blocks,
-    # using numpy for numerical operations and handling Python data structures.
+    pmutau = {"name": "GaussianGamma", "a": a, "beta": beta, "nu": nu, "sigma": sigma}
+    pm = {"name": "Dirichlet", "limInf": limInf, "alpha": alpha0}
 
-    # Finally, depending on the 'initialize_r' value, different initialization strategies are applied.
+    # Complete pmutau (ref: Bishop 2006)
+    for k in range(K):
+        a = pmutau["a"][k]
+        beta = pmutau["beta"][k]
+        nu = pmutau["nu"][k]
+        sigma = pmutau["sigma"][k]
+
+        # B.30
+        Elogtau = psi(nu) - np.log(sigma)
+
+        # B.27
+        Etau = nu / sigma
+
+        # logG
+        logG = np.sum(-gammaln(nu) + nu * np.log(sigma))
+
+        # update
+        pmutau[k] = {
+            "a": a,
+            "beta": beta,
+            "Etau": Etau,
+            "Elogtau": Elogtau,
+            "logG": logG,
+        }
+
+    alpha = pm["alpha"]
+    alpha_star = np.sum(alpha)
+    Elogm = psi(alpha) - psi(alpha_star)
+
+    loggamma1 = gammaln(alpha)
+    logC = gammaln(alpha_star) - np.sum(loggamma1)
+
+    if pm["limInf"]:
+        pm["alpha"] = np.inf * np.ones_like(alpha)
+        Elogm = np.inf * np.ones_like(alpha)
+        logC = 0
+
+    pm["Elogm"] = Elogm
+    pm["logC"] = logC
+
+    # LME
+    lme = np.vstack(logrho)
     if initialize_r == "all_r_1":
         r = np.ones((K, N))
     elif initialize_r == "cluster_r":
-        r = init_cluster_r(np.array(logrho), alpha0)
-    else:
-        raise ValueError(f"Unknown initialize_r value: {initialize_r}")
+        r = init_cluster_r(lme, pm["alpha"])
 
-    # Omitted: Code for calculating 'bound', 'inits', 'priors' based on the above calculations.
-    # These should follow the structure and logic of the MATLAB code, adjusted for Python syntax.
+    bound = {"bound": bb, "qHZ": None, "qmutau": None, "qm": None}
+    inits = {"qh": qh, "r": r, "bound": bound}
+    priors = {"hyper": hyper, "pmutau": pmutau, "pm": pm}
 
     return inits, priors
 
@@ -1187,7 +1144,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
     return tx, F, H, G, flag, k, P, NLL
 
 
-def cbm_lap(data, model, prior, fname="", pconfig={}):
+def cbm_lap(data, model, prior, fname="", pconfig=None):
     logfile = "testlog.txt"
     # Evaluate prior
     mu = prior["mean"]
@@ -1203,8 +1160,8 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
     prior = {"mean": mu, "precision": A}
     N = len(data)  # number of samples (subjects)
 
-    # Configuration using cbm_optim_config (assuming this is a function you will define)
-    pconfig = cbm_optim_config(d, pconfig)
+    if not pconfig:
+        pconfig = cbm_optim_config(d, pconfig)
     rng = pconfig["range"]
     numinit = pconfig["numinit"]
     verbose = pconfig["verbose"]
