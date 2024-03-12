@@ -11,6 +11,7 @@ from scipy.linalg import cholesky, inv
 from scipy.optimize import minimize
 from scipy.special import gammaln, log1p, logsumexp, psi
 
+
 # TODO: implement cbm_lap_aggregate()
 
 
@@ -385,15 +386,31 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
 
 
 def init_cluster_r(lme, alpha0):
-    # Python translation of the MATLAB init_cluster_r function
-    # This function should implement the iterative VB estimation logic as in the MATLAB code,
-    # adjusted for Python syntax and data structures.
-    pass
+    Ni, Nk = lme.shape  # Number of subjects, Number of models
+    c = 1
+    tolc = 1e-4
+    alpha = np.copy(alpha0)
 
+    while c > tolc:
+        log_u = np.zeros((Ni, Nk))
+        for i in range(Ni):
+            for k in range(Nk):
+                log_u[i, k] = lme[i, k] + psi(alpha[k]) - psi(np.sum(alpha))
 
-# Note: This Python code assumes the presence of certain libraries (like numpy and scipy)
-# and simplifies some parts, such as file loading and error handling. Further adjustments may be needed
-# to fully match the MATLAB version's functionality, especially for file I/O and complex data structure handling.
+        u = np.exp(log_u - np.max(log_u, axis=1, keepdims=True))
+        u /= np.sum(u, axis=1, keepdims=True)  # normalization
+
+        beta = np.sum(u, axis=0)
+
+        # Update alpha
+        prev_alpha = np.copy(alpha)
+        alpha = alpha0 + beta
+
+        # Check for convergence
+        c = np.linalg.norm(alpha - prev_alpha)
+
+    r = u.T  # Transposed to match MATLAB output
+    return r
 
 
 def cbm_hbi_hbi(data, user_input, inits, priors):
@@ -416,49 +433,81 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     pm = priors["pm"]
 
     isnull = pm["limInf"]
-    config = cbm_hbi_config(config)
 
+    config = cbm_hbi_config(config)
     # Configuration of the log-file
     flog = config.get("flog", None)
+    fname_prog = config["fname_prog"]
+    save_prog = config["save_prog"]
+    verbose = config["verbose"]
+    maxiter = config["maxiter"]
+    tolx = config["tolx"]
+    opt_parallel = config["parallel"]
+
     if flog is None and fname:
         fdir, fn = os.path.split(fname)
         flog = os.path.join(fdir, f"{fn}.log")
 
     # Open log file if needed
     if flog != -1 and flog:
-        fid = open(flog, "w")
+        fid = open(flog, "a")
     else:
         fid = None
+
+    verbose_multiK = verbose and (K > 1) and not isnull
 
     # Configuration for optimization
     if len(optconfigs) == 1:
         optconfigs = [optconfigs[0] for _ in range(K)]
 
-    if len(optconfigs) != K:
+    if optconfigs and len(optconfigs) != K:
         raise ValueError("Optimconfigs input is not matched with the number of models.")
 
-    # Placeholder for other initializations and function calls
-    # ...
+    for k in range(K):
+        d = len(pmutau[k]["a"])
+        optfigk = optconfigs[k] if optconfigs else {}
+        optfigk.setdefault("numinit", 0)
+        optfigk.setdefault("verbose", 0)
+        optconfigk = cbm_optim_config(d, optfigk)
+        config["optconfigs"][k] = optconfigk
+
+    # Initial report
+    logging(verbose, fid, "Running hierarchical bayesian inference (HBI)...")
 
     # HBI algorithm
     prog = {"L": bound["bound"]["L"], "alpha": pm["alpha"], "x": np.nan}
     terminate = False
     iter = 0
-    maxiter = config["maxiter"]
-    tolx = config["tolx"]
 
     while not terminate and iter <= maxiter:
         iter += 1
         logging(config["verbose"], fid, f"Iteration {iter}\n")
 
-        # Placeholder for steps 1-5 of HBI algorithm
+        # 1: Calculate the summary statistic
+        Nbar, thetabar, Sdiag = hbi_sumstats(r, qhquad)
 
-        # Check for convergence
+        # 2: Update parameters of q(mu,tau,m)
+        qmutau, bound["qmutau"] = hbi_qmutau(pmutau, Nbar, thetabar, Sdiag)
+        bound = hbi_bound(bound, "qmutau")
+        qm, bound["qm"] = hbi_qm(pm, Nbar)
+        bound = hbi_bound(bound, "qm")
+
+        # 3: Update individual posteriors
+        qhquad = hbi_qhquad(
+            models, data, config["optconfigs"], qmutau, qhquad, fid, opt_parallel
+        )
+
+        # 4: Update responsibilities
+        r, bound["qHZ"] = hbi_qHZ(qmutau, qm, qhquad, thetabar, Sdiag)
+        bound = hbi_bound(bound, "qHZ")
+
+        # 5: Check for convergence
         dprog, prog = hbi_prog(prog, bound["bound"]["L"], qm["alpha"], thetabar, Sdiag)
         if dprog["dx"] < tolx:
             terminate = True
 
         # Placeholder for reporting and saving progress
+        # FIXME: fill this in
 
         if terminate:
             logging(config["verbose"], fid, "Converged :]\n")
@@ -466,8 +515,28 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         # Final wrap-up and save
         # Placeholder for creating and saving the cbm output structure
 
+    # Final steps: Calculating hierarchical errorbars, exceedance probabilities, creating output structure
+
+    cbm = {
+        "method": "hbi",
+        "input": user_input,
+        "output": {  # Populate with final output structure
+            "parameters": None,
+            "responsibility": r,
+            # Include other necessary output components
+        },
+    }
+
+    if fname:
+        with open(fname, "wb") as f:
+            pickle.dump(
+                cbm, f
+            )  # Assuming output is saved as a pickle file for simplicity
+
     if fid:
         fid.close()
+
+    return cbm
 
 
 def logging(verbose, fid, message):
@@ -665,6 +734,11 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
 
     logeps = np.exp(log1p(-1 + np.finfo(float).eps))
     for k in range(K):
+        if not qmlimInf:
+            # TODO: check if the inverse matches what is expected
+            rarg = logrho - logrho[k, :][:, np.newaxis]
+            r[k, :] = 1.0 / np.sum(np.exp(rarg), 1)
+
         Nk = np.sum(r[k, :])
         Dk = D[k]
 
@@ -783,7 +857,7 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     dL = L - Lpre
 
     ibest = np.argmax(alpha)
-    dalpha = abs(alpha[ibest] - alphapre[ibest])
+    dalpha = np.abs(alpha[ibest] - alphapre[ibest])
 
     dprog = {"dL": dL, "dalpha": dalpha, "dx": dx}
     prog.append({"L": L, "alpha": alpha, "x": x})
