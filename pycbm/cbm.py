@@ -1276,15 +1276,23 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
         return None, False
 
     # The main algorithm
-    flags = np.nan * np.ones(N)
+    # flags = np.nan * np.ones(N)
+    flags = []
     # loglik = np.nan * np.ones(N)
-    loglik = [np.nan] * N
-    theta = [None] * N
-    A = [None] * N
-    G = np.nan * np.ones((d, N))
-    lme = np.nan * np.ones(N)  # log-model-evidence
-    Ainvdiag = [None] * N
-    logdetA = np.nan * np.ones(N)
+    # loglik = [np.nan] * N
+    loglik = []
+    # theta = [None] * N
+    theta = []
+    # A = [None] * N
+    A = []
+    # G = np.nan * np.ones((d, N))
+    G = []
+    # lme = np.nan * np.ones(N)  # log-model-evidence
+    lme = []
+    # Ainvdiag = [None] * N
+    Ainvdiag = []
+    # logdetA = np.nan * np.ones(N)
+    logdetA = []
     success = True
 
     theta_n_l = []
@@ -1357,7 +1365,7 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
                         )
                 theta_n = mu
                 loglik_n = cbm_loggaussian(theta_n.T, model, prior, dat)
-                A_n = A
+                A_n = np.nan * np.ones((d, d))
                 G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
             else:
                 cbm = None
@@ -1367,16 +1375,24 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
                 return (cbm, success)
 
         # Update result collections
-        flags[n] = flag_n
-        theta[n] = theta_n
-        loglik[n] = loglik_n
-        A[n] = A_n
-        Ainvdiag[n] = np.diag(A_n ** (-1))
-        G[:, n] = G_n.T  # if G_n.ndim > 1 else G_n
+        # flags[n] = flag_n
+        # theta[n] = theta_n
+        # loglik[n] = loglik_n
+        # A[n] = A_n
+        # Ainvdiag[n] = np.diag(A_n ** (-1))
+        flags.append(flag_n)
+        theta.append(theta_n)
+        loglik.append(loglik_n)
+        A.append(A_n)
+        Ainvdiag.append(np.diag(A_n ** (-1)))
+        # G[:, n] = G_n.T  # if G_n.ndim > 1 else G_n
+        G.append(G_n.T)
         logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
-        logdetA[n] = logdetAn
+        # logdetA[n] = logdetAn
+        logdetA.append(logdetAn)
 
-        lme[n] = loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn
+        # lme[n] = loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetan
+        lme.append(loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn)
 
         # Further calculations as in MATLAB code, adapted to Python
 
