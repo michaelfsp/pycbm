@@ -1379,7 +1379,7 @@ def cbm_lap(data, model, prior, fname="", pconfig={}):
                 "gradient": G,
             },
         },
-        "output": {"parameters": np.array(theta).T, "log_evidence": lme.T},
+        "output": {"parameters": np.array(theta).T, "log_evidence": np.array(lme).T},
     }
 
     if fname:

@@ -49,7 +49,7 @@ def test_answer():
     fname_RL = "lap_RL.pickle"
     fname_dualRL = "lap_dualRL.pickle"
 
-    pycbm.cbm_lap(data, model_RL, prior_RL, fname_RL)
+    cbm, success = pycbm.cbm_lap(data, model_RL, prior_RL, fname_RL)
 
 
 test_answer()
