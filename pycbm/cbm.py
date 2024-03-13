@@ -295,7 +295,8 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
     logf = [None] * K
     D = np.nan * np.ones(K)
     a0 = [None] * K
-    N = len(cbm_maps[0]["output"]["parameters"])
+    # N = len(cbm_maps[0]["output"]["parameters"])
+    N = cbm_maps[0]["output"]["parameters"].shape[1]
     for k in range(K):
         cbm_map = cbm_maps[k]
         logrho[k] = cbm_map["math"]["lme"]
@@ -328,15 +329,22 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
             nf = np.sum(families == f)
             alpha0[families == f] = 1 / nf
 
-    pmutau = {"name": "GaussianGamma", "a": a, "beta": beta, "nu": nu, "sigma": sigma}
+    pmutau_template = {
+        "name": "GaussianGamma",
+        "a": a,
+        "beta": beta,
+        "nu": nu,
+        "sigma": sigma,
+    }
     pm = {"name": "Dirichlet", "limInf": limInf, "alpha": alpha0}
 
+    pmutau = {}
     # Complete pmutau (ref: Bishop 2006)
     for k in range(K):
-        a = pmutau["a"][k]
-        beta = pmutau["beta"][k]
-        nu = pmutau["nu"][k]
-        sigma = pmutau["sigma"][k]
+        a = pmutau_template["a"][k]
+        beta = pmutau_template["beta"][k]
+        nu = pmutau_template["nu"][k]
+        sigma = pmutau_template["sigma"][k]
 
         # B.30
         Elogtau = psi(nu) - np.log(sigma)
@@ -349,8 +357,11 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
 
         # update
         pmutau[k] = {
+            "name": pmutau_template["name"],
             "a": a,
             "beta": beta,
+            "nu": nu,
+            "sigma": sigma,
             "Etau": Etau,
             "Elogtau": Elogtau,
             "logG": logG,
@@ -373,6 +384,7 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
 
     # LME
     lme = np.vstack(logrho)
+    # breakpoint()
     if initialize_r == "all_r_1":
         r = np.ones((K, N))
     elif initialize_r == "cluster_r":
@@ -433,6 +445,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     pm = priors["pm"]
 
     isnull = pm["limInf"]
+    # breakpoint()
 
     config = cbm_hbi_config(config)
     # Configuration of the log-file
@@ -463,19 +476,21 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     if optconfigs and len(optconfigs) != K:
         raise ValueError("Optimconfigs input is not matched with the number of models.")
 
+    config["optconfigs"] = []
+
     for k in range(K):
         d = len(pmutau[k]["a"])
         optfigk = optconfigs[k] if optconfigs else {}
         optfigk.setdefault("numinit", 0)
         optfigk.setdefault("verbose", 0)
         optconfigk = cbm_optim_config(d, optfigk)
-        config["optconfigs"][k] = optconfigk
+        config["optconfigs"].append(optconfigk)
 
     # Initial report
     logging(verbose, fid, "Running hierarchical bayesian inference (HBI)...")
 
     # HBI algorithm
-    prog = {"L": bound["bound"]["L"], "alpha": pm["alpha"], "x": np.nan}
+    prog = [{"L": bound["bound"]["L"], "alpha": pm["alpha"], "x": np.nan}]
     terminate = False
     iter = 0
 
@@ -488,9 +503,10 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
         # 2: Update parameters of q(mu,tau,m)
         qmutau, bound["qmutau"] = hbi_qmutau(pmutau, Nbar, thetabar, Sdiag)
-        bound = hbi_bound(bound, "qmutau")
+        bound, _ = hbi_bound(bound, "qmutau")
+        # breakpoint()
         qm, bound["qm"] = hbi_qm(pm, Nbar)
-        bound = hbi_bound(bound, "qm")
+        bound, _ = hbi_bound(bound, "qm")
 
         # 3: Update individual posteriors
         qhquad = hbi_qhquad(
@@ -499,7 +515,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
         # 4: Update responsibilities
         r, bound["qHZ"] = hbi_qHZ(qmutau, qm, qhquad, thetabar, Sdiag)
-        bound = hbi_bound(bound, "qHZ")
+        bound, _ = hbi_bound(bound, "qHZ")
 
         # 5: Check for convergence
         dprog, prog = hbi_prog(prog, bound["bound"]["L"], qm["alpha"], thetabar, Sdiag)
@@ -565,9 +581,13 @@ def hbi_sumstats(r, qh):
     for k in range(K):
         Nk = np.sum(r[k, :])
         Nbar[k] = Nk
-        thetabar[k] = np.sum(theta[k] * r[k, :], axis=1) / Nk
+        # breakpoint()
+        thetabar[k] = np.sum(theta[k] * r[k, np.newaxis].T, axis=0) / Nk
+        # print(r[k, np.newaxis].T.shape)
+        # breakpoint()
+        # NOTE: Discrepancy observed here in Sdiag[k]
         Sdiag[k] = (
-            np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, :], axis=1) / Nk
+            np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis], axis=0) / Nk
             - thetabar[k] ** 2
         )
 
@@ -736,8 +756,8 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
     for k in range(K):
         if not qmlimInf:
             # TODO: check if the inverse matches what is expected
-            rarg = logrho - logrho[k, :][:, np.newaxis]
-            r[k, :] = 1.0 / np.sum(np.exp(rarg), 1)
+            rarg = logrho - logrho[k, np.newaxis]
+            r[k, :] = 1.0 / np.sum(np.exp(rarg), axis=0)
 
         Nk = np.sum(r[k, :])
         Dk = D[k]
@@ -777,59 +797,137 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
 
 
 def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
+    """
+    Updates individual posterior q(H|Z)
+    """
     N = len(data)
     K = len(models)
 
     mu = [None] * K
     precision = [None] * K
-    priors = [{"mean": None, "precision": None} for _ in range(K)]
-    D = np.empty(K)
+    priors = [{"mean": mu[k], "precision": precision[k]} for k in range(K)]
+    D = np.nan * np.ones(K)
 
-    verbose = np.empty(K)
-    allconfigs = [{} for _ in range(K)]
+    verbose = np.nan * np.ones(K)
+    allconfigs = [[None for n in range(N)] for k in range(K)]
     for k in range(K):
         D[k] = len(qmutau[k]["a"])
         priors[k] = {"mean": qmutau[k]["a"], "precision": np.diag(qmutau[k]["Etau"])}
         for n in range(N):
-            inits = qh["theta"][k][:, n]
-            allconfigs[k][n] = pconfig[k].copy()
+            inits = qh["theta"][k][n, :]
+            allconfigs[k][n] = pconfig[k]
             allconfigs[k][n]["inits"] = inits
         verbose[k] = pconfig[k]["verbose"]
 
     if not np.all(verbose > 0):
         fid = 0
 
-    theta = [None] * K
-    logf = np.empty((K, N))
-    A = [[None for _ in range(N)] for _ in range(K)]
-    flag = np.empty((K, N))
-
     if opt_paral:
-        # Placeholder for parallel computing logic
-        pass  # Implement cbm_loop_quad_lap or similar parallel computation logic here
-    else:
+        try:
+            logf, theta, A, _, flag = cbm_loop_quad_lap(
+                data, models, priors, allconfigs, fid, "LAP"
+            )
+        except Exception as msg:
+            # Save log context and re-raise exception with message
+            with open("log_cm.mat", "w") as f:
+                f.write(str({"logf": logf, "theta": theta, "A": A, "flag": flag}))
+            raise Exception(f"error: {msg}")
+
+    if not opt_paral:
+        theta = []
+        logf = np.nan * np.ones((K, N))
+        A = [[None for n in range(N)] for k in range(K)]
+        flag = np.nan * np.ones((K, N))
         for k in range(K):
-            theta[k] = np.empty((int(D[k]), N))
+            theta.append([])
             for n in range(N):
-                logf[k, n], theta[k][:, n], A[k][n], _, flag[k, n] = cbm_quad_lap(
+                logf[k, n], theta_k_n, A_k_n, _, flag_k_n, _ = cbm_quad_lap(
                     data[n], models[k], priors[k], pconfig[k], fid, "LAP"
                 )
+                theta[-1].append(theta_k_n)
+                # breakpoint()
+                A[k][n] = A_k_n
+                flag[k, n] = flag_k_n
 
     Ainvdiag = [None] * K
-    logdetA = np.empty((K, N))
-    for n in range(N):
-        for k in range(K):
-            if flag[k, n] < 1:  # if optimization failed, use the prior values
+    logdetA = np.nan * np.ones((K, N))
+    for k in range(K):
+        for n in range(N):
+            # for n in range(N):
+            #     for k in range(K):
+            if flag[k, n] < 1:
                 theta_n = priors[k]["mean"]
-                logf[k, n], theta[k][:, n], A[k][n], _ = cbm_quad_lap(
-                    data[n], models[k], priors[k], pconfig[k], fid, "LAP"
-                )  # Adjust as necessary
-            logdetA_kn = 2 * np.sum(np.log(np.diag(cholesky(A[k][n]))))
+                logf[k, n] = cbm_loggaussian(theta_n, models[k], priors[k], data[n])
+                A[k][n] = priors[k]["precision"]
+                # theta[k][:, n] = theta_n
+                theta[k][n] = theta_k_n
+                # breakpoint()
+            logdetA_kn = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(A[k][n]))))
             Ainvdiag[k] = np.diag(np.linalg.inv(A[k][n]))
             logdetA[k, n] = logdetA_kn
 
+    theta = np.array(theta)
     qh_new = {"logf": logf, "theta": theta, "Ainvdiag": Ainvdiag, "logdetA": logdetA}
     return qh_new
+
+
+# def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
+#     """
+#     Updates individual posterior q(H|Z)
+#     """
+#     N = len(data)
+#     K = len(models)
+#
+#     mu = [None] * K
+#     precision = [None] * K
+#     priors = [{"mean": None, "precision": None} for _ in range(K)]
+#     D = np.nan * np.ones(K)
+#
+#     verbose = np.nan * np.ones(K)
+#     allconfigs = [{} for _ in range(K)]
+#     for k in range(K):
+#         D[k] = len(qmutau[k]["a"])
+#         priors[k] = {"mean": qmutau[k]["a"], "precision": np.diag(qmutau[k]["Etau"])}
+#         for n in range(N):
+#             inits = qh["theta"][k][n, :]
+#             allconfigs[k][n] = pconfig[k].copy()
+#             allconfigs[k][n]["inits"] = inits
+#         verbose[k] = pconfig[k]["verbose"]
+#
+#     if not np.all(verbose > 0):
+#         fid = 0
+#
+#     theta = [None] * K
+#     logf = np.empty((K, N))
+#     A = [[None for _ in range(N)] for _ in range(K)]
+#     flag = np.empty((K, N))
+#
+#     if opt_paral:
+#         # Placeholder for parallel computing logic
+#         pass  # Implement cbm_loop_quad_lap or similar parallel computation logic here
+#     else:
+#         for k in range(K):
+#             theta[k] = np.empty((int(D[k]), N))
+#             for n in range(N):
+#                 logf[k, n], theta[k][:, n], A[k][n], _, flag[k, n], _ = cbm_quad_lap(
+#                     data[n], models[k], priors[k], pconfig[k], fid, "LAP"
+#                 )
+#
+#     Ainvdiag = [None] * K
+#     logdetA = np.empty((K, N))
+#     for n in range(N):
+#         for k in range(K):
+#             if flag[k, n] < 1:  # if optimization failed, use the prior values
+#                 theta_n = priors[k]["mean"]
+#                 logf[k, n], theta[k][:, n], A[k][n], _, _, _ = cbm_quad_lap(
+#                     data[n], models[k], priors[k], pconfig[k], fid, "LAP"
+#                 )  # Adjust as necessary
+#             logdetA_kn = 2 * np.sum(np.log(np.diag(cholesky(A[k][n]))))
+#             Ainvdiag[k] = np.diag(np.linalg.inv(A[k][n]))
+#             logdetA[k, n] = logdetA_kn
+#
+#     qh_new = {"logf": logf, "theta": theta, "Ainvdiag": Ainvdiag, "logdetA": logdetA}
+#     return qh_new
 
 
 def hbi_prog(prog, L, alpha, thetabar, Sdiag):
@@ -1081,7 +1179,7 @@ def quad_map(data, model, prior, config, fid):
     # init = np.vstack([prior["mean"].reshape(-1, 1), init0]).flatten()
 
     # if init0 is an empty list we don't need to vstack
-    if init0:
+    if len(init0) > 0:
         init = np.array([prior["mean"], init0])
     else:
         init = prior["mean"].reshape(1, -1)
@@ -1189,7 +1287,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             P.append(tx)
             NLL.append(F)
         except Exception as e:
-            breakpoint()
+            # breakpoint()
             logging(
                 optconfig["verbose"],
                 fid,
