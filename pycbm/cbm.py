@@ -10,7 +10,7 @@ import numpy as np
 from scipy.linalg import cholesky, inv
 from scipy.optimize import minimize
 from scipy.special import gammaln, log1p, logsumexp, psi
-
+from scipy.stats import beta, gamma
 
 # TODO: implement cbm_lap_aggregate()
 
@@ -494,6 +494,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     terminate = False
     iter = 0
 
+    math = []
     while not terminate and iter <= maxiter:
         iter += 1
         logging(config["verbose"], fid, f"Iteration {iter}\n")
@@ -522,25 +523,136 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         if dprog["dx"] < tolx:
             terminate = True
 
-        # Placeholder for reporting and saving progress
-        # FIXME: fill this in
+        # FIX: set fid_multiK right
+
+        fid_multiK = None
+        if iter > 1:
+            # print model frequencies
+            logging(verbose_multiK, fid_multiK, "\tmodel frequencies (percent)")
+            ss = ""
+            for k in range(1, K + 1):  # Adjusted range for Python's 0-indexing
+                ss += "model {}: {:2.1f}| ".format(
+                    k, Nbar[k - 1] / N * 100
+                )  # Adjusted indexing for Python
+            logging(verbose_multiK, fid_multiK, "\n\t{}\n".format(ss))
+
+            # print change in the lower bound
+            logging(
+                verbose,
+                fid,
+                "{:<40}{:>30}\n".format(" ", "dL: {:7.2f}".format(dprog["dL"])),
+            )
+
+            # print change in the alpha (i.e., model frequency) in percent
+            logging(
+                verbose_multiK,
+                fid_multiK,
+                "{:<40}{:>30}\n".format(
+                    " ", "dm: {:7.2f}".format(dprog["dalpha"] / N * 100)
+                ),
+            )
+
+            # print change in the parameters
+            logging(
+                verbose,
+                fid,
+                "{:<40}{:>30}\n".format(" ", "dx: {:7.2f}".format(dprog["dx"])),
+            )
 
         if terminate:
             logging(config["verbose"], fid, "Converged :]\n")
 
-        # Final wrap-up and save
-        # Placeholder for creating and saving the cbm output structure
+        # Creating a dictionary to hold the iterative math information
+        math.append(
+            {
+                "qhquad": qhquad,
+                "r": r,
+                "Nbar": Nbar,
+                "thetabar": thetabar,
+                "Sdiag": Sdiag,
+                "pm": pm,
+                "pmutau": pmutau,
+                "qm": qm,
+                "qmutau": qmutau,
+                "bound": bound,
+                "prog": prog,
+                "dprog": dprog,
+                "input": user_input,
+                "hyper": hyper,
+            }
+        )
+
+    math = math[-1]
 
     # Final steps: Calculating hierarchical errorbars, exceedance probabilities, creating output structure
+    # Calculate hierarchical errorbars
+    qmutau = math["qmutau"]
+    for k in range(K):  # Assuming K is defined somewhere as the length of qmutau
+        nu = qmutau[k]["nu"]
+        beta = qmutau[k]["beta"]
+        sigma = qmutau[k]["sigma"]
+        s2 = 2 * sigma / beta
+        nk = 2 * nu
+        qmutau[k]["nk"] = nk
+        qmutau[k]["he"] = np.sqrt(s2 / nk)
+
+    math["qmutau"] = qmutau
+
+    # Calculate exceedance probabilities
+    math["exceedance"] = cbm_hbi_exceedance(math["qm"]["alpha"])
+
+    # Create an easy-to-understand output dict
+    theta = math["qhquad"]["theta"]
+    Nbar = np.array(math["Nbar"]).transpose()
+    r = np.array(math["r"]).transpose()
+
+    K = len(math["qmutau"])
+    a = [None] * K
+    he = [None] * K
+    nk = np.nan * np.ones(K)
+    for k in range(K):
+        theta[k] = np.array(theta[k]).transpose()
+        a[k] = np.array(math["qmutau"][k]["a"]).transpose()
+        he[k] = np.array(math["qmutau"][k]["he"]).transpose()
+        nk[k] = math["qmutau"][k]["nk"]
+
+    xp = []
+    pxp = []
+    if "exceedance" in math:
+        xp = math["exceedance"]["xp"]
+        if "pxp" in math["exceedance"]:
+            pxp = math["exceedance"]["pxp"]
+        else:
+            pxp = np.nan * np.ones_like(xp)
+
+    output = {
+        "parameters": theta,
+        "responsibility": r,
+        "group_mean": a,
+        "group_hierarchical_errorbar": he,
+        "model_frequency": Nbar / N,  # assuming N is defined elsewhere
+        "exceedance_prob": xp,
+        "protected_exceedance_prob": pxp,
+    }
+
+    # Wrap up and save
+    hyper = math["hyper"]
+    profile = {
+        "datetime": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "filename": "name_of_this_file.py",  # Replace with the actual filename
+        "config": config,  # Assuming config is defined somewhere
+        "optimconfigs": config[
+            "optconfigs"
+        ],  # Assuming this structure matches your Python version
+        "hyper": hyper,
+    }
 
     cbm = {
         "method": "hbi",
-        "input": user_input,
-        "output": {  # Populate with final output structure
-            "parameters": None,
-            "responsibility": r,
-            # Include other necessary output components
-        },
+        "input": user_input,  # Assuming user_input is defined somewhere
+        "profile": profile,
+        "math": math,
+        "output": output,
     }
 
     if fname:
@@ -1521,3 +1633,71 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             print("done :]", file=fid)
 
     return cbm, success
+
+
+def cbm_hbi_exceedance(alpha, L=np.nan, L0=np.nan, calc_pxp_bor=False):
+    """
+    Calculate exceedance probabilities, protected exceedance probabilities,
+    and the Bayesian Omnibus Risk (BOR).
+
+    Parameters:
+    - alpha: Parameters of q(m) computed by cbm_hbi.
+    - L: Log-evidence computed by cbm_hbi.
+    - L0: Log-evidence under the null hypothesis computed by cbm_hbi_null.
+
+    Returns:
+    - exceedance: A dict containing all exceedance info.
+    - xp: Exceedance probability.
+    - pxp: Protected exceedance probability.
+    - bor: Bayesian Omnibus Risk.
+    """
+    if calc_pxp_bor:
+        if np.isnan(L) or np.isnan(L0):
+            raise ValueError(
+                "For computing pxp and bor, L0 (log-evidence under the null) is required!"
+            )
+        Nsamp = 1e6
+    xp, pxp, bor = compute_exceedance(alpha, L, L0, Nsamp)
+
+    exceedance = {"xp": xp, "pxp": pxp, "bor": bor, "alpha": alpha, "L": L, "L0": L0}
+    if calc_pxp_bor:
+        return exceedance, xp, pxp, bor
+    else:
+        return exceedance, xp
+
+
+def compute_exceedance(alpha, L, L0, Nsamp):
+    K = len(alpha)
+    if K == 2:
+        # Comparison of 2 models
+        xp = [beta.cdf(0.5, alpha[1], alpha[0]), beta.cdf(0.5, alpha[0], alpha[1])]
+    else:
+        # Comparison of >2 models: use sampling approach
+        xp = dirichlet_exceedance(alpha, Nsamp)
+
+    bor = 1 / (1 + np.exp(L - L0))
+    # Compute protected exceedance probs - Eq 7 in Rigoux et al.
+    pxp = (1 - bor) * xp + bor / K
+
+    return xp, pxp, bor
+
+
+def dirichlet_exceedance(alpha, Nsamp=1e6):
+    Nk = len(alpha)
+    # Perform sampling in blocks to manage memory usage
+    blk = np.ceil(Nsamp * Nk * 8 / 2**28)
+    blk = [Nsamp // blk] * blk
+    blk[-1] = Nsamp - sum(blk[:-1])
+
+    xp = np.zeros(Nk)
+    for b in blk:
+        # Sample from univariate gamma densities then normalise
+        r = gamma.rvs(alpha, size=(b, Nk))
+        r /= r.sum(axis=1, keepdims=True)
+
+        # Exceedance probabilities
+        j = np.argmax(r, axis=1)
+        xp += np.bincount(j, minlength=Nk)
+
+    xp /= Nsamp
+    return xp
