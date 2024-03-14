@@ -487,7 +487,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         config["optconfigs"].append(optconfigk)
 
     # Initial report
-    logging(verbose, fid, "Running hierarchical bayesian inference (HBI)...")
+    logging(verbose, fid, "Running hierarchical bayesian inference (HBI)...\n")
 
     # HBI algorithm
     prog = [{"L": bound["bound"]["L"], "alpha": pm["alpha"], "x": np.nan}]
@@ -1333,7 +1333,9 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
         raise ValueError("Algorithm must be specified in optconfig")
 
     # Define the optimization options
-    options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
+    # TODO: reconfirm we don't want to set a specific gtol for the optimizer
+    # options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
+    options = {"disp": False}
 
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
@@ -1400,7 +1402,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             P.append(tx)
             NLL.append(F)
         except Exception as e:
-            # breakpoint()
+            breakpoint()
             logging(
                 optconfig["verbose"],
                 fid,
@@ -1656,21 +1658,24 @@ def cbm_hbi_exceedance(alpha, L=np.nan, L0=np.nan, calc_pxp_bor=False):
             raise ValueError(
                 "For computing pxp and bor, L0 (log-evidence under the null) is required!"
             )
-        Nsamp = 1e6
+
+    Nsamp = 1e6
     xp, pxp, bor = compute_exceedance(alpha, L, L0, Nsamp)
 
     exceedance = {"xp": xp, "pxp": pxp, "bor": bor, "alpha": alpha, "L": L, "L0": L0}
     if calc_pxp_bor:
         return exceedance, xp, pxp, bor
     else:
-        return exceedance, xp
+        return exceedance
 
 
 def compute_exceedance(alpha, L, L0, Nsamp):
     K = len(alpha)
     if K == 2:
         # Comparison of 2 models
-        xp = [beta.cdf(0.5, alpha[1], alpha[0]), beta.cdf(0.5, alpha[0], alpha[1])]
+        xp = np.array(
+            [beta.cdf(0.5, alpha[1], alpha[0]), beta.cdf(0.5, alpha[0], alpha[1])]
+        )
     else:
         # Comparison of >2 models: use sampling approach
         xp = dirichlet_exceedance(alpha, Nsamp)
