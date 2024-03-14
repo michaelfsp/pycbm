@@ -25,3 +25,4 @@ from .cbm import (
     cbm_lap,
 )
 from .examples import model_RL, model_dualRL
+from .plotting import cbm_hbi_plot
