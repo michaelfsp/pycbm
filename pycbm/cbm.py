@@ -866,7 +866,8 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
             Ainvdiag[k] = np.diag(np.linalg.inv(A[k][n]))
             logdetA[k, n] = logdetA_kn
 
-    theta = np.array(theta)
+    for k in range(len(theta)):
+        theta[k] = np.array(theta[k])
     qh_new = {"logf": logf, "theta": theta, "Ainvdiag": Ainvdiag, "logdetA": logdetA}
     return qh_new
 
