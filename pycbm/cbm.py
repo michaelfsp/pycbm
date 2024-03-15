@@ -1335,7 +1335,14 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
     # Define the optimization options
     # TODO: reconfirm we don't want to set a specific gtol for the optimizer
     # options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
-    options = {"disp": False}
+    options = {
+        "disp": False,
+        "gtol": 1e-6,
+        # "xrtol": 1e-6,
+        "maxiter": 400,
+        # "eps": 1.4901161193847656e-08,
+        # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    }
 
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
@@ -1368,13 +1375,20 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 h,
                 init,
                 method=optim_method,
-                jac="2-point",
+                # jac="2-point",
+                jac="3-point",
                 options=options,
                 # hess=None,
             )
+            breakpoint()
 
             # TODO: we probably don't need to first invert to then condition on the eigenvalues; condition on the eigenvalues of the Hessian inverse directly to save compute
-            ishesspos = np.all(np.linalg.eigvals(np.linalg.inv(res.hess_inv)) > 0)
+            if isinstance(res.hess_inv, np.ndarray):
+                H_tmp = np.linalg.inv(res.hess_inv)
+            else:
+                H_tmp = np.linalg.inv(res.hess_inv.todense())
+
+            ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
             sumG = np.mean(np.abs(res.jac))
 
             if (
@@ -1385,7 +1399,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 flag = 1
                 tx = res.x
                 F = res.fun
-                H = np.linalg.inv(res.hess_inv)
+                H = H_tmp
                 G = res.jac
 
             if (
@@ -1396,7 +1410,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 flag = 0.5
                 tx = res.x
                 F = res.fun
-                H = np.linalg.inv(res.hess_inv)
+                H = H_tmp
                 G = res.jac
 
             P.append(tx)
