@@ -11,6 +11,23 @@ from scipy.linalg import cholesky, inv
 from scipy.optimize import minimize
 from scipy.special import gammaln, log1p, logsumexp, psi
 from scipy.stats import beta, gamma
+from .jax import cbm_loggaussian_jax
+import jax.scipy.optimize
+import jax.numpy as jnp
+from dataclasses import dataclass
+
+
+class OptimResults:
+    x: np.ndarray
+    success: bool
+    status: int
+    fun: float
+    jac: np.ndarray
+    hess_inv: np.ndarray
+    nfev: int
+    njev: int
+    nit: int
+
 
 # TODO: implement cbm_lap_aggregate()
 
@@ -162,6 +179,7 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
+        "jax": True,
     }
 
     # Update defaults with user-provided configurations
@@ -232,7 +250,7 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
         "fcbm_maps": fcbm_maps,
         "fname": fname,
         "config": config,
-        "optimconfigs": optimconfigs,
+        "optimconfigs": [optimconfigs.copy()],
     }
 
     # Run HBI process
@@ -430,7 +448,8 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     fcbm_maps = user_input["fcbm_maps"]
     fname = user_input["fname"]
     config = user_input["config"]
-    optconfigs = user_input["optimconfigs"]
+    optconfigs = user_input["optimconfigs"].copy()
+    # breakpoint()
 
     K = len(models)
     N = len(data)
@@ -1198,6 +1217,7 @@ def cbm_check_input(mu, hfunc, data, fname=None):
 
     # Final check combining all conditions
     ok = evaluations_ok and isinstance(data, list) and len(data) == N and file_ok
+    # breakpoint()
     return ok
 
 
@@ -1285,6 +1305,7 @@ def quad_map(data, model, prior, config, fid):
     numinit = pconfig["numinit"]
     init0 = pconfig["inits"]
     rng = pconfig["range"]
+    use_jax = pconfig["jax"]
 
     Gconf = pconfig["gradient"]
     Hconf = pconfig["hessian"]
@@ -1297,8 +1318,16 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    hfunc = lambda theta: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)[0]  # noqa: E731
+    if use_jax:
+        hfunc = lambda theta: neglogloggaussian_jax(
+            theta, model, prior, data, Gconf, Hconf
+        )  # noqa: E731
+    else:
+        hfunc = lambda theta: neglogloggaussian(
+            theta, model, prior, data, Gconf, Hconf
+        )[0]  # noqa: E731
 
+    # breakpoint()
     tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
         hfunc, pconfig, rng, numinit, init, fid
     )
@@ -1328,6 +1357,12 @@ def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
     return F, G, H
 
 
+def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
+    # Placeholder for cbm_loggaussian; replace with actual function implementation
+    F = cbm_loggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+    return F
+
+
 def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
     if "algorithm" not in optconfig:
         raise ValueError("Algorithm must be specified in optconfig")
@@ -1343,6 +1378,8 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
         # "eps": 1.4901161193847656e-08,
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
+
+    use_jax = optconfig["jax"]
 
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
@@ -1363,14 +1400,40 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
         or (k >= numrep and k < optconfig["numinit_up"] and flag == 0)
     ):
         k += 1
-        try:
-            if k <= len(init0):
-                init = init0[k - 1, :]
-            else:
-                init = np.random.rand(*r.shape) * r + rng[0, :]
+        # try:
+        if k <= len(init0):
+            init = init0[k - 1, :]
+        else:
+            init = np.random.rand(*r.shape) * r + rng[0, :]
 
-            if optconfig["algorithm"] == "quasi-newton":
-                optim_method = "BFGS"
+        if optconfig["algorithm"] == "quasi-newton":
+            optim_method = "BFGS"
+
+        # breakpoint()
+        if use_jax:
+            res_jax = jax.scipy.optimize.minimize(
+                fun=h,
+                x0=jnp.array(init),
+                method="BFGS",
+                tol=options["gtol"],
+                options={"maxiter": options["maxiter"]},
+            )
+            H_tmp = np.array(jnp.linalg.inv(res_jax.hess_inv).block_until_ready())
+            sumG = float(jnp.mean(jnp.abs(res_jax.jac)).block_until_ready())
+
+            # this will be a dataclass that was custom designed for this purpose (see above)
+            res = OptimResults()
+            res.x = np.array(res_jax.x)
+            res.success = bool(res_jax.success)
+            res.status = int(res_jax.status)
+            res.fun = float(res_jax.fun)
+            res.jac = np.array(res_jax.jac)
+            res.hess_inv = np.array(res_jax.hess_inv)
+            res.nfev = int(res_jax.nfev)
+            res.njev = int(res_jax.njev)
+            res.nit = int(res_jax.nit)
+
+        else:
             res = minimize(
                 h,
                 init,
@@ -1380,54 +1443,48 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 options=options,
                 # hess=None,
             )
-            breakpoint()
 
-            # TODO: we probably don't need to first invert to then condition on the eigenvalues; condition on the eigenvalues of the Hessian inverse directly to save compute
             if isinstance(res.hess_inv, np.ndarray):
                 H_tmp = np.linalg.inv(res.hess_inv)
             else:
                 H_tmp = np.linalg.inv(res.hess_inv.todense())
 
-            ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
             sumG = np.mean(np.abs(res.jac))
 
-            if (
-                (flag != 1 or (res.fun < F))
-                and ishesspos
-                and (sumG < optconfig["tolgrad"])
-            ):
-                flag = 1
-                tx = res.x
-                F = res.fun
-                H = H_tmp
-                G = res.jac
+        ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+        if (flag != 1 or (res.fun < F)) and ishesspos and (sumG < optconfig["tolgrad"]):
+            flag = 1
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
 
-            if (
-                (flag != 1 and (res.fun < F))
-                and ishesspos
-                and (sumG > optconfig["tolgrad"])
-            ):  # minimal condition
-                flag = 0.5
-                tx = res.x
-                F = res.fun
-                H = H_tmp
-                G = res.jac
+        if (
+            (flag != 1 and (res.fun < F))
+            and ishesspos
+            and (sumG > optconfig["tolgrad"])
+        ):  # minimal condition
+            flag = 0.5
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
 
-            P.append(tx)
-            NLL.append(F)
-        except Exception as e:
-            breakpoint()
-            logging(
-                optconfig["verbose"],
-                fid,
-                "--- This initialization was aborted (there might be a problem with the model)\n",
-            )
-            logging(
-                optconfig["verbose"],
-                fid,
-                "--- The message of optimization routine is:\n",
-            )
-            logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
+        P.append(tx)
+        NLL.append(F)
+        # except Exception as e:
+        #     breakpoint()
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- This initialization was aborted (there might be a problem with the model)\n",
+        #     )
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- The message of optimization routine is:\n",
+        #     )
+        #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
 
     if flag == 0:
         logging(
@@ -1482,6 +1539,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
 
     # Test the model (assuming cbm_check_input is a function you will define)
     ok = cbm_check_input(mu.T, model, data, fname)
+    # breakpoint()
     if not ok:
         return None, False
 

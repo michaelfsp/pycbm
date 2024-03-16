@@ -24,5 +24,6 @@ from .cbm import (
     cbm_optim_config,
     cbm_lap,
 )
-from .examples import model_RL, model_dualRL
+from .examples import model_RL, model_dualRL, model_RL_jax, model_dualRL_jax
 from .plotting import cbm_hbi_plot
+from .jax import cbm_loggaussian_jax
