@@ -471,7 +471,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
     # Configuration for optimization
     if len(optconfigs) == 1:
-        optconfigs = [optconfigs[0] for _ in range(K)]
+        optconfigs = [optconfigs[0].copy() for _ in range(K)]
 
     if optconfigs and len(optconfigs) != K:
         raise ValueError("Optimconfigs input is not matched with the number of models.")
@@ -1461,8 +1461,8 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
     prior = {"mean": mu, "precision": A}
     N = len(data)  # number of samples (subjects)
 
-    if not pconfig:
-        pconfig = cbm_optim_config(d, pconfig)
+    # if not pconfig:
+    pconfig = cbm_optim_config(d, pconfig)
     rng = pconfig["range"]
     numinit = pconfig["numinit"]
     verbose = pconfig["verbose"]
