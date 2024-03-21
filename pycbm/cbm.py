@@ -27,6 +27,7 @@ class OptimResults:
     nfev: int
     njev: int
     nit: int
+    H: np.ndarray
 
 
 # TODO: implement cbm_lap_aggregate()
@@ -162,7 +163,7 @@ def cbm_optim_config(d, optconfig=None):
 
     default_config = {
         "verbose": True,
-        "algorithm": "quasi-newton",
+        "algorithm": "BFGS",
         "gradient": "off",
         "hessian": "off",
         "ObjectiveLimit": -1e-10,
@@ -187,8 +188,8 @@ def cbm_optim_config(d, optconfig=None):
         optconfig.setdefault(key, value)
 
     # Validate specific configurations
-    if optconfig["algorithm"].lower() not in ["trust-region", "quasi-newton"]:
-        raise ValueError("Algorithm must be 'trust-region' or 'quasi-newton'")
+    if optconfig["algorithm"].lower() not in ["trust-region", "bfgs", "l-bfgs-b"]:
+        raise ValueError("Algorithm must be 'trust-region', 'BFGS' or 'L-BFGS-B'")
     if optconfig["gradient"].lower() not in ["on", "off"]:
         raise ValueError("Gradient must be 'on' or 'off'")
     if optconfig["hessian"].lower() not in ["on", "off"]:
@@ -688,7 +689,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
 def logging(verbose, fid, message):
     if verbose:
-        print(message, end="")
+        print(message, end="\n")
     if fid:
         fid.write(message)
 
@@ -1406,9 +1407,6 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
         else:
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
-        if optconfig["algorithm"] == "quasi-newton":
-            optim_method = "BFGS"
-
         # breakpoint()
         if use_jax:
             res_jax = jax.scipy.optimize.minimize(
@@ -1437,19 +1435,29 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             res = minimize(
                 h,
                 init,
-                method=optim_method,
+                method=optconfig["algorithm"],
                 # jac="2-point",
                 jac="3-point",
                 options=options,
                 # hess=None,
             )
 
-            if isinstance(res.hess_inv, np.ndarray):
-                H_tmp = np.linalg.inv(res.hess_inv)
+            if optconfig["hess_recalc"]:
+                H_tmp = Hessian(h)(res.x)
             else:
-                H_tmp = np.linalg.inv(res.hess_inv.todense())
+                if isinstance(res.hess_inv, np.ndarray):
+                    H_tmp = np.linalg.inv(res.hess_inv)
+                else:
+                    H_tmp = np.linalg.inv(res.hess_inv.todense())
 
             sumG = np.mean(np.abs(res.jac))
+
+        if np.any(np.isnan(H_tmp)):
+            print("Hessian JAX autograd failed. Falling back to numdifftools.")
+            H_tmp = Hessian(h)(res.x)
+            if np.any(np.isnan(H_tmp)):
+                breakpoint()
+            # ishesspos = False
 
         ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
         if (flag != 1 or (res.fun < F)) and ishesspos and (sumG < optconfig["tolgrad"]):
