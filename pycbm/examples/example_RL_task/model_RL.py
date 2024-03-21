@@ -91,12 +91,19 @@ def model_RL_jax(parameters, subj):
         o = outcome[t]  # outcome on this trial
 
         # Store probability of the chosen action
-        if a == 1:
-            # p = p.at[t].set(p1.item())
-            p = p.at[t].set(p1[0])
-        elif a == 2:
-            # p = p.at[t].set(p2.item())
-            p = p.at[t].set(p2[0])
+        # if a == 1:
+        #     # p = p.at[t].set(p1.item())
+        #     # p = p.at[t].set(p1[0])
+        #     p1 = p1.reshape(())
+        #     p = p.at[t].set(p1)
+        # elif a == 2:
+        #     # p = p.at[t].set(p2.item())
+        #     # p = p.at[t].set(p2[0])
+        #     p2 = p2.reshape(())
+        #     p = p.at[t].set(p2)
+
+        p_chosen = jnp.where(a == 1, p1.reshape(()), p2.reshape(()))
+        p = p.at[t].set(p_chosen)
 
         # Prediction error
         delta = o - q[a - 1]  # Adjusted index for Python (zero-based indexing)
@@ -104,7 +111,9 @@ def model_RL_jax(parameters, subj):
         # q = q.at[a - 1].set(
         #     (q[a - 1] + alpha * delta).item()
         # )  # Adjusted index for Python
-        q = q.at[a - 1].set((q[a - 1] + alpha * delta)[0])  # Adjusted index for Python
+        q = q.at[a - 1].set(
+            (q[a - 1] + alpha * delta).reshape(())
+        )  # Adjusted index for Python
 
     # Calculate log-likelihood
     loglik = jnp.sum(

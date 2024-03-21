@@ -61,12 +61,13 @@ def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
 
     # Combine model and prior contributions
     # F += prior_logp.item()  # convert to scalar
-    F += prior_logp.astype(float)
-    # FIXME: should be re-introduced
-    # if not jnp.isnan(G).all():
-    #     G += prior_dlogp.reshape(-1)  # ensure G is a 1D array
-    # if not jnp.isnan(H).all():
-    #     H += prior_ddlogp
+    F = F + prior_logp.astype(float)
+    # if not jnp.all(jnp.isnan(G)):
+    # G += prior_dlogp.reshape(-1)  # ensure G is a 1D array
+    G = G + prior_dlogp.reshape(-1)
+    # if not jnp.all(jnp.isnan(H)):
+    # H += prior_ddlogp
+    H = H + prior_ddlogp
 
     # return F[0, 0], G, H
-    return F[0, 0]
+    return F[0, 0], G, H

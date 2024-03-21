@@ -15,6 +15,10 @@ from .jax import cbm_loggaussian_jax
 import jax.scipy.optimize
 import jax.numpy as jnp
 from dataclasses import dataclass
+from jaxopt import BFGS, LBFGS, ScipyMinimize
+from numdifftools.core import Hessian
+from tqdm import tqdm
+from functools import partial
 
 
 class OptimResults:
@@ -180,7 +184,9 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
-        "jax": True,
+        "jax": False,
+        "hess_recalc": False,
+        "implicit": False,
     }
 
     # Update defaults with user-provided configurations
@@ -1306,7 +1312,7 @@ def quad_map(data, model, prior, config, fid):
     numinit = pconfig["numinit"]
     init0 = pconfig["inits"]
     rng = pconfig["range"]
-    use_jax = pconfig["jax"]
+    use_jax = bool(pconfig["jax"])
 
     Gconf = pconfig["gradient"]
     Hconf = pconfig["hessian"]
@@ -1320,9 +1326,13 @@ def quad_map(data, model, prior, config, fid):
         init = prior["mean"].reshape(1, -1)
 
     if use_jax:
-        hfunc = lambda theta: neglogloggaussian_jax(
-            theta, model, prior, data, Gconf, Hconf
-        )  # noqa: E731
+
+        def hfunc_jax(theta):
+            print("JIT compiling...", end="\n")
+            return neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+
+        # hfunc = jax.jit(hfunc_jax)
+        hfunc = hfunc_jax
     else:
         hfunc = lambda theta: neglogloggaussian(
             theta, model, prior, data, Gconf, Hconf
@@ -1358,9 +1368,14 @@ def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
     return F, G, H
 
 
+# @partial(jax.jit, static_argnames=["model", "data", "Gconf", "Hconf"])
+@partial(jax.jit, static_argnames=["model", "Gconf", "Hconf"])
 def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
     # Placeholder for cbm_loggaussian; replace with actual function implementation
-    F = cbm_loggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+    F, G, H = cbm_loggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+    F = -F
+    G = -G
+    H = -H
     return F
 
 
@@ -1380,7 +1395,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
 
-    use_jax = optconfig["jax"]
+    use_jax = bool(optconfig["jax"])
 
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
@@ -1409,27 +1424,89 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
 
         # breakpoint()
         if use_jax:
-            res_jax = jax.scipy.optimize.minimize(
-                fun=h,
-                x0=jnp.array(init),
-                method="BFGS",
-                tol=options["gtol"],
-                options={"maxiter": options["maxiter"]},
-            )
-            H_tmp = np.array(jnp.linalg.inv(res_jax.hess_inv).block_until_ready())
-            sumG = float(jnp.mean(jnp.abs(res_jax.jac)).block_until_ready())
+            if optconfig["jax"] == "LBFGS":
+                solver = LBFGS(
+                    fun=h,
+                    # tol=options["gtol"],
+                    # maxiter=options["maxiter"],
+                    # linesearch="backtracking",
+                    # implicit_diff=True,
+                    # jit=False,
+                    verbose=False,
+                    implicit_diff=optconfig["implicit"],
+                )
+            elif optconfig["jax"] == "BFGS":
+                solver = BFGS(
+                    fun=h,
+                    # tol=options["gtol"],
+                    # maxiter=options["maxiter"],
+                    # linesearch="backtracking",
+                    # implicit_diff=True,
+                    # jit=False,
+                    implicit_diff=optconfig["implicit"],
+                    verbose=False,
+                )
+
+            elif optconfig["jax"] == "ScipyBFGS":
+                solver = ScipyMinimize(
+                    fun=h,
+                    method="BFGS",
+                    # tol=options["gtol"],
+                    # maxiter=options["maxiter"],
+                    # linesearch="backtracking",
+                    # implicit_diff=True,
+                    # implicit_diff=optconfig["implicit"],
+                    # jit=False,
+                    # verbose=False,
+                )
+
+            params, state = solver.run(jnp.array(init))
+            # jacobian = np.array(state.grad)
+            # res_jax = jax.scipy.optimize.minimize(
+            #     fun=h,
+            #     x0=jnp.array(init),
+            #     method="BFGS",
+            #     tol=options["gtol"],
+            #     options={"maxiter": options["maxiter"]},
+            # )
+            # H_tmp = np.array(jnp.linalg.inv(res_jax.hess_inv).block_until_ready())
+            # sumG = float(jnp.mean(jnp.abs(res_jax.jac)).block_until_ready())
 
             # this will be a dataclass that was custom designed for this purpose (see above)
+            # res = OptimResults()
+            # res.x = np.array(res_jax.x)
+            # res.success = bool(res_jax.success)
+            # res.status = int(res_jax.status)
+            # res.fun = float(res_jax.fun)
+            # res.jac = np.array(res_jax.jac)
+            # res.hess_inv = np.array(res_jax.hess_inv)
+            # res.nfev = int(res_jax.nfev)
+            # res.njev = int(res_jax.njev)
+            # res.nit = int(res_jax.nit)
+
             res = OptimResults()
-            res.x = np.array(res_jax.x)
-            res.success = bool(res_jax.success)
-            res.status = int(res_jax.status)
-            res.fun = float(res_jax.fun)
-            res.jac = np.array(res_jax.jac)
-            res.hess_inv = np.array(res_jax.hess_inv)
-            res.nfev = int(res_jax.nfev)
-            res.njev = int(res_jax.njev)
-            res.nit = int(res_jax.nit)
+            res.x = np.array(params)
+            # res.success = bool(res_jax.success)
+            # res.status = int(res_jax.status)
+            if optconfig["jax"] == "ScipyBFGS":
+                res.jac = np.array(jax.jacobian(h)(params))
+                res.H = np.array(jax.hessian(h)(params))
+                res.fun = float(state.fun_val)
+                res.njev = int(state.num_jac_eval)
+            else:
+                res.fun = float(state.value)
+                res.jac = np.array(state.grad)
+                res.njev = int(state.num_grad_eval)
+                try:
+                    res.H = np.array(state.H)
+                except AttributeError:
+                    res.H = np.array(jax.hessian(h)(params))
+
+            res.nfev = int(state.num_fun_eval)
+            res.nit = int(state.iter_num)
+
+            H_tmp = res.H
+            sumG = float(np.mean(np.abs(res.jac)))
 
         else:
             res = minimize(
@@ -1577,7 +1654,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
     G_n_l = []
     flag_n_l = []
 
-    for n in range(N):
+    for n in tqdm(range(N)):
         if verbose:
             with open(logfile, "a") as fid:
                 print(f"Subject: {n+1:02d}", file=fid)

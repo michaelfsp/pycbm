@@ -106,28 +106,40 @@ def model_dualRL_jax(parameters, subj):
         o = outcome[t]  # outcome on this trial
 
         # Store probability of the chosen action
-        if a == 1:
-            # p = p.at[t].set(p1.item())
-            p = p.at[t].set(p1.astype(float))
-        elif a == 2:
-            # p = p.at[t].set(p2.item())
-            p = p.at[t].set(p2.astype(float))
+        # if a == 1:
+        #     # p = p.at[t].set(p1.item())
+        #     # p = p.at[t].set(p1.astype(float))
+        #     p1 = p1.reshape(())
+        #     p = p.at[t].set(p1)
+        # elif a == 2:
+        #     # p = p.at[t].set(p2.item())
+        #     # p = p.at[t].set(p2.astype(float))
+        #     p2 = p2.reshape(())
+        #     p = p.at[t].set(p2)
+
+        p_chosen = jnp.where(a == 1, p1.reshape(()), p2.reshape(()))
+        p = p.at[t].set(p_chosen)
 
         # Prediction error
         delta = o - q[a - 1]  # Adjust for zero-based indexing in Python
 
         # Decide which alpha to use based on the sign of the prediction error
-        if delta >= 0:
-            alpha = alpha1
-        else:
-            alpha = alpha2
+        # if delta >= 0:
+        #     alpha = alpha1
+        # else:
+        #     alpha = alpha2
+
+        alpha = jnp.where(delta >= 0, alpha1, alpha2)
 
         # Update Q-value for the taken action
         # q = q.at[a - 1].set(
         #     (q[a - 1] + alpha * delta).item()
         # )  # Adjust for zero-based indexing in Python
+        # q = q.at[a - 1].set(
+        #     (q[a - 1] + alpha * delta)[0]
+        # )  # Adjust for zero-based indexing in Python
         q = q.at[a - 1].set(
-            (q[a - 1] + alpha * delta)[0]
+            (q[a - 1] + alpha * delta).reshape(())
         )  # Adjust for zero-based indexing in Python
 
     # Calculate log-likelihood

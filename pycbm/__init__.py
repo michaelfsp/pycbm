@@ -1,3 +1,7 @@
+from jax import config
+
+config.update("jax_enable_x64", True)
+
 import pdbp
 from .cbm import (
     cbm_hbi_config,
@@ -20,6 +24,7 @@ from .cbm import (
     cbm_quad_lap,
     quad_map,
     neglogloggaussian,
+    neglogloggaussian_jax,
     cbm_optim,
     cbm_optim_config,
     cbm_lap,

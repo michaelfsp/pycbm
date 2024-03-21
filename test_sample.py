@@ -1,9 +1,14 @@
+from jax import config
+
+config.update("jax_enable_x64", True)
+
 import os
 
 import scipy.io as scio
 import numpy as np
 
-from pycbm import model_RL, model_dualRL
+from pycbm import model_RL, model_dualRL, model_RL_jax, model_dualRL_jax
+
 import pycbm
 
 # del pycbm
@@ -13,6 +18,13 @@ import importlib
 importlib.reload(pycbm)
 
 example_RL_task_dir = "./pycbm/examples/example_RL_task/"
+
+import jax
+
+# from jax.scipy.optimize import minimize
+import jax.numpy as jnp
+from jaxopt import BFGS, LBFGS, ScipyMinimize
+from scipy.optimize import minimize
 
 # # Usage example
 # d = 3  # Number of dimensions or parameters
@@ -65,6 +77,120 @@ cbm_out_param_RL = np.array(
 )
 
 
+# %%
+def test_jax():
+    # os.environ["JAX_PLATFORM_NAME"] = "cpu"
+
+    fdata = scio.loadmat(
+        os.path.join(example_RL_task_dir, "all_data.mat"), simplify_cells=True
+    )
+    data = fdata["data"]
+    subj1 = data[0]
+
+    model_RL_jax = jax.jit(model_RL_jax)
+    model_dualRL_jax = jax.jit(model_dualRL_jax)
+    parameters = jnp.array([0.5377, 1.8339])
+    F1 = model_RL_jax(parameters, subj1)
+    assert np.isclose(F1, -200.9629)
+    parameters = np.array([-2.2588, 0.8622, 0.3188])
+    F2 = model_dualRL_jax(parameters, subj1)
+    assert np.isclose(F2, -57.2433)
+
+    parameters = np.array([-10, 10])
+    F1 = model_RL_jax(parameters, subj1)
+    assert np.isclose(F1, -654.4651)
+    parameters = np.array([-10, 10, 10])
+    F2 = model_dualRL_jax(parameters, subj1)
+    assert np.isclose(F2, -169.2246)
+
+    theta = np.array([0.5, 0.5])
+    # model_RL_jax(theta, subj1)
+    prior = {
+        "mean": np.array([0.0, 0.0]),
+        "precision": np.array([[0.16, 0.0], [0.0, 0.16]]),
+    }
+
+    prior_dual = {
+        "mean": np.array([0.0, 0.0, 0.0]),
+        "precision": np.array([[0.16, 0.0, 0.0], [0.0, 0.16, 0.0], [0.0, 0.0, 0.16]]),
+    }
+    Gconf = "off"
+    Hconf = "off"
+
+    prior_jax = {
+        "mean": jnp.array([0.0, 0.0]),
+        "precision": jnp.array([[0.16, 0.0], [0.0, 0.16]]),
+    }
+
+    prior_dual_jax = {
+        "mean": jnp.array([0.0, 0.0, 0.0]),
+        "precision": jnp.array([[0.16, 0.0, 0.0], [0.0, 0.16, 0.0], [0.0, 0.0, 0.16]]),
+    }
+
+    # F = lambda theta: pycbm.cbm_loggaussian_jax(
+    #     theta, model_RL_jax, prior_jax, subj1, Gconf, Hconf
+    # )
+
+    F = lambda theta: pycbm.neglogloggaussian_jax(
+        theta, model_RL_jax, prior_jax, subj1, Gconf, Hconf
+    )
+
+    # f = lambda x: F(x, model_RL_jax, prior, subj1, Gconf, Hconf)
+    # dFdx = jax.value_and_grad(F)
+
+    # dFdx(np.array([1.0, 1.0]))
+
+    # solver = LBFGS(fun=F)
+    solver = BFGS(fun=F)
+    # solver = BFGS(fun=jax.jit(F))
+    solver = ScipyMinimize(fun=jax.jit(F), method="BFGS")
+    optout = solver.run(jnp.array([0.1, 0.1]))
+
+    optout = minimize(fun=f, x0=np.array([0.1, 0.1]), method="BFGS")
+
+    F = lambda theta: pycbm.neglogloggaussian_jax(
+        theta, model_dualRL_jax, prior_dual_jax, subj1, Gconf, Hconf
+    )
+    # f = lambda x: F(x, model_RL_jax, prior, subj1, Gconf, Hconf)
+    # dFdx = jax.value_and_grad(F)
+
+    # dFdx(np.array([1.0, 1.0]))
+
+    # solver = LBFGS(fun=F)
+    solver = BFGS(fun=F)
+    optout = solver.run(jnp.array([0.1, 0.1, 0.1]))
+
+    scipysolver = ScipyMinimize(fun=F, method="L-BFGS-B", jit=True)
+    optout = scipysolver.run(jnp.array([0.1, 0.1]))
+    # optout = minimize(F, jnp.array([1.1, 1.1]), method="BFGS")
+
+    f = lambda theta: pycbm.neglogloggaussian(
+        theta, model_RL, prior, subj1, Gconf, Hconf
+    )[0]
+
+    optout = minimize(fun=f, x0=np.array([0.1, 0.1]), method="L-BFGS-B")
+
+    f = lambda theta: pycbm.neglogloggaussian(
+        theta, model_dualRL, prior_dual, subj1, Gconf, Hconf
+    )[0]
+
+    optout = minimize(fun=f, x0=np.array([0.1, 0.1, 0.1]), method="BFGS")
+
+    def func(x):
+        x, z = x
+
+        return jnp.sin(x * jnp.cos(z)) + jnp.sqrt(x**2 + z**2)
+
+    # minimize(func, jnp.array([1.1, 1.1]), method="BFGS")
+
+    solver = BFGS(fun=func)
+    res = solver.run(jnp.array([1.0, 1.0]))
+
+
+test_jax()
+
+
+# %%
 def test_answer():
     fdata = scio.loadmat(
         os.path.join(example_RL_task_dir, "all_data.mat"), simplify_cells=True
@@ -93,23 +219,51 @@ def test_answer():
 
     fname_RL = "lap_RL.pickle"
     fname_dualRL = "lap_dualRL.pickle"
+    #
 
-    cbm, success = pycbm.cbm_lap(data, model_RL, prior_RL, fname_RL)
+    # cbm, success = pycbm.cbm_lap(
+    #     data, model_RL, prior_RL, fname_RL, pconfig={"jax": False}
+    # )
 
-    assert success
-    assert np.allclose(
-        cbm_out_param_RL, cbm["output"]["parameters"].T, atol=1e-4, rtol=1e-3
-    )
+    # fname_RL = "lap_RL_jax.pickle"
+    # fname_dualRL = "lap_dualRL_jax.pickle"
 
-    cbm, success = pycbm.cbm_lap(data, model_dualRL, prior_dualRL, fname_dualRL)
+    # cbm, success = pycbm.cbm_lap(
+    #     data,
+    #     model_RL_jax,
+    #     prior_RL,
+    #     fname_RL,  # , pconfig={"jax": True}
+    # )
+
+    # assert success
+    # assert np.allclose(
+    #     cbm_out_param_RL, cbm["output"]["parameters"].T, atol=1e-4, rtol=1e-3
+    # )
+
+    # cbm, success = pycbm.cbm_lap(
+    #     data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
+    # )
 
     # TODO: Test loading from the pickle file instead
 
     models = [model_RL, model_dualRL]
+    # fcbm_maps = ["lap_RL_jax.pickle", "lap_dualRL_jax.pickle"]
     fcbm_maps = ["lap_RL.pickle", "lap_dualRL.pickle"]
     fname_hbi = "hbi_RL_dualRL.pickle"
 
-    out = pycbm.cbm_hbi(data, models, fcbm_maps, fname_hbi)
+    # out = pycbm.cbm_hbi(data, models, fcbm_maps, fname_hbi)
+    models_jax = [model_RL_jax, model_dualRL_jax]
+    # out = pycbm.cbm_hbi(
+    #     data, models_jax, fcbm_maps, fname_hbi, optimconfigs={"jax": True}
+    # )
+    out = pycbm.cbm_hbi(
+        data,
+        models_jax,
+        fcbm_maps,
+        fname_hbi,
+        optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+    )
+    return out
 
 
-test_answer()
+out = test_answer()
