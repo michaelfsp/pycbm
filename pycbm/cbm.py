@@ -1,5 +1,4 @@
 import datetime
-import json
 import os
 import pathlib
 import pickle
@@ -7,7 +6,7 @@ import datetime
 import time
 
 import numpy as np
-from scipy.linalg import cholesky, inv
+from scipy.linalg import cholesky
 from scipy.optimize import minimize
 from scipy.special import gammaln, log1p, logsumexp, psi
 from scipy.stats import beta, gamma
@@ -21,6 +20,7 @@ from tqdm import tqdm
 from functools import partial
 
 
+@dataclass
 class OptimResults:
     x: np.ndarray
     success: bool
