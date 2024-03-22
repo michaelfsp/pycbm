@@ -18,6 +18,7 @@ from jaxopt import BFGS, LBFGS, ScipyMinimize
 from numdifftools.core import Hessian
 from tqdm import tqdm
 from functools import partial
+import estimagic as em
 
 
 @dataclass
@@ -187,6 +188,11 @@ def cbm_optim_config(d, optconfig=None):
         "jax": False,
         "hess_recalc": False,
         "implicit": False,
+        "estimagic": True,
+        "jax_jac": False,
+        "jax_hess": False,
+        "jaxopt": False,
+        "jax_jit": False,
     }
 
     # Update defaults with user-provided configurations
@@ -1325,24 +1331,19 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    if use_jax:
+    if use_jax or pconfig["jax_jit"]:
+        hfunc = lambda theta: neglogloggaussian_jax(
+            theta, model, prior, data, Gconf, Hconf
+        )
 
-        def hfunc_jax(theta):
-            print("JIT compiling...", end="\n")
-            return neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-
-        # hfunc = jax.jit(hfunc_jax)
-        hfunc = hfunc_jax
     else:
         hfunc = lambda theta: neglogloggaussian(
             theta, model, prior, data, Gconf, Hconf
         )[0]  # noqa: E731
 
-    # breakpoint()
     tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
         hfunc, pconfig, rng, numinit, init, fid
     )
-    # breakpoint()
 
     if flag == 0:
         d = len(prior["mean"])
@@ -1507,6 +1508,29 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
 
             H_tmp = res.H
             sumG = float(np.mean(np.abs(res.jac)))
+
+        elif optconfig["estimagic"]:
+            if optconfig["jax_jit"]:
+                h = jax.jit(h)
+            if optconfig["jax_jac"]:
+                jac = jax.jacobian(h)
+            else:
+                jac = None
+
+            estimagic_res = em.minimize(
+                criterion=h, params=init, algorithm="scipy_bfgs", derivative=jac
+            )
+
+            res = OptimResults()
+            res.x = estimagic_res.params
+            res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+            res.fun = estimagic_res.criterion
+            res.njev = estimagic_res.n_derivative_evaluations
+            res.nfev = estimagic_res.n_criterion_evaluations
+            res.nit = estimagic_res.n_iterations
+            H_tmp = res.H
+            sumG = np.mean(np.abs(res.jac))
 
         else:
             res = minimize(
