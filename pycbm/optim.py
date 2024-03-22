@@ -1,0 +1,255 @@
+import numpy as np
+from scipy.optimize import minimize
+import jax.scipy.optimize
+import jax.numpy as jnp
+from dataclasses import dataclass
+from jaxopt import BFGS, LBFGS, ScipyMinimize
+from numdifftools.core import Hessian
+import estimagic as em
+
+from .utils import logging
+
+
+@dataclass
+class OptimResults:
+    x: np.ndarray = np.nan
+    success: bool = False
+    status: int = -1
+    fun: float = np.nan
+    jac: np.ndarray = np.nan
+    hess_inv: np.ndarray = np.nan
+    nfev: int = 0
+    njev: int = 0
+    nit: int = 0
+    H: np.ndarray = np.nan
+
+
+def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
+    if "algorithm" not in optconfig:
+        raise ValueError("Algorithm must be specified in optconfig")
+
+    # Define the optimization options
+    # TODO: reconfirm we don't want to set a specific gtol for the optimizer
+    # options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
+    options = {
+        "disp": False,
+        "gtol": 1e-6,
+        # "xrtol": 1e-6,
+        "maxiter": 400,
+        # "eps": 1.4901161193847656e-08,
+        # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    }
+
+    use_jax = bool(optconfig["jax"])
+
+    # Adjust for Python's zero-based indexing
+    r = rng[1, :] - rng[0, :]
+    numrep += init0.shape[0]
+
+    F = 10**16
+    flag = 0
+    tx = np.nan
+    H = np.nan
+    G = np.nan
+    P = []
+    NLL = []
+    k = 0
+
+    while (
+        k < numrep
+        or (k >= numrep and k < optconfig["numinit_med"] and flag == 0.5)
+        or (k >= numrep and k < optconfig["numinit_up"] and flag == 0)
+    ):
+        k += 1
+        # try:
+        if k <= len(init0):
+            init = init0[k - 1, :]
+        else:
+            init = np.random.rand(*r.shape) * r + rng[0, :]
+
+        # breakpoint()
+        if use_jax:
+            if optconfig["jax"] == "LBFGS":
+                solver = LBFGS(
+                    fun=h,
+                    # tol=options["gtol"],
+                    # maxiter=options["maxiter"],
+                    # linesearch="backtracking",
+                    # implicit_diff=True,
+                    # jit=False,
+                    verbose=False,
+                    implicit_diff=optconfig["implicit"],
+                )
+            elif optconfig["jax"] == "BFGS":
+                solver = BFGS(
+                    fun=h,
+                    # tol=options["gtol"],
+                    # maxiter=options["maxiter"],
+                    # linesearch="backtracking",
+                    # implicit_diff=True,
+                    # jit=False,
+                    implicit_diff=optconfig["implicit"],
+                    verbose=False,
+                )
+
+            elif optconfig["jax"] == "ScipyBFGS":
+                solver = ScipyMinimize(
+                    fun=h,
+                    method="BFGS",
+                    # tol=options["gtol"],
+                    # maxiter=options["maxiter"],
+                    # linesearch="backtracking",
+                    # implicit_diff=True,
+                    # implicit_diff=optconfig["implicit"],
+                    # jit=False,
+                    # verbose=False,
+                )
+
+            params, state = solver.run(jnp.array(init))
+            # jacobian = np.array(state.grad)
+            # res_jax = jax.scipy.optimize.minimize(
+            #     fun=h,
+            #     x0=jnp.array(init),
+            #     method="BFGS",
+            #     tol=options["gtol"],
+            #     options={"maxiter": options["maxiter"]},
+            # )
+            # H_tmp = np.array(jnp.linalg.inv(res_jax.hess_inv).block_until_ready())
+            # sumG = float(jnp.mean(jnp.abs(res_jax.jac)).block_until_ready())
+
+            # this will be a dataclass that was custom designed for this purpose (see above)
+            # res = OptimResults()
+            # res.x = np.array(res_jax.x)
+            # res.success = bool(res_jax.success)
+            # res.status = int(res_jax.status)
+            # res.fun = float(res_jax.fun)
+            # res.jac = np.array(res_jax.jac)
+            # res.hess_inv = np.array(res_jax.hess_inv)
+            # res.nfev = int(res_jax.nfev)
+            # res.njev = int(res_jax.njev)
+            # res.nit = int(res_jax.nit)
+
+            res = OptimResults()
+            res.x = np.array(params)
+            # res.success = bool(res_jax.success)
+            # res.status = int(res_jax.status)
+            if optconfig["jax"] == "ScipyBFGS":
+                res.jac = np.array(jax.jacobian(h)(params))
+                res.H = np.array(jax.hessian(h)(params))
+                res.fun = float(state.fun_val)
+                res.njev = int(state.num_jac_eval)
+            else:
+                res.fun = float(state.value)
+                res.jac = np.array(state.grad)
+                res.njev = int(state.num_grad_eval)
+                try:
+                    res.H = np.array(state.H)
+                except AttributeError:
+                    res.H = np.array(jax.hessian(h)(params))
+
+            res.nfev = int(state.num_fun_eval)
+            res.nit = int(state.iter_num)
+
+            H_tmp = res.H
+            sumG = float(np.mean(np.abs(res.jac)))
+
+        elif optconfig["estimagic"]:
+            if optconfig["jax_jit"]:
+                h = jax.jit(h)
+            if optconfig["jax_jac"]:
+                jac = jax.jacobian(h)
+            else:
+                jac = None
+
+            estimagic_res = em.minimize(
+                criterion=h, params=init, algorithm="scipy_bfgs", derivative=jac
+            )
+
+            res = OptimResults()
+            res.x = estimagic_res.params
+            res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+            res.fun = estimagic_res.criterion
+            res.njev = estimagic_res.n_derivative_evaluations
+            res.nfev = estimagic_res.n_criterion_evaluations
+            res.nit = estimagic_res.n_iterations
+            H_tmp = res.H
+            sumG = np.mean(np.abs(res.jac))
+
+        else:
+            res = minimize(
+                h,
+                init,
+                method=optconfig["algorithm"],
+                # jac="2-point",
+                jac="3-point",
+                options=options,
+                # hess=None,
+            )
+
+            if optconfig["hess_recalc"]:
+                H_tmp = Hessian(h)(res.x)
+            else:
+                if isinstance(res.hess_inv, np.ndarray):
+                    H_tmp = np.linalg.inv(res.hess_inv)
+                else:
+                    H_tmp = np.linalg.inv(res.hess_inv.todense())
+
+            sumG = np.mean(np.abs(res.jac))
+
+        if np.any(np.isnan(H_tmp)):
+            print("Hessian JAX autograd failed. Falling back to numdifftools.")
+            H_tmp = Hessian(h)(res.x)
+            if np.any(np.isnan(H_tmp)):
+                breakpoint()
+            # ishesspos = False
+
+        ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+        if (flag != 1 or (res.fun < F)) and ishesspos and (sumG < optconfig["tolgrad"]):
+            flag = 1
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        if (
+            (flag != 1 and (res.fun < F))
+            and ishesspos
+            and (sumG > optconfig["tolgrad"])
+        ):  # minimal condition
+            flag = 0.5
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        P.append(tx)
+        NLL.append(F)
+        # except Exception as e:
+        #     breakpoint()
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- This initialization was aborted (there might be a problem with the model)\n",
+        #     )
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- The message of optimization routine is:\n",
+        #     )
+        #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
+
+    if flag == 0:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- No positive hessian found in spite of {k} initialization.\n",
+        )
+    elif flag == 0.5:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- Positive hessian found, but not a good gradient in spite of {k} initialization.\n",
+        )
+
+    return tx, F, H, G, flag, k, P, NLL

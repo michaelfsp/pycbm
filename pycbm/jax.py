@@ -1,4 +1,7 @@
+from functools import partial
+
 import jax.numpy as jnp
+from jax import jit
 from jax.scipy.linalg import cholesky
 
 
@@ -71,3 +74,14 @@ def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
 
     # return F[0, 0], G, H
     return F[0, 0], G, H
+
+
+# @partial(jit, static_argnames=["model", "data", "Gconf", "Hconf"])
+@partial(jit, static_argnames=["model", "Gconf", "Hconf"])
+def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
+    # Placeholder for cbm_loggaussian; replace with actual function implementation
+    F, G, H = cbm_loggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+    F = -F
+    G = -G
+    H = -H
+    return F

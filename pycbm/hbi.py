@@ -1,0 +1,901 @@
+import datetime
+import os
+import pickle
+
+import numpy as np
+from scipy.special import gammaln, log1p, psi
+
+from .config import cbm_hbi_config, cbm_optim_config
+from .utils import save_cbm_to_file, logging
+from .exceedance import cbm_hbi_exceedance
+from .cbm import cbm_loop_quad_lap, cbm_quad_lap, cbm_loggaussian
+
+
+def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None):
+    """
+    Implements Hierarchical Bayesian Inference (HBI) for model fitting and comparison.
+
+    :param data: Data for all subjects.
+    :param models: A list containing function handles to models.
+    :param fcbm_maps: A list containing file paths to files saved by cbm_lap.
+    :param fname: File path for saving the output (optional).
+    :param config: Configuration for HBI algorithm (optional).
+    :param optimconfigs: Configuration for optimization algorithm (optional).
+    :return: cbm struct containing the output of HBI.
+    """
+    # Default configurations and hyperparameters
+    if config is None:
+        config = {}
+    if optimconfigs is None:
+        optimconfigs = {}
+
+    b = 1
+    v = 0.5
+    s = 0.01
+    hyper = {"b": b, "v": v, "s": s}
+    isnull = 0
+
+    # Load or initialize HBI configuration
+    config = cbm_hbi_config(config)
+
+    # Initialize HBI with given or default values
+    inits, priors = cbm_hbi_init(
+        fcbm_maps, hyper, isnull, config.get("initialize", None)
+    )
+
+    # Save user inputs for reference
+    user_input = {
+        "models": models,
+        "fcbm_maps": fcbm_maps,
+        "fname": fname,
+        "config": config,
+        "optimconfigs": [optimconfigs.copy()],
+    }
+
+    # Run HBI process
+    cbm = cbm_hbi_hbi(data, user_input, inits, priors)
+
+    # Optionally, save cbm to file
+    if fname:
+        save_cbm_to_file(cbm, fname)
+
+    return cbm
+
+
+def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
+    """
+    Initializes HBI algorithm
+    """
+    b = hyper["b"]
+    v = hyper["v"]
+    s = hyper["s"]
+    K = len(flap)
+
+    # Initialize using fcbm_maps
+    cbm_maps = [None] * K
+    allfiles_map = True
+    for k in range(K):
+        fcbm_map = flap[k]
+        if isinstance(fcbm_map, str):  # address of a cbm saved by cbm_lap?
+            allfiles_map = allfiles_map
+            with open(fcbm_map, "rb") as file:  # Assuming a pickle file for simplicity
+                fcbm_map = pickle.load(file)
+            cbm_maps[k] = fcbm_map
+        elif isinstance(fcbm_map, dict):  # or itself a cbm struct?
+            allfiles_map = False
+            cbm_maps[k] = fcbm_map
+        else:  # or something is wrong
+            raise ValueError(
+                f"fcbm_map input has not properly been specified for model {k}!"
+            )
+
+    bb = {key: np.nan for key in ["ElogpX", "ElogpH", "ElogpZ", "Elogpmu", "Elogptau"]}
+    bb.update(
+        {
+            "Elogpm": 0,
+            "ElogqH": np.nan,
+            "ElogqZ": np.nan,
+            "Elogqmu": np.nan,
+            "Elogqtau": np.nan,
+            "Elogqm": 0,
+            "pmlimInf": limInf,
+            "lastmodule": "",
+            "L": np.nan,
+        }
+    )
+
+    # Initializing of G and H parameters
+    logrho = [None] * K
+    theta = [None] * K
+    Ainvdiag = [None] * K
+    logdetA = [None] * K
+    logf = [None] * K
+    D = np.nan * np.ones(K)
+    a0 = [None] * K
+    # N = len(cbm_maps[0]["output"]["parameters"])
+    N = cbm_maps[0]["output"]["parameters"].shape[1]
+    for k in range(K):
+        cbm_map = cbm_maps[k]
+        logrho[k] = cbm_map["math"]["lme"]
+        logf[k] = cbm_map["math"]["loglik"]
+        a0[k] = cbm_map["input"]["prior"]["mean"]
+        theta[k] = np.array(cbm_map["math"]["theta"])
+        Ainvdiag[k] = np.array(cbm_map["math"]["Ainvdiag"])
+        logdetA[k] = cbm_map["math"]["logdetA"]
+        D[k] = theta[k].shape[0]
+    logf = np.array(logf)
+    logdetA = np.array(logdetA)
+    qh = {"logf": logf, "theta": theta, "Ainvdiag": Ainvdiag, "logdetA": logdetA}
+
+    # p(mu, tau)
+    a = [None] * K
+    beta = [None] * K
+    sigma = [None] * K
+    nu = [None] * K
+    alpha0 = np.ones(K)
+    for k in range(K):
+        a[k] = a0[k]
+        beta[k] = b
+        sigma[k] = s * np.ones_like(a[k])  # Assuming s is a scalar
+        nu[k] = v
+
+    if families:
+        alpha0 = np.nan * np.ones(K)
+        uf = np.unique(families)
+        for f in uf:
+            nf = np.sum(families == f)
+            alpha0[families == f] = 1 / nf
+
+    pmutau_template = {
+        "name": "GaussianGamma",
+        "a": a,
+        "beta": beta,
+        "nu": nu,
+        "sigma": sigma,
+    }
+    pm = {"name": "Dirichlet", "limInf": limInf, "alpha": alpha0}
+
+    pmutau = {}
+    # Complete pmutau (ref: Bishop 2006)
+    for k in range(K):
+        a = pmutau_template["a"][k]
+        beta = pmutau_template["beta"][k]
+        nu = pmutau_template["nu"][k]
+        sigma = pmutau_template["sigma"][k]
+
+        # B.30
+        Elogtau = psi(nu) - np.log(sigma)
+
+        # B.27
+        Etau = nu / sigma
+
+        # logG
+        logG = np.sum(-gammaln(nu) + nu * np.log(sigma))
+
+        # update
+        pmutau[k] = {
+            "name": pmutau_template["name"],
+            "a": a,
+            "beta": beta,
+            "nu": nu,
+            "sigma": sigma,
+            "Etau": Etau,
+            "Elogtau": Elogtau,
+            "logG": logG,
+        }
+
+    alpha = pm["alpha"]
+    alpha_star = np.sum(alpha)
+    Elogm = psi(alpha) - psi(alpha_star)
+
+    loggamma1 = gammaln(alpha)
+    logC = gammaln(alpha_star) - np.sum(loggamma1)
+
+    if pm["limInf"]:
+        pm["alpha"] = np.inf * np.ones_like(alpha)
+        Elogm = np.inf * np.ones_like(alpha)
+        logC = 0
+
+    pm["Elogm"] = Elogm
+    pm["logC"] = logC
+
+    # LME
+    lme = np.vstack(logrho)
+    # breakpoint()
+    if initialize_r == "all_r_1":
+        r = np.ones((K, N))
+    elif initialize_r == "cluster_r":
+        r = init_cluster_r(lme, pm["alpha"])
+
+    bound = {"bound": bb, "qHZ": None, "qmutau": None, "qm": None}
+    inits = {"qh": qh, "r": r, "bound": bound}
+    priors = {"hyper": hyper, "pmutau": pmutau, "pm": pm}
+
+    return inits, priors
+
+
+def init_cluster_r(lme, alpha0):
+    Ni, Nk = lme.shape  # Number of subjects, Number of models
+    c = 1
+    tolc = 1e-4
+    alpha = np.copy(alpha0)
+
+    while c > tolc:
+        log_u = np.zeros((Ni, Nk))
+        for i in range(Ni):
+            for k in range(Nk):
+                log_u[i, k] = lme[i, k] + psi(alpha[k]) - psi(np.sum(alpha))
+
+        u = np.exp(log_u - np.max(log_u, axis=1, keepdims=True))
+        u /= np.sum(u, axis=1, keepdims=True)  # normalization
+
+        beta = np.sum(u, axis=0)
+
+        # Update alpha
+        prev_alpha = np.copy(alpha)
+        alpha = alpha0 + beta
+
+        # Check for convergence
+        c = np.linalg.norm(alpha - prev_alpha)
+
+    r = u.T  # Transposed to match MATLAB output
+    return r
+
+
+def cbm_hbi_hbi(data, user_input, inits, priors):
+    models = user_input["models"]
+    fcbm_maps = user_input["fcbm_maps"]
+    fname = user_input["fname"]
+    config = user_input["config"]
+    optconfigs = user_input["optimconfigs"].copy()
+    # breakpoint()
+
+    K = len(models)
+    N = len(data)
+
+    # Initialize using fcbm_maps
+    qhquad = inits["qh"]
+    r = inits["r"]
+    bound = inits["bound"]
+
+    hyper = priors["hyper"]
+    pmutau = priors["pmutau"]
+    pm = priors["pm"]
+
+    isnull = pm["limInf"]
+    # breakpoint()
+
+    config = cbm_hbi_config(config)
+    # Configuration of the log-file
+    flog = config.get("flog", None)
+    fname_prog = config["fname_prog"]
+    save_prog = config["save_prog"]
+    verbose = config["verbose"]
+    maxiter = config["maxiter"]
+    tolx = config["tolx"]
+    opt_parallel = config["parallel"]
+
+    if flog is None and fname:
+        fdir, fn = os.path.split(fname)
+        flog = os.path.join(fdir, f"{fn}.log")
+
+    # Open log file if needed
+    if flog != -1 and flog:
+        fid = open(flog, "a")
+    else:
+        fid = None
+
+    verbose_multiK = verbose and (K > 1) and not isnull
+
+    # Configuration for optimization
+    if len(optconfigs) == 1:
+        optconfigs = [optconfigs[0].copy() for _ in range(K)]
+
+    if optconfigs and len(optconfigs) != K:
+        raise ValueError("Optimconfigs input is not matched with the number of models.")
+
+    config["optconfigs"] = []
+
+    for k in range(K):
+        d = len(pmutau[k]["a"])
+        optfigk = optconfigs[k] if optconfigs else {}
+        optfigk.setdefault("numinit", 0)
+        optfigk.setdefault("verbose", 0)
+        optconfigk = cbm_optim_config(d, optfigk)
+        config["optconfigs"].append(optconfigk)
+
+    # Initial report
+    logging(verbose, fid, "Running hierarchical bayesian inference (HBI)...\n")
+
+    # HBI algorithm
+    prog = [{"L": bound["bound"]["L"], "alpha": pm["alpha"], "x": np.nan}]
+    terminate = False
+    iter = 0
+
+    math = []
+    while not terminate and iter <= maxiter:
+        iter += 1
+        logging(config["verbose"], fid, f"Iteration {iter}\n")
+
+        # 1: Calculate the summary statistic
+        Nbar, thetabar, Sdiag = hbi_sumstats(r, qhquad)
+
+        # 2: Update parameters of q(mu,tau,m)
+        qmutau, bound["qmutau"] = hbi_qmutau(pmutau, Nbar, thetabar, Sdiag)
+        bound, _ = hbi_bound(bound, "qmutau")
+        # breakpoint()
+        qm, bound["qm"] = hbi_qm(pm, Nbar)
+        bound, _ = hbi_bound(bound, "qm")
+
+        # 3: Update individual posteriors
+        qhquad = hbi_qhquad(
+            models, data, config["optconfigs"], qmutau, qhquad, fid, opt_parallel
+        )
+
+        # 4: Update responsibilities
+        r, bound["qHZ"] = hbi_qHZ(qmutau, qm, qhquad, thetabar, Sdiag)
+        bound, _ = hbi_bound(bound, "qHZ")
+
+        # 5: Check for convergence
+        dprog, prog = hbi_prog(prog, bound["bound"]["L"], qm["alpha"], thetabar, Sdiag)
+        if dprog["dx"] < tolx:
+            terminate = True
+
+        # FIX: set fid_multiK right
+
+        fid_multiK = None
+        if iter > 1:
+            # print model frequencies
+            logging(verbose_multiK, fid_multiK, "\tmodel frequencies (percent)")
+            ss = ""
+            for k in range(1, K + 1):  # Adjusted range for Python's 0-indexing
+                ss += "model {}: {:2.1f}| ".format(
+                    k, Nbar[k - 1] / N * 100
+                )  # Adjusted indexing for Python
+            logging(verbose_multiK, fid_multiK, "\n\t{}\n".format(ss))
+
+            # print change in the lower bound
+            logging(
+                verbose,
+                fid,
+                "{:<40}{:>30}\n".format(" ", "dL: {:7.2f}".format(dprog["dL"])),
+            )
+
+            # print change in the alpha (i.e., model frequency) in percent
+            logging(
+                verbose_multiK,
+                fid_multiK,
+                "{:<40}{:>30}\n".format(
+                    " ", "dm: {:7.2f}".format(dprog["dalpha"] / N * 100)
+                ),
+            )
+
+            # print change in the parameters
+            logging(
+                verbose,
+                fid,
+                "{:<40}{:>30}\n".format(" ", "dx: {:7.2f}".format(dprog["dx"])),
+            )
+
+        if terminate:
+            logging(config["verbose"], fid, "Converged :]\n")
+
+        # Creating a dictionary to hold the iterative math information
+        math.append(
+            {
+                "qhquad": qhquad,
+                "r": r,
+                "Nbar": Nbar,
+                "thetabar": thetabar,
+                "Sdiag": Sdiag,
+                "pm": pm,
+                "pmutau": pmutau,
+                "qm": qm,
+                "qmutau": qmutau,
+                "bound": bound,
+                "prog": prog,
+                "dprog": dprog,
+                "input": user_input,
+                "hyper": hyper,
+            }
+        )
+
+    math = math[-1]
+
+    # Final steps: Calculating hierarchical errorbars, exceedance probabilities, creating output structure
+    # Calculate hierarchical errorbars
+    qmutau = math["qmutau"]
+    for k in range(K):  # Assuming K is defined somewhere as the length of qmutau
+        nu = qmutau[k]["nu"]
+        beta = qmutau[k]["beta"]
+        sigma = qmutau[k]["sigma"]
+        s2 = 2 * sigma / beta
+        nk = 2 * nu
+        qmutau[k]["nk"] = nk
+        qmutau[k]["he"] = np.sqrt(s2 / nk)
+
+    math["qmutau"] = qmutau
+
+    # Calculate exceedance probabilities
+    math["exceedance"] = cbm_hbi_exceedance(math["qm"]["alpha"])
+
+    # Create an easy-to-understand output dict
+    theta = math["qhquad"]["theta"]
+    Nbar = np.array(math["Nbar"]).transpose()
+    r = np.array(math["r"]).transpose()
+
+    K = len(math["qmutau"])
+    a = [None] * K
+    he = [None] * K
+    nk = np.nan * np.ones(K)
+    for k in range(K):
+        theta[k] = np.array(theta[k]).transpose()
+        a[k] = np.array(math["qmutau"][k]["a"]).transpose()
+        he[k] = np.array(math["qmutau"][k]["he"]).transpose()
+        nk[k] = math["qmutau"][k]["nk"]
+
+    xp = []
+    pxp = []
+    if "exceedance" in math:
+        xp = math["exceedance"]["xp"]
+        if "pxp" in math["exceedance"]:
+            pxp = math["exceedance"]["pxp"]
+        else:
+            pxp = np.nan * np.ones_like(xp)
+
+    output = {
+        "parameters": theta,
+        "responsibility": r,
+        "group_mean": a,
+        "group_hierarchical_errorbar": he,
+        "model_frequency": Nbar / N,  # assuming N is defined elsewhere
+        "exceedance_prob": xp,
+        "protected_exceedance_prob": pxp,
+    }
+
+    # Wrap up and save
+    hyper = math["hyper"]
+    profile = {
+        "datetime": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "filename": "name_of_this_file.py",  # Replace with the actual filename
+        "config": config,  # Assuming config is defined somewhere
+        "optimconfigs": config[
+            "optconfigs"
+        ],  # Assuming this structure matches your Python version
+        "hyper": hyper,
+    }
+
+    cbm = {
+        "method": "hbi",
+        "input": user_input,  # Assuming user_input is defined somewhere
+        "profile": profile,
+        "math": math,
+        "output": output,
+    }
+
+    if fname:
+        with open(fname, "wb") as f:
+            pickle.dump(
+                cbm, f
+            )  # Assuming output is saved as a pickle file for simplicity
+
+    if fid:
+        fid.close()
+
+    return cbm
+
+
+def hbi_sumstats(r, qh):
+    """
+    Calculates summary statistics for HBI.
+
+    :param r: Matrix of responsibilities (K x N).
+    :param qh: Dictionary containing 'theta' and 'Ainvdiag', both are lists of (Dk x N) arrays where Dk is the parameter dimension for model k.
+    :return: Tuple of Nbar (array of shape K), thetabar (list of arrays), and Sdiag (list of arrays).
+    """
+    theta = qh["theta"]
+    Ainvdiag = qh["Ainvdiag"]
+
+    K = len(theta)
+    thetabar = [None] * K
+    Sdiag = [None] * K
+    Nbar = np.zeros(K)
+
+    for k in range(K):
+        Nk = np.sum(r[k, :])
+        Nbar[k] = Nk
+        # breakpoint()
+        thetabar[k] = np.sum(theta[k] * r[k, np.newaxis].T, axis=0) / Nk
+        # print(r[k, np.newaxis].T.shape)
+        # breakpoint()
+        # NOTE: Discrepancy observed here in Sdiag[k]
+        Sdiag[k] = (
+            np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis], axis=0) / Nk
+            - thetabar[k] ** 2
+        )
+
+    return Nbar, thetabar, Sdiag
+
+
+def hbi_qmutau(pmutau, Nbar, thetabar, Sdiag):
+    K = len(Nbar)
+    a, beta, sigma, nu, Etau, Elogtau, logG = ([None] * K for _ in range(7))
+    ElogpH, Elogpmu, Elogqmu, Elogptau, Elogqtau = (
+        np.nan * np.ones(K) for _ in range(5)
+    )
+
+    for k in range(K):
+        a0k, beta0k, nu0k, sigma0k = (
+            pmutau[k]["a"],
+            pmutau[k]["beta"],
+            pmutau[k]["nu"],
+            pmutau[k]["sigma"],
+        )
+        Nk = Nbar[k]
+
+        beta[k] = beta0k + Nk
+        a[k] = (beta0k * a0k + Nk * thetabar[k]) / beta[k]
+        nu[k] = nu0k + 0.5 * Nk
+        sigma[k] = sigma0k + 0.5 * (
+            Nk * Sdiag[k] + Nk * beta0k / (Nk + beta0k) * (thetabar[k] - a0k) ** 2
+        )
+
+        Elogtau[k] = psi(nu[k]) - np.log(sigma[k])
+        Etau[k] = nu[k] / sigma[k]
+        logG[k] = sum(-gammaln(nu[k]) + nu[k] * np.log(sigma[k]))
+
+        logG0 = sum(-gammaln(nu0k) + nu0k * np.log(sigma0k))
+        Dk = len(a0k)
+
+        ElogdetT = sum(Elogtau[k])
+        ET = np.diag(Etau[k])
+
+        Elogpmu[k] = (
+            -0.5 * Dk * np.log(2 * np.pi)
+            + 0.5 * Dk * np.log(beta0k)
+            + 0.5 * ElogdetT
+            - 0.5 * np.dot((a[k] - a0k).T, np.dot(beta0k * ET, (a[k] - a0k)))
+            - 0.5 * Dk * beta0k / beta[k]
+        )
+        Elogptau[k] = (nu0k - 1) * ElogdetT - sum(sigma0k * np.diag(ET)) + logG0
+
+        Elogqmu[k] = (
+            -0.5 * Dk * np.log(2 * np.pi)
+            + 0.5 * Dk * np.log(beta[k])
+            + 0.5 * ElogdetT
+            - 0.5 * Dk
+        )
+        Elogqtau[k] = (nu[k] - 1) * ElogdetT - Dk * nu[k] + logG[k]
+
+        ElogpH[k] = (
+            0.5 * Nk * ElogdetT
+            - 0.5 * Nk * Dk * np.log(2 * np.pi)
+            - 0.5 * Nk * Dk / beta[k]
+            - 0.5 * sum(Etau[k] * (Nk * Sdiag[k] + Nk * (thetabar[k] - a[k]) ** 2))
+        )
+
+    qmutau = [
+        {
+            "name": "GaussianGamma",
+            "a": a[k],
+            "beta": beta[k],
+            "sigma": sigma[k],
+            "nu": nu[k],
+            "Etau": Etau[k],
+            "Elogtau": Elogtau[k],
+            "logG": logG[k],
+        }
+        for k in range(K)
+    ]
+    bound = {
+        "module": "qmutau",
+        "ElogpH": ElogpH,
+        "Elogpmu": Elogpmu,
+        "Elogptau": Elogptau,
+        "Elogqmu": Elogqmu,
+        "Elogqtau": Elogqtau,
+    }
+
+    return qmutau, bound
+
+
+def hbi_qm(pm, Nbar):
+    """
+    Updates q(m) for the Dirichlet distribution.
+
+    :param pm: A dictionary containing 'limInf', 'logC', and 'alpha' keys for the prior Dirichlet distribution.
+    :param Nbar: An array of shape (K,) containing the effective number of samples assigned to each of the K models.
+    :return: A tuple of (qm, bound) where both are dictionaries representing the updated q(m) and the variational lower bound components, respectively.
+    """
+    limInf = pm["limInf"]
+    logC0 = pm["logC"]
+    alpha0 = pm["alpha"]
+
+    alpha = alpha0 + Nbar
+    alpha_star = np.sum(alpha)
+    Elogm = psi(alpha) - psi(alpha_star)
+    loggamma = gammaln(alpha)
+    logC = gammaln(alpha_star) - np.sum(loggamma)
+
+    Elogpm = logC0 + np.sum((alpha0 - 1) * Elogm)
+    Elogqm = logC + np.sum((alpha - 1) * Elogm)
+    ElogpZ = Nbar * Elogm
+
+    if limInf:
+        K = len(alpha)
+        alpha = np.inf * np.ones(K)
+        Elogm = np.log(np.ones(K) / K)
+        logC = np.inf
+        Elogpm = np.nan
+        Elogqm = np.nan
+        ElogpZ = Nbar * Elogm
+
+    qm = {
+        "name": "Dirichlet",
+        "limInf": limInf,
+        "alpha": alpha,
+        "Elogm": Elogm,
+        "logC": logC,
+    }
+    bound = {"module": "qm", "ElogpZ": ElogpZ, "Elogpm": Elogpm, "Elogqm": Elogqm}
+
+    return qm, bound
+
+
+def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
+    qmlimInf = qm["limInf"]
+    logf = qh["logf"]
+    logdetA = qh["logdetA"]
+
+    K, N = logf.shape
+    r = np.nan * np.ones((K, N))
+    ElogpH = np.nan * np.ones(K)
+    ElogpZ = np.nan * np.ones(K)
+    ElogpX = np.nan * np.ones(K)
+    ElogqH = np.nan * np.ones(K)
+    ElogqZ = np.nan * np.ones(K)
+
+    D = np.array([len(qmutau[k]["a"]) for k in range(K)])
+    ElogdetT = np.array([np.sum(qmutau[k]["Elogtau"]) for k in range(K)])
+    logdetET = np.array([np.sum(np.log(qmutau[k]["Etau"])) for k in range(K)])
+    beta = np.array([qmutau[k]["beta"] for k in range(K)])
+
+    lambda_ = 0.5 * ElogdetT - 0.5 * logdetET - 0.5 * D / beta
+    logrho = (
+        logf
+        - 0.5 * logdetA
+        + lambda_[:, np.newaxis]
+        + 0.5 * D[:, np.newaxis] * np.log(2 * np.pi)
+        + qm["Elogm"][:, np.newaxis]
+    )
+
+    if qmlimInf:
+        r = np.ones((K, N)) / K
+    else:
+        for k in range(K):
+            r[k, :] = 1 / np.sum(np.exp(logrho - logrho[k, :]), axis=0)
+
+    logeps = np.exp(log1p(-1 + np.finfo(float).eps))
+    for k in range(K):
+        if not qmlimInf:
+            # TODO: check if the inverse matches what is expected
+            rarg = logrho - logrho[k, np.newaxis]
+            r[k, :] = 1.0 / np.sum(np.exp(rarg), axis=0)
+
+        Nk = np.sum(r[k, :])
+        Dk = D[k]
+
+        ElogpH[k] = (
+            0.5 * Nk * ElogdetT[k]
+            - 0.5 * Nk * Dk * np.log(2 * np.pi)
+            - 0.5 * Nk * Dk / beta[k]
+            - 0.5
+            * Nk
+            * np.sum(
+                qmutau[k]["Etau"] * (Sdiag[k] + (thetabar[k] - qmutau[k]["a"]) ** 2)
+            )
+        )
+        ElogpZ[k] = Nk * qm["Elogm"][k]
+        ElogpX[k] = np.sum(r[k, :] * (logf[k, :] - 0.5 * Dk + lambda_[k])) - ElogpH[k]
+
+        rlogr = r[k, :] * log1p(-1 + r[k, :])
+        rlogr[r[k, :] < logeps] = 0
+        ElogqH[k] = np.sum(
+            r[k, :] * (-0.5 * Dk - 0.5 * Dk * np.log(2 * np.pi) + 0.5 * logdetA[k, :])
+        )
+        ElogqZ[k] = np.sum(rlogr)
+
+    bound = {
+        "module": "qHZ",
+        "ElogpX": ElogpX,
+        "ElogpH": ElogpH,
+        "ElogpZ": ElogpZ,
+        "ElogqH": ElogqH,
+        "ElogqZ": ElogqZ,
+    }
+    return r, bound
+
+
+# TODO: Implement the parallel flag opt_parallel with ray
+
+
+def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
+    """
+    Updates individual posterior q(H|Z)
+    """
+    N = len(data)
+    K = len(models)
+
+    mu = [None] * K
+    precision = [None] * K
+    priors = [{"mean": mu[k], "precision": precision[k]} for k in range(K)]
+    D = np.nan * np.ones(K)
+
+    verbose = np.nan * np.ones(K)
+    allconfigs = [[None for n in range(N)] for k in range(K)]
+    for k in range(K):
+        D[k] = len(qmutau[k]["a"])
+        priors[k] = {"mean": qmutau[k]["a"], "precision": np.diag(qmutau[k]["Etau"])}
+        for n in range(N):
+            inits = qh["theta"][k][n, :]
+            allconfigs[k][n] = pconfig[k]
+            allconfigs[k][n]["inits"] = inits
+        verbose[k] = pconfig[k]["verbose"]
+
+    if not np.all(verbose > 0):
+        fid = 0
+
+    if opt_paral:
+        try:
+            logf, theta, A, _, flag = cbm_loop_quad_lap(
+                data, models, priors, allconfigs, fid, "LAP"
+            )
+        except Exception as msg:
+            # Save log context and re-raise exception with message
+            with open("log_cm.mat", "w") as f:
+                f.write(str({"logf": logf, "theta": theta, "A": A, "flag": flag}))
+            raise Exception(f"error: {msg}")
+
+    if not opt_paral:
+        theta = []
+        logf = np.nan * np.ones((K, N))
+        A = [[None for n in range(N)] for k in range(K)]
+        flag = np.nan * np.ones((K, N))
+        for k in range(K):
+            theta.append([])
+            for n in range(N):
+                logf[k, n], theta_k_n, A_k_n, _, flag_k_n, _ = cbm_quad_lap(
+                    data[n], models[k], priors[k], pconfig[k], fid, "LAP"
+                )
+                theta[-1].append(theta_k_n)
+                # breakpoint()
+                A[k][n] = A_k_n
+                flag[k, n] = flag_k_n
+
+    Ainvdiag = [None] * K
+    logdetA = np.nan * np.ones((K, N))
+    for k in range(K):
+        for n in range(N):
+            # for n in range(N):
+            #     for k in range(K):
+            if flag[k, n] < 1:
+                theta_n = priors[k]["mean"]
+                logf[k, n] = cbm_loggaussian(theta_n, models[k], priors[k], data[n])
+                A[k][n] = priors[k]["precision"]
+                # theta[k][:, n] = theta_n
+                theta[k][n] = theta_k_n
+                # breakpoint()
+            logdetA_kn = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(A[k][n]))))
+            Ainvdiag[k] = np.diag(np.linalg.inv(A[k][n]))
+            logdetA[k, n] = logdetA_kn
+
+    for k in range(len(theta)):
+        theta[k] = np.array(theta[k])
+    qh_new = {"logf": logf, "theta": theta, "Ainvdiag": Ainvdiag, "logdetA": logdetA}
+    return qh_new
+
+
+def hbi_prog(prog, L, alpha, thetabar, Sdiag):
+    """
+    Calculates parameters for testing convergence.
+
+    :param prog: List of dictionaries containing previous convergence parameters.
+    :param L: Current lower bound value.
+    :param alpha: Current alpha values.
+    :param thetabar: List of current thetabar values for each model.
+    :param Sdiag: List of current Sdiag values for each model.
+    :return: Tuple containing dprog (dictionary of convergence parameters) and updated prog list.
+    """
+    i = len(prog) - 1  # Index of the last entry in prog
+    Lpre = prog[i]["L"]
+    alphapre = prog[i]["alpha"]
+    xpre = prog[i]["x"]
+
+    # Convert lists to arrays if they aren't already
+    thetabar = np.hstack(thetabar) if isinstance(thetabar, list) else thetabar
+    Sdiag = np.hstack(Sdiag) if isinstance(Sdiag, list) else Sdiag
+    x = thetabar / np.sqrt(Sdiag)
+
+    dx = np.sqrt(np.mean((x - xpre) ** 2))
+    dL = L - Lpre
+
+    ibest = np.argmax(alpha)
+    dalpha = np.abs(alpha[ibest] - alphapre[ibest])
+
+    dprog = {"dL": dL, "dalpha": dalpha, "dx": dx}
+    prog.append({"L": L, "alpha": alpha, "x": x})
+
+    return dprog, prog
+
+
+def hbi_bound(bound, lastmodule):
+    """
+    Updates the variational lower bound after each step.
+
+    :param bound: Dictionary containing the bound information.
+    :param lastmodule: The last module that was updated ('qHZ', 'qmutau', or 'qm').
+    :return: Updated bound dictionary and the change in lower bound (dL).
+    """
+    bb = bound["bound"]
+    pmlimInf = bb["pmlimInf"]
+    Elogpm_Elogqm = bb["Elogpm"] - bb["Elogqm"]
+    if pmlimInf:
+        Elogpm_Elogqm = 0
+
+    Lpre = (
+        bb["ElogpX"]
+        + bb["ElogpH"]
+        + bb["ElogpZ"]
+        + bb["Elogpmu"]
+        + bb["Elogptau"]
+        - bb["ElogqH"]
+        - bb["ElogqZ"]
+        - bb["Elogqmu"]
+        - bb["Elogqtau"]
+        + Elogpm_Elogqm
+    )
+
+    if lastmodule == "qHZ":
+        bb["ElogpX"] = sum(bound["qHZ"]["ElogpX"])
+        bb["ElogpH"] = sum(bound["qHZ"]["ElogpH"])
+        bb["ElogpZ"] = sum(bound["qHZ"]["ElogpZ"])
+        bb["ElogqH"] = sum(bound["qHZ"]["ElogqH"])
+        bb["ElogqZ"] = sum(bound["qHZ"]["ElogqZ"])
+    elif lastmodule == "qmutau":
+        bb["ElogpH"] = sum(bound["qmutau"]["ElogpH"])
+        bb["Elogpmu"] = sum(bound["qmutau"]["Elogpmu"])
+        bb["Elogptau"] = sum(bound["qmutau"]["Elogptau"])
+        bb["Elogqmu"] = sum(bound["qmutau"]["Elogqmu"])
+        bb["Elogqtau"] = sum(bound["qmutau"]["Elogqtau"])
+    elif lastmodule == "qm":
+        bb["ElogpZ"] = sum(bound["qm"]["ElogpZ"])
+        bb["Elogpm"] = bound["qm"]["Elogpm"]
+        bb["Elogqm"] = bound["qm"]["Elogqm"]
+
+    Elogpm_Elogqm = bb["Elogpm"] - bb["Elogqm"]
+    if pmlimInf:
+        Elogpm_Elogqm = 0
+
+    L = (
+        bb["ElogpX"]
+        + bb["ElogpH"]
+        + bb["ElogpZ"]
+        + bb["Elogpmu"]
+        + bb["Elogptau"]
+        - bb["ElogqH"]
+        - bb["ElogqZ"]
+        - bb["Elogqmu"]
+        - bb["Elogqtau"]
+        + Elogpm_Elogqm
+    )
+    dL = L - Lpre
+
+    bb["lastmodule"] = lastmodule
+    bb["L"] = L
+    bb["dL"] = dL
+    bound["bound"] = bb
+    bound[lastmodule]["bound"] = (
+        bb  # This line may need adjustment based on actual data structure in Python
+    )
+
+    return bound, dL
