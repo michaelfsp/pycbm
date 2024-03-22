@@ -22,16 +22,16 @@ from functools import partial
 
 @dataclass
 class OptimResults:
-    x: np.ndarray
-    success: bool
-    status: int
-    fun: float
-    jac: np.ndarray
-    hess_inv: np.ndarray
-    nfev: int
-    njev: int
-    nit: int
-    H: np.ndarray
+    x: np.ndarray = np.nan
+    success: bool = False
+    status: int = -1
+    fun: float = np.nan
+    jac: np.ndarray = np.nan
+    hess_inv: np.ndarray = np.nan
+    nfev: int = 0
+    njev: int = 0
+    nit: int = 0
+    H: np.ndarray = np.nan
 
 
 # TODO: implement cbm_lap_aggregate()
