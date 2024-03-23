@@ -22,6 +22,7 @@ class OptimResults:
     njev: int = 0
     nit: int = 0
     H: np.ndarray = np.nan
+    # em_res: None | em.optimization.optimize_result.OptimizeResult = None
 
 
 def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
@@ -72,10 +73,9 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             if optconfig["jax"] == "LBFGS":
                 solver = LBFGS(
                     fun=h,
-                    # tol=options["gtol"],
-                    # maxiter=options["maxiter"],
+                    tol=options["gtol"],
+                    maxiter=options["maxiter"],
                     # linesearch="backtracking",
-                    # implicit_diff=True,
                     # jit=False,
                     verbose=False,
                     implicit_diff=optconfig["implicit"],
@@ -83,10 +83,9 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             elif optconfig["jax"] == "BFGS":
                 solver = BFGS(
                     fun=h,
-                    # tol=options["gtol"],
-                    # maxiter=options["maxiter"],
+                    tol=options["gtol"],
+                    maxiter=options["maxiter"],
                     # linesearch="backtracking",
-                    # implicit_diff=True,
                     # jit=False,
                     implicit_diff=optconfig["implicit"],
                     verbose=False,
@@ -96,38 +95,15 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 solver = ScipyMinimize(
                     fun=h,
                     method="BFGS",
-                    # tol=options["gtol"],
-                    # maxiter=options["maxiter"],
+                    tol=options["gtol"],
+                    maxiter=options["maxiter"],
                     # linesearch="backtracking",
                     # implicit_diff=True,
-                    # implicit_diff=optconfig["implicit"],
+                    implicit_diff=optconfig["implicit"],
                     # jit=False,
-                    # verbose=False,
                 )
 
             params, state = solver.run(jnp.array(init))
-            # jacobian = np.array(state.grad)
-            # res_jax = jax.scipy.optimize.minimize(
-            #     fun=h,
-            #     x0=jnp.array(init),
-            #     method="BFGS",
-            #     tol=options["gtol"],
-            #     options={"maxiter": options["maxiter"]},
-            # )
-            # H_tmp = np.array(jnp.linalg.inv(res_jax.hess_inv).block_until_ready())
-            # sumG = float(jnp.mean(jnp.abs(res_jax.jac)).block_until_ready())
-
-            # this will be a dataclass that was custom designed for this purpose (see above)
-            # res = OptimResults()
-            # res.x = np.array(res_jax.x)
-            # res.success = bool(res_jax.success)
-            # res.status = int(res_jax.status)
-            # res.fun = float(res_jax.fun)
-            # res.jac = np.array(res_jax.jac)
-            # res.hess_inv = np.array(res_jax.hess_inv)
-            # res.nfev = int(res_jax.nfev)
-            # res.njev = int(res_jax.njev)
-            # res.nit = int(res_jax.nit)
 
             res = OptimResults()
             res.x = np.array(params)
@@ -162,19 +138,35 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 jac = None
 
             estimagic_res = em.minimize(
-                criterion=h, params=init, algorithm="scipy_bfgs", derivative=jac
+                criterion=h,
+                params=init,
+                algorithm="scipy_bfgs",
+                derivative=jac,
+                algo_options={
+                    "convergence.absolute_gradient_tolerance": options["gtol"],
+                    "stopping.max_iterations": options["maxiter"],
+                },
             )
 
             res = OptimResults()
             res.x = estimagic_res.params
             res.jac = estimagic_res.algorithm_output["solution_derivative"]
-            res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+            if optconfig["explicit_hess"] == "estimagic":
+                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+            elif optconfig["explicit_hess"] == "numdifftools":
+                res.H = Hessian(h)(res.x)
             res.fun = estimagic_res.criterion
             res.njev = estimagic_res.n_derivative_evaluations
             res.nfev = estimagic_res.n_criterion_evaluations
             res.nit = estimagic_res.n_iterations
+            # res.em_res = estimagic_res
             H_tmp = res.H
             sumG = np.mean(np.abs(res.jac))
+
+            # TODO: introduce this feature properly
+            if False:
+                fig = em.criterion_plot(estimagic_res)
+                fig.show(renderer="browser")
 
         else:
             res = minimize(
@@ -187,8 +179,10 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 # hess=None,
             )
 
-            if optconfig["hess_recalc"]:
+            if optconfig["explicit_hess"] == "numdifftools":
                 H_tmp = Hessian(h)(res.x)
+            elif optconfig["explicit_hess"] == "estimagic":
+                H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
             else:
                 if isinstance(res.hess_inv, np.ndarray):
                     H_tmp = np.linalg.inv(res.hess_inv)

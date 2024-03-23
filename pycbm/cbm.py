@@ -5,9 +5,10 @@ import time
 import numpy as np
 from scipy.linalg import cholesky
 from tqdm import tqdm
+import ray
 
 from .optim import cbm_optim
-from .jax import neglogloggaussian_jax
+from .cbm_jax import neglogloggaussian_jax
 from .config import cbm_optim_config
 from .utils import cbm_check_input
 
@@ -217,101 +218,139 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
     G_n_l = []
     flag_n_l = []
 
-    for n in tqdm(range(N)):
-        if verbose:
-            with open(logfile, "a") as fid:
-                print(f"Subject: {n+1:02d}", file=fid)
+    if pconfig["parallel"]:
+        # if True:
+        print("parallel")
+        parallel_objs = [
+            cbm_lap_loop.remote(
+                n=n, data=data, model=model, prior=prior, pconfig=pconfig
+            )
+            for n in range(N)
+        ]
+        parallel_res = ray.get(parallel_objs)
+        failed = []
+        flags = []
+        theta = []
+        loglik = []
+        A = []
+        Ainvdiag = []
+        G = []
+        logdetA = []
+        lme = []
 
-        dat = data[n]
-        loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
-            dat, model, prior, pconfig, None, "LAP"
-        )
-        # breakpoint()
+        for res in parallel_res:
+            (
+                failed_n,
+                flag_n,
+                theta_n,
+                loglik_n,
+                A_n,
+                Ainvdiag_n,
+                G_n,
+                logdetAn,
+                lme_n,
+            ) = res
+            failed.append(failed_n)
+            flags.append(flag_n)
+            theta.append(theta_n)
+            loglik.append(loglik_n)
+            A.append(A_n)
+            Ainvdiag.append(Ainvdiag_n)
+            G.append(G_n)
+            logdetA.append(logdetA)
+            lme.append(lme_n)
 
-        if flag_n != 1 and pconfig["tolgrad_liberal"]:
-            # init vars
-            # l = 0
-            theta_n_l = [theta_n]
-            loglik_n_l = [loglik_n]
-            A_n_l = [A_n]
-            G_n_l = [G_n]
-            flag_n_l = [flag_n]
+        if any(failed):
+            return None, 0
 
-            for tolgrad in pconfig["tolgrad_liberal"]:
-                if flag_n != 1:
-                    if verbose:
-                        # FIXME: pass the right log file name
-                        with open(logfile, "a") as fid:
-                            print(
-                                f"\nbad subject {n:02d} ... use liberal tolgrad {tolgrad:.4f}\n",
-                                file=fid,
-                            )
-                    ptconfig = pconfig.copy()
-                    ptconfig["tolgrad"] = tolgrad
-                    loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
-                        dat, model, prior, ptconfig, 0, "LAP"
-                    )
-                    theta_n_l.append(theta_n)
-                    loglik_n_l.append(loglik_n)
-                    A_n_l.append(A_n)
-                    G_n_l.append(G_n)
-                    flag_n_l.append(flag_n)
-
-            # Find the first index where flag_n_l is greater than 0
-            l = [i for i, flag in enumerate(flag_n_l) if flag > 0]
-            l = l[0] if l else 0  # Default to 0 if all fail
-
-            # Retrieve values from lists based on found index
-            theta_n = theta_n_l[l]
-            loglik_n = loglik_n_l[l]
-            A_n = A_n_l[l]
-            G_n = G_n_l[l]
-            flag_n = flag_n_l[l]
-
-        if not flag_n:
+    else:
+        for n in tqdm(range(N)):
             if verbose:
                 with open(logfile, "a") as fid:
-                    print(f"No minimum found for subject {n:02d}", file=fid)
+                    print(f"Subject: {n+1:02d}", file=fid)
 
-            if pconfig["prior_for_bads"]:
+            dat = data[n]
+            loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
+                dat, model, prior, pconfig, None, "LAP"
+            )
+            # breakpoint()
+
+            if flag_n != 1 and pconfig["tolgrad_liberal"]:
+                # init vars
+                # l = 0
+                theta_n_l = [theta_n]
+                loglik_n_l = [loglik_n]
+                A_n_l = [A_n]
+                G_n_l = [G_n]
+                flag_n_l = [flag_n]
+
+                for tolgrad in pconfig["tolgrad_liberal"]:
+                    if flag_n != 1:
+                        if verbose:
+                            # FIXME: pass the right log file name
+                            with open(logfile, "a") as fid:
+                                print(
+                                    f"\nbad subject {n:02d} ... use liberal tolgrad {tolgrad:.4f}\n",
+                                    file=fid,
+                                )
+                        ptconfig = pconfig.copy()
+                        ptconfig["tolgrad"] = tolgrad
+                        loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
+                            dat, model, prior, ptconfig, 0, "LAP"
+                        )
+                        theta_n_l.append(theta_n)
+                        loglik_n_l.append(loglik_n)
+                        A_n_l.append(A_n)
+                        G_n_l.append(G_n)
+                        flag_n_l.append(flag_n)
+
+                # Find the first index where flag_n_l is greater than 0
+                l = [i for i, flag in enumerate(flag_n_l) if flag > 0]
+                l = l[0] if l else 0  # Default to 0 if all fail
+
+                # Retrieve values from lists based on found index
+                theta_n = theta_n_l[l]
+                loglik_n = loglik_n_l[l]
+                A_n = A_n_l[l]
+                G_n = G_n_l[l]
+                flag_n = flag_n_l[l]
+
+            if not flag_n:
                 if verbose:
                     with open(logfile, "a") as fid:
-                        print(
-                            "No minimum found, use prior values as individual parameters",
-                            file=fid,
-                        )
-                theta_n = mu
-                loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, dat)
-                A_n = np.nan * np.ones((d, d))
-                G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
-            else:
-                cbm = None
-                with open(logfile, "a") as fid:
-                    print(f"No minimum found for subject {n:02d}", file=fid)
-                success = 0
-                return (cbm, success)
+                        print(f"No minimum found for subject {n:02d}", file=fid)
 
-        # Update result collections
-        # flags[n] = flag_n
-        # theta[n] = theta_n
-        # loglik[n] = loglik_n
-        # A[n] = A_n
-        # Ainvdiag[n] = np.diag(A_n ** (-1))
-        flags.append(flag_n)
-        theta.append(theta_n)
-        loglik.append(loglik_n)
-        A.append(A_n)
-        Ainvdiag.append(np.diag(A_n ** (-1)))
-        # G[:, n] = G_n.T  # if G_n.ndim > 1 else G_n
-        G.append(G_n.T)
-        logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
-        # logdetA[n] = logdetAn
-        logdetA.append(logdetAn)
+                if pconfig["prior_for_bads"]:
+                    if verbose:
+                        with open(logfile, "a") as fid:
+                            print(
+                                "No minimum found, use prior values as individual parameters",
+                                file=fid,
+                            )
+                    theta_n = mu
+                    loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, dat)
+                    A_n = np.nan * np.ones((d, d))
+                    G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
+                else:
+                    cbm = None
+                    with open(logfile, "a") as fid:
+                        print(f"No minimum found for subject {n:02d}", file=fid)
+                    success = 0
+                    return (cbm, success)
 
-        # lme[n] = loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetan
-        lme.append(loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn)
+            # Update result collections
+            flags.append(flag_n)
+            theta.append(theta_n)
+            loglik.append(loglik_n)
+            A.append(A_n)
+            Ainvdiag.append(np.diag(A_n ** (-1)))
+            G.append(G_n.T)
+            logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
+            logdetA.append(logdetAn)
 
-        # Further calculations as in MATLAB code, adapted to Python
+            lme.append(loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn)
+
+            # Further calculations as in MATLAB code, adapted to Python
 
     telapsed = time.time() - start_timer
     # Compile results into a structure similar to MATLAB's struct
@@ -356,5 +395,94 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
 
     return cbm, success
 
-def cbm_loop_quad_lap(data, models, priors, allconfigs, fid, "LAP"):
+
+@ray.remote
+def cbm_lap_loop(n, data, model, prior, pconfig):
+    verbose = pconfig["verbose"]
+
+    mu = prior["mean"]
+    d = len(mu)
+
+    ## loop starts here
+    # TODO: implement verbose for parallel loop
+    # if verbose:
+    #     with open(logfile, "a") as fid:
+    #         print(f"Subject: {n+1:02d}", file=fid)
+
+    dat = data[n]
+    loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
+        dat, model, prior, pconfig, None, "LAP"
+    )
+
+    if flag_n != 1 and pconfig["tolgrad_liberal"]:
+        # init vars
+        # l = 0
+        theta_n_l = [theta_n]
+        loglik_n_l = [loglik_n]
+        A_n_l = [A_n]
+        G_n_l = [G_n]
+        flag_n_l = [flag_n]
+
+        for tolgrad in pconfig["tolgrad_liberal"]:
+            if flag_n != 1:
+                # if verbose:
+                # FIXME: pass the right log file name
+                # with open(logfile, "a") as fid:
+                #     print(
+                #         f"\nbad subject {n:02d} ... use liberal tolgrad {tolgrad:.4f}\n",
+                #         file=fid,
+                #     )
+                ptconfig = pconfig.copy()
+                ptconfig["tolgrad"] = tolgrad
+                loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
+                    dat, model, prior, ptconfig, 0, "LAP"
+                )
+                theta_n_l.append(theta_n)
+                loglik_n_l.append(loglik_n)
+                A_n_l.append(A_n)
+                G_n_l.append(G_n)
+                flag_n_l.append(flag_n)
+
+        # Find the first index where flag_n_l is greater than 0
+        l = [i for i, flag in enumerate(flag_n_l) if flag > 0]
+        l = l[0] if l else 0  # Default to 0 if all fail
+
+        # Retrieve values from lists based on found index
+        theta_n = theta_n_l[l]
+        loglik_n = loglik_n_l[l]
+        A_n = A_n_l[l]
+        G_n = G_n_l[l]
+        flag_n = flag_n_l[l]
+
+    if not flag_n:
+        # # FIXME: pass the right log file name
+        # if verbose:
+        #     with open(logfile, "a") as fid:
+        #         print(f"No minimum found for subject {n:02d}", file=fid)
+
+        if pconfig["prior_for_bads"]:
+            # # FIXME: pass the right log file name
+            # if verbose:
+            #     with open(logfile, "a") as fid:
+            #         print(
+            #             "No minimum found, use prior values as individual parameters",
+            #             file=fid,
+            #         )
+            theta_n = mu
+            loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, dat)
+            A_n = np.nan * np.ones((d, d))
+            G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
+        else:
+            failed = True
+            return failed, 8 * [None]
+
+    # Update result collections
+    Ainvdiag = np.diag(A_n ** (-1))
+    logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
+    lme = loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn
+    failed = False
+    return failed, flag_n, theta_n, loglik_n, A_n, Ainvdiag, G_n.T, logdetAn, lme
+
+
+def cbm_loop_quad_lap(data, models, priors, allconfigs, fid, mode="LAP"):
     pass

@@ -17,7 +17,7 @@ import importlib
 
 importlib.reload(pycbm)
 
-example_RL_task_dir = "./pycbm/examples/example_RL_task/"
+example_RL_task_dir = "/home/michael/git/pycbm/pycbm/examples/example_RL_task/"
 
 import jax
 
@@ -25,6 +25,8 @@ import jax
 import jax.numpy as jnp
 from jaxopt import BFGS, LBFGS, ScipyMinimize
 from scipy.optimize import minimize
+
+import estimagic as em
 
 # # Usage example
 # d = 3  # Number of dimensions or parameters
@@ -75,6 +77,18 @@ cbm_out_param_RL = np.array(
         [1.6417, 0.6821],
     ]
 )
+import time
+
+
+class Timer:
+    def __enter__(self):
+        self.start = time.perf_counter()
+        return self
+
+    def __exit__(self, *args):
+        self.end = time.perf_counter()
+        self.duration = self.end - self.start
+        print(f"The code block execution took {self.duration} seconds.")
 
 
 # %%
@@ -86,9 +100,10 @@ def test_jax():
     )
     data = fdata["data"]
     subj1 = data[0]
+    subj2 = data[1]
 
     model_RL_jax = jax.jit(model_RL_jax)
-    model_dualRL_jax = jax.jit(model_dualRL_jax)
+    # model_dualRL_jax = jax.jit(model_dualRL_jax)
     parameters = jnp.array([0.5377, 1.8339])
     F1 = model_RL_jax(parameters, subj1)
     assert np.isclose(F1, -200.9629)
@@ -135,6 +150,7 @@ def test_jax():
         theta, model_RL_jax, prior_jax, subj1, Gconf, Hconf
     )
 
+    jitted_F = jax.jit(F)
     # f = lambda x: F(x, model_RL_jax, prior, subj1, Gconf, Hconf)
     # dFdx = jax.value_and_grad(F)
 
@@ -168,7 +184,9 @@ def test_jax():
         theta, model_RL, prior, subj1, Gconf, Hconf
     )[0]
 
-    optout = minimize(fun=f, x0=np.array([0.1, 0.1]), method="L-BFGS-B")
+    optout = minimize(fun=f, x0=np.array([0.1, 0.1]), method="BFGS")
+
+    optout = minimize(fun=jitted_F, x0=np.array([0.1, 0.1]), method="L-BFGS-B")
 
     f = lambda theta: pycbm.neglogloggaussian(
         theta, model_dualRL, prior_dual, subj1, Gconf, Hconf
@@ -217,28 +235,37 @@ def test_answer():
     prior_RL = {"mean": np.zeros(2), "variance": v}
     prior_dualRL = {"mean": np.zeros(3), "variance": v}
 
-    fname_RL = "lap_RL.pickle"
-    fname_dualRL = "lap_dualRL.pickle"
+    fname_RL = os.path.join(example_RL_task_dir, "lap_RL.pickle")
+    fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
+
+    with Timer():
+        cbm, success = pycbm.cbm_lap(
+            data,
+            model_RL,
+            prior_RL,
+            fname_RL,
+            pconfig={"jax": False},
+        )
+    #     cbm, success = pycbm.cbm_lap(
+    #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
+    #     )
     #
+    # fname_RL = os.path.join(example_RL_task_dir, "lap_RL_jax.pickle")
+    # fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL_jax.pickle")
+    #
+    # with Timer():
+    #     cbm, success = pycbm.cbm_lap(
+    #         data,
+    #         jax.jit(model_RL_jax),
+    #         prior_RL,
+    #         fname_RL,  # , pconfig={"jax": True}
+    #         pconfig={"estimagic": False},
+    #     )
 
-    # cbm, success = pycbm.cbm_lap(
-    #     data, model_RL, prior_RL, fname_RL, pconfig={"jax": False}
-    # )
-
-    # fname_RL = "lap_RL_jax.pickle"
-    # fname_dualRL = "lap_dualRL_jax.pickle"
-
-    # cbm, success = pycbm.cbm_lap(
-    #     data,
-    #     model_RL_jax,
-    #     prior_RL,
-    #     fname_RL,  # , pconfig={"jax": True}
-    # )
-
-    # assert success
-    # assert np.allclose(
-    #     cbm_out_param_RL, cbm["output"]["parameters"].T, atol=1e-4, rtol=1e-3
-    # )
+    assert success
+    assert np.allclose(
+        cbm_out_param_RL, cbm["output"]["parameters"].T, atol=1e-4, rtol=1e-3
+    )
 
     # cbm, success = pycbm.cbm_lap(
     #     data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
@@ -247,22 +274,57 @@ def test_answer():
     # TODO: Test loading from the pickle file instead
 
     models = [model_RL, model_dualRL]
-    # fcbm_maps = ["lap_RL_jax.pickle", "lap_dualRL_jax.pickle"]
     fcbm_maps = ["lap_RL.pickle", "lap_dualRL.pickle"]
-    fname_hbi = "hbi_RL_dualRL.pickle"
+    # fcbm_maps = ["lap_RL_jax.pickle", "lap_dualRL_jax.pickle"]
+    # fcbm_maps = [fname_RL, fname_dualRL]
+    fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 
     # out = pycbm.cbm_hbi(data, models, fcbm_maps, fname_hbi)
     models_jax = [model_RL_jax, model_dualRL_jax]
+
+    @jax.jit
+    def model_RL_FGH(parameters, subj):
+        F = model_RL_jax(parameters, subj)
+        G = jax.jacobian(model_RL_jax)(parameters, subj)
+        H = jax.hessian(model_RL_jax)(parameters, subj)
+        return F, G, H
+
+    @jax.jit
+    def model_dualRL_FGH(parameters, subj):
+        F = model_dualRL_jax(parameters, subj)
+        G = jax.jacobian(model_dualRL_jax)(parameters, subj)
+        H = jax.hessian(model_dualRL_jax)(parameters, subj)
+        return F, G, H
+
     # out = pycbm.cbm_hbi(
     #     data, models_jax, fcbm_maps, fname_hbi, optimconfigs={"jax": True}
     # )
     out = pycbm.cbm_hbi(
         data,
-        models_jax,
+        # models_jax,
+        # models_jax,
+        models,
         fcbm_maps,
         fname_hbi,
-        optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+        # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+        optimconfigs={
+            "estimagic": False,
+            "jax": False,
+            "jax_jit": False,
+            "jax_jac": False,
+            "parallel": True,
+        },
     )
+
+    # models_FGH = [model_RL_FGH, model_dualRL_FGH]
+    # out = pycbm.cbm_hbi(
+    #     data,
+    #     models_FGH,
+    #     fcbm_maps,
+    #     fname_hbi,
+    #     # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+    #     optimconfigs={"jax": False, "Gconf": "on", "Hconf": "on"},
+    # )
     return out
 
 

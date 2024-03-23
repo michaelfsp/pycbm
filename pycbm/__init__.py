@@ -21,7 +21,7 @@ from .utils import (
     cbm_check_input,
     logging,
 )
-from .jax import cbm_loggaussian_jax, neglogloggaussian_jax
+from .cbm_jax import cbm_loggaussian_jax, neglogloggaussian_jax
 from .hbi import (
     cbm_hbi,
     cbm_hbi_hbi,

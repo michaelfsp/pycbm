@@ -108,14 +108,16 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
-        "jax": False,
-        "hess_recalc": False,
-        "implicit": False,
+        "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
         "estimagic": True,
-        "jax_jac": False,
-        "jax_hess": False,
+        "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
+        "jax_jac": False,  # if True, we will JIT a jacobian function for each model
+        "jax_hess": False,  # if True, we will JIT a Hessian function for each model
+        "jax": False,
         "jaxopt": False,
+        "implicit": False,
         "jax_jit": False,
+        "parallel": True,
     }
 
     # Update defaults with user-provided configurations
