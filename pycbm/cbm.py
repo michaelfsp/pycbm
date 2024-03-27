@@ -1,6 +1,7 @@
 import datetime
 import pickle
 import time
+from functools import partial
 
 import numpy as np
 from scipy.linalg import cholesky
@@ -8,7 +9,7 @@ from tqdm import tqdm
 import ray
 
 from .optim import cbm_optim
-from .cbm_jax import neglogloggaussian_jax
+from .cbm_jax import neglogloggaussian_jax, neglogloggaussian_jaxjit
 from .config import cbm_optim_config
 from .utils import cbm_check_input
 
@@ -114,8 +115,17 @@ def quad_map(data, model, prior, config, fid):
         init = prior["mean"].reshape(1, -1)
 
     if use_jax or pconfig["jax_jit"]:
-        hfunc = lambda theta: neglogloggaussian_jax(
-            theta, model, prior, data, Gconf, Hconf
+        # hfunc = lambda theta: neglogloggaussian_jax(
+        #     theta, model, prior, data, Gconf, Hconf
+        # )
+
+        hfunc = partial(
+            neglogloggaussian_jaxjit,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
         )
 
     else:

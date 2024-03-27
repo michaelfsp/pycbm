@@ -8,6 +8,11 @@ from numdifftools.core import Hessian
 import estimagic as em
 
 from .utils import logging
+from .cbm_jax import (
+    neglogloggaussian_jaxjit,
+    neglogloggaussian_jax_jac,
+    neglogloggaussian_jax_hess,
+)
 
 
 @dataclass
@@ -130,8 +135,9 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             sumG = float(np.mean(np.abs(res.jac)))
 
         elif optconfig["estimagic"]:
-            if optconfig["jax_jit"]:
-                h = jax.jit(h)
+            # if optconfig["jax_jit"]:
+            # h = neglogloggaussian_jaxjit
+            # h = jax.jit(h)
             if optconfig["jax_jac"]:
                 jac = jax.jacobian(h)
             else:
@@ -140,7 +146,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             estimagic_res = em.minimize(
                 criterion=h,
                 params=init,
-                algorithm="scipy_bfgs",
+                algorithm="scipy_lbfgsb",
                 derivative=jac,
                 algo_options={
                     "convergence.absolute_gradient_tolerance": options["gtol"],

@@ -1,8 +1,12 @@
 from functools import partial
 
 import jax.numpy as jnp
-from jax import jit
+from jax import jit, jacfwd, hessian, devices
 from jax.scipy.linalg import cholesky
+
+# import diskcache
+
+# diskcache = diskcache.Cache(directory="../cachedir")
 
 
 def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
@@ -77,7 +81,7 @@ def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
 
 
 # @partial(jit, static_argnames=["model", "data", "Gconf", "Hconf"])
-@partial(jit, static_argnames=["model", "Gconf", "Hconf"])
+# @partial(jit, static_argnames=["model", "Gconf", "Hconf"])
 def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
     # Placeholder for cbm_loggaussian; replace with actual function implementation
     F, G, H = cbm_loggaussian_jax(theta, model, prior, data, Gconf, Hconf)
@@ -85,3 +89,40 @@ def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
     G = -G
     H = -H
     return F
+
+
+cpu_device = devices("cpu")[0]
+# The main function runs faster on the CPU
+neglogloggaussian_jaxjit = jit(
+    neglogloggaussian_jax,
+    static_argnames=("model", "Gconf", "Hconf"),
+    device=cpu_device,
+)
+# The Jacobian and Hessian run faster on the GPU, which is the default when available
+neglogloggaussian_jax_jac = jit(
+    jacfwd(neglogloggaussian_jax),
+    static_argnames=("model", "Gconf", "Hconf"),
+)
+neglogloggaussian_jax_hess = jit(
+    hessian(neglogloggaussian_jax),
+    static_argnames=("model", "Gconf", "Hconf"),
+)
+
+
+# # @diskcache.memoize()
+# def get_jitted_funcs(model):
+#     cpu_device = devices("cpu")[0]
+#     # The main function runs faster on the CPU
+#     jittedfun = jit(
+#         neglogloggaussian_jax,
+#         static_argnames=("model", "Gconf", "Hconf"),
+#         device=cpu_device,
+#     )
+#     # The Jacobian and Hessian run faster on the GPU, which is the default when available
+#     jittedjacfun = jit(
+#         jacfwd(neglogloggaussian_jax), static_argnames=("model", "Gconf", "Hconf")
+#     )
+#     jittedhessfun = jit(
+#         hessian(neglogloggaussian_jax), static_argnames=("model", "Gconf", "Hconf")
+#     )
+#     return jittedfun, jittedjacfun, jittedhessfun

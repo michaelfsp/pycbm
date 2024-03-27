@@ -102,7 +102,7 @@ def test_jax():
     subj1 = data[0]
     subj2 = data[1]
 
-    model_RL_jax = jax.jit(model_RL_jax)
+    # model_RL_jax = jax.jit(model_RL_jax)
     # model_dualRL_jax = jax.jit(model_dualRL_jax)
     parameters = jnp.array([0.5377, 1.8339])
     F1 = model_RL_jax(parameters, subj1)
@@ -111,10 +111,10 @@ def test_jax():
     F2 = model_dualRL_jax(parameters, subj1)
     assert np.isclose(F2, -57.2433)
 
-    parameters = np.array([-10, 10])
+    parameters = np.array([-10.0, 10.0])
     F1 = model_RL_jax(parameters, subj1)
     assert np.isclose(F1, -654.4651)
-    parameters = np.array([-10, 10, 10])
+    parameters = np.array([-10.0, 10.0, 10.0])
     F2 = model_dualRL_jax(parameters, subj1)
     assert np.isclose(F2, -169.2246)
 
@@ -137,6 +137,11 @@ def test_jax():
         "precision": jnp.array([[0.16, 0.0], [0.0, 0.16]]),
     }
 
+    # prior_jax = {
+    #     "mean": jnp.array([0.0, 0.0]),
+    #     "precision": jnp.array([[0.26, 0.0], [0.0, 0.26]]),
+    # }
+
     prior_dual_jax = {
         "mean": jnp.array([0.0, 0.0, 0.0]),
         "precision": jnp.array([[0.16, 0.0, 0.0], [0.0, 0.16, 0.0], [0.0, 0.0, 0.16]]),
@@ -150,7 +155,64 @@ def test_jax():
         theta, model_RL_jax, prior_jax, subj1, Gconf, Hconf
     )
 
-    jitted_F = jax.jit(F)
+    nllgg = jax.grad(pycbm.neglogloggaussian_jax)
+    nllggj = jax.jit(nllgg, static_argnames=("model", "Gconf", "Hconf"))
+    nllggjg = jax.grad(nllggj)
+
+    nllggjg(parameters, model_RL_jax, prior_jax, subj1, "off", "off")
+    nllgg(parameters, model_RL_jax, prior_jax, subj1)
+    nllggj(parameters, prior_jax, subj1)
+
+    nllggj(parameters, model_RL_jax)  # , prior_jax, subj1, "off", "off")
+
+    cpu_device = jax.devices('cpu')[0]
+    parameters = np.array([-10.0, 10.0])
+    from functools import partial
+    with Timer():
+        nllgg = jax.jacfwd(pycbm.neglogloggaussian_jax)
+        nllggj = jax.jit(nllgg, static_argnames=("model", "Gconf", "Hconf"),
+                         # device=cpu_device)
+                         )
+
+        # nllgg(parameters, model_RL_jax, prior_jax, subj1, "off", "off")
+        nllggj(parameters, model_RL_jax, prior_jax, subj1, "off", "off")
+
+
+    with Timer():
+        nllgg = jax.jacfwd(partial(pycbm.neglogloggaussian_jax, model=model_RL_jax, Gconf='off', Hconf='off'))
+        nllggj = jax.jit(nllgg, 
+                         # device=cpu_device)
+                         # static_argnames=("model", "Gconf", "Hconf")
+                         )
+
+        # nllgg(parameters, model_RL_jax, prior_jax, subj1, "off", "off")
+        nllggj(parameters, prior_jax, subj1)
+
+    with Timer():
+        nllggg = jax.jacrev(nllggj)
+        nllgggj = jax.jit(nllggg, static_argnames=("model", "Gconf", "Hconf"),
+                          device=cpu_device
+                          )
+        nllgggj(parameters, model_RL_jax, prior_jax, subj1, "off", "off")
+
+    with Timer():
+        nllggg = jax.hessian(pycbm.neglogloggaussian_jax)
+        nllgggj = jax.jit(nllggg, static_argnames=("model", "Gconf", "Hconf"),
+                          # device=cpu_device)
+                          )
+        nllgggj(parameters, model_RL_jax, prior_jax, subj1, "off", "off")
+
+    with Timer():
+        nllgj = jax.jit(
+            pycbm.neglogloggaussian_jax, static_argnames=("model", "Gconf", "Hconf"),
+            device=cpu_device
+        )
+        nllgj(parameters, model_RL_jax, prior_jax, subj1, "off", "off")
+        nllgjp = partial(nllgj, model=model_RL_jax, prior=prior_jax, data=subj1, Gconf="off", Hconf="off")
+        nllgjp(parameters)
+
+
+
     # f = lambda x: F(x, model_RL_jax, prior, subj1, Gconf, Hconf)
     # dFdx = jax.value_and_grad(F)
 
@@ -241,10 +303,10 @@ def test_answer():
     with Timer():
         cbm, success = pycbm.cbm_lap(
             data,
-            model_RL,
+            model_RL_jax,
             prior_RL,
             fname_RL,
-            pconfig={"jax": False},
+            pconfig={"jax": False, "jax_jit":True, "parallel":False},
         )
     #     cbm, success = pycbm.cbm_lap(
     #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
@@ -310,7 +372,7 @@ def test_answer():
         optimconfigs={
             "estimagic": False,
             "jax": False,
-            "jax_jit": False,
+            "jax_jit": True,
             "jax_jac": False,
             "parallel": True,
         },
@@ -329,3 +391,66 @@ def test_answer():
 
 
 out = test_answer()
+
+
+# %%
+def test_jit():
+    fdata = scio.loadmat(
+        os.path.join(example_RL_task_dir, "all_data.mat"), simplify_cells=True
+    )
+    data = fdata["data"]
+    subj1 = data[0]
+    subj2 = data[1]
+
+    parameters = np.array([0.5377, 1.8339])
+    F1 = model_RL(parameters, subj1)
+    assert np.isclose(F1, -200.9629)
+    parameters = np.array([-2.2588, 0.8622, 0.3188])
+    F2 = model_dualRL(parameters, subj1)
+    assert np.isclose(F2, -57.2433)
+
+    parameters = np.array([-10, 10])
+    F1 = model_RL(parameters, subj1)
+    assert np.isclose(F1, -654.4651)
+    parameters = np.array([-10, 10, 10])
+    F2 = model_dualRL(parameters, subj1)
+    assert np.isclose(F2, -169.2246)
+
+    v = 6.25
+    prior_RL = {"mean": np.zeros(2), "variance": v}
+    prior_dualRL = {"mean": np.zeros(3), "variance": v}
+
+    fname_RL = os.path.join(example_RL_task_dir, "lap_RL.pickle")
+    fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
+
+    with Timer():
+        cbm, success = pycbm.cbm_lap(
+            data,
+            model_RL,
+            prior_RL,
+            fname_RL,
+            pconfig={"jax": False},
+        )
+    #     cbm, success = pycbm.cbm_lap(
+    #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
+    #     )
+    #
+    # fname_RL = os.path.join(example_RL_task_dir, "lap_RL_jax.pickle")
+    # fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL_jax.pickle")
+    #
+    # with Timer():
+    #     cbm, success = pycbm.cbm_lap(
+    #         data,
+    #         jax.jit(model_RL_jax),
+    #         prior_RL,
+    #         fname_RL,  # , pconfig={"jax": True}
+    #         pconfig={"estimagic": False},
+    #     )
+
+    assert success
+    assert np.allclose(
+        cbm_out_param_RL, cbm["output"]["parameters"].T, atol=1e-4, rtol=1e-3
+    )
+
+    with Timer():
+
