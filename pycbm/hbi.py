@@ -738,8 +738,8 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
         priors[k] = {"mean": qmutau[k]["a"], "precision": np.diag(qmutau[k]["Etau"])}
         for n in range(N):
             inits = qh["theta"][k][n, :]
-            allconfigs[k][n] = pconfig[k]
-            allconfigs[k][n]["inits"] = inits
+            allconfigs[k][n] = pconfig[k].copy()
+            allconfigs[k][n]["inits"] = inits.copy()
         verbose[k] = pconfig[k]["verbose"]
 
     if not np.all(verbose > 0):
