@@ -103,6 +103,8 @@ neglogloggaussian_jax_jac = jit(
     jacfwd(neglogloggaussian_jax),
     static_argnames=("model", "Gconf", "Hconf"),
 )
+# neglogloggaussian_jax_jac = jacfwd(neglogloggaussian_jax)
+
 neglogloggaussian_jax_hess = jit(
     hessian(neglogloggaussian_jax),
     static_argnames=("model", "Gconf", "Hconf"),

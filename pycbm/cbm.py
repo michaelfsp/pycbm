@@ -9,7 +9,11 @@ from tqdm import tqdm
 import ray
 
 from .optim import cbm_optim
-from .cbm_jax import neglogloggaussian_jax, neglogloggaussian_jaxjit
+from .cbm_jax import (
+    neglogloggaussian_jax,
+    neglogloggaussian_jaxjit,
+    neglogloggaussian_jax_jac,
+)
 from .config import cbm_optim_config
 from .utils import cbm_check_input
 
@@ -133,8 +137,20 @@ def quad_map(data, model, prior, config, fid):
             theta, model, prior, data, Gconf, Hconf
         )[0]  # noqa: E731
 
+    if pconfig["jax_prejac"]:
+        jac = partial(
+            neglogloggaussian_jax_jac,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
+        )
+    else:
+        jac = None
+
     tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
-        hfunc, pconfig, rng, numinit, init, fid
+        hfunc, pconfig, rng, numinit, init, fid, jac=jac
     )
 
     if flag == 0:

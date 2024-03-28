@@ -114,6 +114,7 @@ def cbm_optim_config(d, optconfig=None):
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
         "jax_jit": False,
         "jax_jac": False,  # if True, we will JIT a jacobian function for each model
+        "jax_prejac": False,
         "jax_hess": False,  # if True, we will JIT a Hessian function for each model
         # separator
         "jax": False,

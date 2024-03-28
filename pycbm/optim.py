@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from jaxopt import BFGS, LBFGS, ScipyMinimize
 from numdifftools.core import Hessian
 import estimagic as em
+from functools import partial
 
 from .utils import logging
 from .cbm_jax import (
@@ -30,7 +31,7 @@ class OptimResults:
     # em_res: None | em.optimization.optimize_result.OptimizeResult = None
 
 
-def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
+def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
     if "algorithm" not in optconfig:
         raise ValueError("Algorithm must be specified in optconfig")
 
@@ -138,8 +139,10 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             # if optconfig["jax_jit"]:
             # h = neglogloggaussian_jaxjit
             # h = jax.jit(h)
-            if optconfig["jax_jac"]:
-                jac = jax.jacobian(h)
+            if callable(jac):
+                pass
+            elif optconfig["jax_jac"]:
+                jac = jax.jacfwd(h)
             else:
                 jac = None
 

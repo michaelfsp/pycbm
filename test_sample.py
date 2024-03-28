@@ -306,7 +306,52 @@ def test_answer():
             model_RL_jax,
             prior_RL,
             fname_RL,
-            pconfig={"jax": False, "jax_jit":True, "parallel":False},
+            # 60 secs
+            # pconfig={
+            #     "jax": False,
+            #     "jax_jit":True,
+            #     "jax_jac": True,
+            #     "jax_hess": False,
+            #     "parallel": True},
+            # 12min
+            # pconfig={
+            #     "jax": False,
+            #     "jax_jit":True,
+            #     "jax_jac": True,
+            #     "jax_hess": False,
+            #     "parallel": False},
+            # 18s
+            # pconfig={
+            #     "jax": False,
+            #     "jax_jit":True,
+            #     "jax_jac": False,
+            #     "jax_hess": False,
+            #     "parallel": True},
+            # 30s
+            # pconfig={
+            #     "jax": False,
+            #     "jax_jit":True,
+            #     "jax_jac": False,
+            #     "jax_hess": False,
+            #     "parallel": False},
+        )
+
+    with Timer():
+        cbm, success = pycbm.cbm_lap(
+            data,
+            model_RL,
+            prior_RL,
+            fname_RL,
+            # 106s
+            # pconfig={
+            #         "jax": False,
+            #         "parallel": False
+            #     }
+            # 8s
+            pconfig={
+                    "jax": False,
+                    "parallel": True
+                }
         )
     #     cbm, success = pycbm.cbm_lap(
     #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
@@ -361,22 +406,85 @@ def test_answer():
     # out = pycbm.cbm_hbi(
     #     data, models_jax, fcbm_maps, fname_hbi, optimconfigs={"jax": True}
     # )
-    out = pycbm.cbm_hbi(
-        data,
-        # models_jax,
-        # models_jax,
-        models,
-        fcbm_maps,
-        fname_hbi,
-        # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
-        optimconfigs={
-            "estimagic": False,
-            "jax": False,
-            "jax_jit": True,
-            "jax_jac": False,
-            "parallel": True,
-        },
-    )
+    with Timer():
+        out = pycbm.cbm_hbi(
+            data,
+            # models_jax,
+            # models_jax,
+            models,
+            fcbm_maps,
+            fname_hbi,
+            # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+            #611s
+            optimconfigs={
+                "estimagic": True,
+                "jax": False,
+                "jax_jit": False,
+                "jax_jac": False,
+                "parallel": True,
+            },
+        )
+
+    with Timer():
+        out = pycbm.cbm_hbi(
+            data,
+            # models_jax,
+            models_jax,
+            # models,
+            fcbm_maps,
+            fname_hbi,
+            # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+            #63s
+            # optimconfigs={
+            #     "estimagic": True,
+            #     "jax": False,
+            #     "jax_jit": True,
+            #     "jax_jac": False,
+            #     "parallel": True,
+            # },
+            optimconfigs={
+                "estimagic": True,
+                "jax": False,
+                "jax_jit": True,
+                "jax_jac": False,
+                "jax_prejac": True,
+                "parallel": False,
+            },
+            # 184s
+            # optimconfigs={
+            #     "estimagic": True,
+            #     "jax": False,
+            #     "jax_jit": True,
+            #     "jax_jac": True,
+            #     "parallel": False,
+            # },
+            # 155s - 179s
+            # optimconfigs={
+            #     "estimagic": True,
+            #     "jax": False,
+            #     "jax_jit": True,
+            #     "jax_jac": True,
+            #     "parallel": True,
+            # },
+            # 167s
+            # optimconfigs={
+            #     "estimagic": True,
+            #     "jax": False,
+            #     "jax_jit": True,
+            #     "jax_jac": False,
+            #     "jax_prejac": True,
+            #     "parallel": False,
+            # },
+            # 136s
+            # optimconfigs={
+            #     "estimagic": True,
+            #     "jax": False,
+            #     "jax_jit": True,
+            #     "jax_jac": False,
+            #     "jax_prejac": True,
+            #     "parallel": True,
+            # },
+        )
 
     # models_FGH = [model_RL_FGH, model_dualRL_FGH]
     # out = pycbm.cbm_hbi(
