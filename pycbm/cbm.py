@@ -239,7 +239,6 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
 
     # Test the model (assuming cbm_check_input is a function you will define)
     ok = cbm_check_input(mu.T, model, data, fname)
-    # breakpoint()
     if not ok:
         return None, False
 
@@ -324,7 +323,6 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
                 dat, model, prior, pconfig, None, "LAP"
             )
-            # breakpoint()
 
             if flag_n != 1 and pconfig["tolgrad_liberal"]:
                 # init vars

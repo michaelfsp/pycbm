@@ -74,7 +74,6 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
         else:
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
-        # breakpoint()
         if use_jax:
             if optconfig["jax"] == "LBFGS":
                 solver = LBFGS(

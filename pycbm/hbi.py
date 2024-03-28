@@ -201,7 +201,6 @@ def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
 
     # LME
     lme = np.vstack(logrho)
-    # breakpoint()
     if initialize_r == "all_r_1":
         r = np.ones((K, N))
     elif initialize_r == "cluster_r":
@@ -248,7 +247,6 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     fname = user_input["fname"]
     config = user_input["config"]
     optconfigs = user_input["optimconfigs"].copy()
-    # breakpoint()
 
     K = len(models)
     N = len(data)
@@ -263,7 +261,6 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     pm = priors["pm"]
 
     isnull = pm["limInf"]
-    # breakpoint()
 
     config = cbm_hbi_config(config)
     # Configuration of the log-file
@@ -323,7 +320,6 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         # 2: Update parameters of q(mu,tau,m)
         qmutau, bound["qmutau"] = hbi_qmutau(pmutau, Nbar, thetabar, Sdiag)
         bound, _ = hbi_bound(bound, "qmutau")
-        # breakpoint()
         qm, bound["qm"] = hbi_qm(pm, Nbar)
         bound, _ = hbi_bound(bound, "qm")
 
@@ -504,10 +500,8 @@ def hbi_sumstats(r, qh):
     for k in range(K):
         Nk = np.sum(r[k, :])
         Nbar[k] = Nk
-        # breakpoint()
         thetabar[k] = np.sum(theta[k] * r[k, np.newaxis].T, axis=0) / Nk
         # print(r[k, np.newaxis].T.shape)
-        # breakpoint()
         # NOTE: Discrepancy observed here in Sdiag[k]
         Sdiag[k] = (
             np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis], axis=0) / Nk
@@ -768,7 +762,6 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
                     data[n], models[k], priors[k], pconfig[k], fid, "LAP"
                 )
                 theta[-1].append(theta_k_n)
-                # breakpoint()
                 A[k][n] = A_k_n
                 flag[k, n] = flag_k_n
 
@@ -784,7 +777,6 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
                 A[k][n] = priors[k]["precision"]
                 # theta[k][:, n] = theta_n
                 theta[k][n] = theta_k_n
-                # breakpoint()
             logdetA_kn = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(A[k][n]))))
             Ainvdiag[k] = np.diag(np.linalg.inv(A[k][n]))
             logdetA[k, n] = logdetA_kn
