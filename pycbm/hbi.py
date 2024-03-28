@@ -823,9 +823,9 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     dalpha = np.abs(alpha[ibest] - alphapre[ibest])
 
     dprog = {"dL": dL, "dalpha": dalpha, "dx": dx}
-    prog.append({"L": L, "alpha": alpha, "x": x})
+    # prog.append({"L": L, "alpha": alpha, "x": x})
 
-    return dprog, prog
+    return dprog, prog + [{"L": L, "alpha": alpha, "x": x}]
 
 
 def hbi_bound(bound, lastmodule):
