@@ -8,11 +8,12 @@ from scipy.linalg import cholesky
 from tqdm import tqdm
 import ray
 
-from .optim import cbm_optim
+from .optim import cbm_optim, cbm_optim_hjac
 from .cbm_jax import (
-    neglogloggaussian_jax,
+    # neglogloggaussian_jax,
     neglogloggaussian_jaxjit,
     neglogloggaussian_jax_jac,
+    neglogloggaussian_jaxjitjac,
 )
 from .config import cbm_optim_config
 from .utils import cbm_check_input
@@ -118,11 +119,7 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    if use_jax or pconfig["jax_jit"]:
-        # hfunc = lambda theta: neglogloggaussian_jax(
-        #     theta, model, prior, data, Gconf, Hconf
-        # )
-
+    if pconfig["jax_FGH"]:
         hfunc = partial(
             neglogloggaussian_jaxjit,
             model=model,
@@ -132,26 +129,54 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-    else:
-        hfunc = lambda theta: neglogloggaussian(
-            theta, model, prior, data, Gconf, Hconf
-        )[0]  # noqa: E731
-
-    if pconfig["jax_prejac"]:
-        jac = partial(
-            neglogloggaussian_jax_jac,
+        hjacfunc = partial(
+            neglogloggaussian_jaxjitjac,
             model=model,
             prior=prior,
             data=data,
             Gconf=Gconf,
             Hconf=Hconf,
         )
-    else:
-        jac = None
 
-    tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
-        hfunc, pconfig, rng, numinit, init, fid, jac=jac
-    )
+        tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjac(
+            hfunc, hjacfunc, pconfig, rng, numinit, init, fid
+        )
+
+    else:
+        if use_jax or pconfig["jax_jit"]:
+            # hfunc = lambda theta: neglogloggaussian_jax(
+            #     theta, model, prior, data, Gconf, Hconf
+            # )
+
+            hfunc = partial(
+                neglogloggaussian_jaxjit,
+                model=model,
+                prior=prior,
+                data=data,
+                Gconf=Gconf,
+                Hconf=Hconf,
+            )
+
+        else:
+            hfunc = lambda theta: neglogloggaussian(
+                theta, model, prior, data, Gconf, Hconf
+            )[0]  # noqa: E731
+
+        if pconfig["jax_prejac"]:
+            jac = partial(
+                neglogloggaussian_jax_jac,
+                model=model,
+                prior=prior,
+                data=data,
+                Gconf=Gconf,
+                Hconf=Hconf,
+            )
+        else:
+            jac = None
+
+        tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
+            hfunc, pconfig, rng, numinit, init, fid, jac=jac
+        )
 
     if flag == 0:
         d = len(prior["mean"])

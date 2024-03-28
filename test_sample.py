@@ -435,21 +435,35 @@ def test_answer():
             fname_hbi,
             # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
             #63s
-            # optimconfigs={
-            #     "estimagic": True,
-            #     "jax": False,
-            #     "jax_jit": True,
-            #     "jax_jac": False,
-            #     "parallel": True,
-            # },
+            #52 s with scipy_lbfgsb
             optimconfigs={
                 "estimagic": True,
                 "jax": False,
                 "jax_jit": True,
                 "jax_jac": False,
-                "jax_prejac": True,
-                "parallel": False,
+                "parallel": True,
             },
+            # 143s
+            # optimconfigs={
+            #     "estimagic": True,
+            #     "jax": False,
+            #     "jax_jit": False,
+            #     "jax_jac": False,
+            #     "jax_prejac": False,
+            #     "parallel": True,
+            #     "jax_FGH": True,
+            # },
+            # },
+            # 178s
+            # optimconfigs={
+            #     "estimagic": True,
+            #     "jax": False,
+            #     "jax_jit": False,
+            #     "jax_jac": False,
+            #     "jax_prejac": False,
+            #     "parallel": False,
+            #     "jax_FGH": True,
+            # },
             # 184s
             # optimconfigs={
             #     "estimagic": True,

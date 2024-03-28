@@ -120,6 +120,7 @@ def cbm_optim_config(d, optconfig=None):
         "jax": False,
         "jaxopt": False,
         "implicit": False,
+        "jax_FGH": False,
     }
 
     # Update defaults with user-provided configurations

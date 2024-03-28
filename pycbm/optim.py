@@ -149,8 +149,8 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             estimagic_res = em.minimize(
                 criterion=h,
                 params=init,
-                # algorithm="scipy_lbfgsb",
-                algorithm="scipy_bfgs",
+                algorithm="scipy_lbfgsb",
+                # algorithm="scipy_bfgs",
                 derivative=jac,
                 algo_options={
                     "convergence.absolute_gradient_tolerance": options["gtol"],
@@ -200,6 +200,153 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     H_tmp = np.linalg.inv(res.hess_inv.todense())
 
             sumG = np.mean(np.abs(res.jac))
+
+        if np.any(np.isnan(H_tmp)):
+            print("Hessian JAX autograd failed. Falling back to numdifftools.")
+            H_tmp = Hessian(h)(res.x)
+            if np.any(np.isnan(H_tmp)):
+                breakpoint()
+            # ishesspos = False
+
+        ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+        if (flag != 1 or (res.fun < F)) and ishesspos and (sumG < optconfig["tolgrad"]):
+            flag = 1
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        if (
+            (flag != 1 and (res.fun < F))
+            and ishesspos
+            and (sumG > optconfig["tolgrad"])
+        ):  # minimal condition
+            flag = 0.5
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        P.append(tx)
+        NLL.append(F)
+        # except Exception as e:
+        #     breakpoint()
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- This initialization was aborted (there might be a problem with the model)\n",
+        #     )
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- The message of optimization routine is:\n",
+        #     )
+        #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
+
+    if flag == 0:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- No positive hessian found in spite of {k} initialization.\n",
+        )
+    elif flag == 0.5:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- Positive hessian found, but not a good gradient in spite of {k} initialization.\n",
+        )
+
+    return tx, F, H, G, flag, k, P, NLL
+
+
+def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
+    if "algorithm" not in optconfig:
+        raise ValueError("Algorithm must be specified in optconfig")
+
+    # Define the optimization options
+    # TODO: reconfirm we don't want to set a specific gtol for the optimizer
+    # options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
+    options = {
+        "disp": False,
+        "gtol": 1e-6,
+        # "xrtol": 1e-6,
+        "maxiter": 400,
+        # "eps": 1.4901161193847656e-08,
+        # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    }
+
+    use_jax = bool(optconfig["jax"])
+
+    # Adjust for Python's zero-based indexing
+    r = rng[1, :] - rng[0, :]
+    numrep += init0.shape[0]
+
+    F = 10**16
+    flag = 0
+    tx = np.nan
+    H = np.nan
+    G = np.nan
+    P = []
+    NLL = []
+    k = 0
+
+    while (
+        k < numrep
+        or (k >= numrep and k < optconfig["numinit_med"] and flag == 0.5)
+        or (k >= numrep and k < optconfig["numinit_up"] and flag == 0)
+    ):
+        k += 1
+        # try:
+        if k <= len(init0):
+            init = init0[k - 1, :]
+        else:
+            init = np.random.rand(*r.shape) * r + rng[0, :]
+
+        # breakpoint()
+
+        if optconfig["estimagic"]:
+            # if optconfig["jax_jit"]:
+            # h = neglogloggaussian_jaxjit
+            # h = jax.jit(h)
+            if callable(jac):
+                pass
+            elif optconfig["jax_jac"]:
+                jac = jax.jacfwd(h)
+            else:
+                jac = None
+
+            estimagic_res = em.minimize(
+                criterion=h,
+                criterion_and_derivative=hjac,
+                params=init,
+                # algorithm="scipy_lbfgsb",
+                algorithm="scipy_bfgs",
+                derivative=jac,
+                algo_options={
+                    "convergence.absolute_gradient_tolerance": options["gtol"],
+                    "stopping.max_iterations": options["maxiter"],
+                },
+            )
+
+            res = OptimResults()
+            res.x = estimagic_res.params
+            res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            if optconfig["explicit_hess"] == "estimagic":
+                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+            elif optconfig["explicit_hess"] == "numdifftools":
+                res.H = Hessian(h)(res.x)
+            res.fun = estimagic_res.criterion
+            res.njev = estimagic_res.n_derivative_evaluations
+            res.nfev = estimagic_res.n_criterion_evaluations
+            res.nit = estimagic_res.n_iterations
+            # res.em_res = estimagic_res
+            H_tmp = res.H
+            sumG = np.mean(np.abs(res.jac))
+
+            # TODO: introduce this feature properly
+            if False:
+                fig = em.criterion_plot(estimagic_res)
+                fig.show(renderer="browser")
 
         if np.any(np.isnan(H_tmp)):
             print("Hessian JAX autograd failed. Falling back to numdifftools.")
