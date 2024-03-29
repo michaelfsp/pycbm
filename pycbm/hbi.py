@@ -799,10 +799,9 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     :param Sdiag: List of current Sdiag values for each model.
     :return: Tuple containing dprog (dictionary of convergence parameters) and updated prog list.
     """
-    i = len(prog) - 1  # Index of the last entry in prog
-    Lpre = prog[i]["L"]
-    alphapre = prog[i]["alpha"]
-    xpre = prog[i]["x"]
+    Lpre = prog[-1]["L"]
+    alphapre = prog[-1]["alpha"]
+    xpre = prog[-1]["x"]
 
     # Convert lists to arrays if they aren't already
     if isinstance(thetabar, list) and isinstance(Sdiag, list):
