@@ -62,7 +62,7 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
     return cbm
 
 
-def cbm_hbi_init(flap, hyper, limInf=0, initialize_r="all_r_1", families=None):
+def cbm_hbi_init(flap, hyper, limInf=0.0, initialize_r="all_r_1", families=None):
     """
     Initializes HBI algorithm
     """
@@ -334,6 +334,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
         # 5: Check for convergence
         dprog, prog = hbi_prog(prog, bound["bound"]["L"], qm["alpha"], thetabar, Sdiag)
+
         if dprog["dx"] < tolx:
             terminate = True
 
@@ -818,7 +819,6 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     dalpha = np.abs(alpha[ibest] - alphapre[ibest])
 
     dprog = {"dL": dL, "dalpha": dalpha, "dx": dx}
-    # prog.append({"L": L, "alpha": alpha, "x": x})
 
     return dprog, prog + [{"L": L, "alpha": alpha, "x": x}]
 
@@ -835,7 +835,7 @@ def hbi_bound(bound, lastmodule):
     pmlimInf = bb["pmlimInf"]
     Elogpm_Elogqm = bb["Elogpm"] - bb["Elogqm"]
     if pmlimInf:
-        Elogpm_Elogqm = 0
+        Elogpm_Elogqm = 0.0
 
     Lpre = (
         bb["ElogpX"]
@@ -869,7 +869,7 @@ def hbi_bound(bound, lastmodule):
 
     Elogpm_Elogqm = bb["Elogpm"] - bb["Elogqm"]
     if pmlimInf:
-        Elogpm_Elogqm = 0
+        Elogpm_Elogqm = 0.0
 
     L = (
         bb["ElogpX"]
