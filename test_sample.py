@@ -578,7 +578,7 @@ def test_answer():
                 "jax_jit": False,
                 "jax_jac": False,
                 "jax_prejac": False,
-                "parallel": True,
+                "parallel": False,
                 "jax_FGH": True,
             },
         )
@@ -615,11 +615,11 @@ def test_answer():
             # 39s
             pconfig={
                 "jax": False,
-                "jax_jit": True,
+                "jax_jit": False,
                 "jax_jac": False,
                 "jax_hess": False,
                 "parallel": False,
-                "jax_FGH": False,
+                "jax_FGH": True,
             },
         )
 
