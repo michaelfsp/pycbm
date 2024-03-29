@@ -805,8 +805,11 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     xpre = prog[i]["x"]
 
     # Convert lists to arrays if they aren't already
-    thetabar = np.hstack(thetabar) if isinstance(thetabar, list) else thetabar
-    Sdiag = np.hstack(Sdiag) if isinstance(Sdiag, list) else Sdiag
+    if isinstance(thetabar, list) and isinstance(Sdiag, list):
+        thetabar = np.hstack(thetabar)
+        Sdiag = np.hstack(Sdiag)
+    else:
+        raise Exception("thetabar and Sdiag should be lists")
     x = thetabar / np.sqrt(Sdiag)
 
     dx = np.sqrt(np.mean((x - xpre) ** 2))
