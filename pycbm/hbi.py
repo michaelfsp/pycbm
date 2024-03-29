@@ -768,6 +768,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
     Ainvdiag = [None] * K
     logdetA = np.nan * np.ones((K, N))
     for k in range(K):
+        Ainvdiag[k] = [None] * N
         for n in range(N):
             # for n in range(N):
             #     for k in range(K):
@@ -778,7 +779,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
                 # theta[k][:, n] = theta_n
                 theta[k][n] = theta_k_n
             logdetA_kn = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(A[k][n]))))
-            Ainvdiag[k] = np.diag(np.linalg.inv(A[k][n]))
+            Ainvdiag[k][n] = np.diag(np.linalg.inv(A[k][n]))
             logdetA[k, n] = logdetA_kn
 
     for k in range(len(theta)):
