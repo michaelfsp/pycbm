@@ -307,7 +307,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             A.append(A_n)
             Ainvdiag.append(Ainvdiag_n)
             G.append(G_n)
-            logdetA.append(logdetA)
+            logdetA.append(logdetAn)
             lme.append(lme_n)
 
         if any(failed):
