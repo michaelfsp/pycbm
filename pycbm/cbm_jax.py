@@ -118,6 +118,14 @@ def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
     return h, jac
 
 
+@partial(jit, static_argnames=("model", "Gconf", "Hconf"))
+def neglogloggaussian_jaxjitjachess(theta, model, prior, data, Gconf, Hconf):
+    h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+    jac = jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    hess = hessian(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    return h, jac, hess
+
+
 # # @diskcache.memoize()
 # def get_jitted_funcs(model):
 #     cpu_device = devices("cpu")[0]
