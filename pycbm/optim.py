@@ -319,6 +319,7 @@ def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None)
                 criterion_and_derivative=hjac,
                 params=init,
                 # algorithm="scipy_lbfgsb",
+                # algorithm="fides",
                 algorithm="scipy_bfgs",
                 derivative=jac,
                 algo_options={

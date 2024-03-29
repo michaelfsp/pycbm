@@ -97,8 +97,8 @@ def cbm_optim_config(d, optconfig=None):
         "ObjectiveLimit": -1e-10,
         "range": np.array(
             [
-                np.full(d, -5),
-                np.full(d, 5),
+                np.full(d, -5.0),
+                np.full(d, 5.0),
             ]
         ),  # Replaces MATLAB's -5*ones(1,d);5*ones(1,d)
         "tolgrad": 0.001001,
@@ -108,7 +108,7 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
-        "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
+        "explicit_hess": "numdifftools",  # False, 'numdifftools' or 'estimagic'
         "estimagic": True,
         "parallel": True,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
