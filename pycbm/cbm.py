@@ -392,7 +392,8 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             theta.append(theta_n)
             loglik.append(loglik_n)
             A.append(A_n)
-            Ainvdiag.append(np.diag(A_n ** (-1)))
+            # Ainvdiag.append(np.diag(A_n ** (-1)))
+            Ainvdiag.append(np.diag(np.linalg.inv(A_n)))
             G.append(G_n.T)
             logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
             logdetA.append(logdetAn)
@@ -526,7 +527,8 @@ def cbm_lap_loop(n, data, model, prior, pconfig):
             return failed, 8 * [None]
 
     # Update result collections
-    Ainvdiag = np.diag(A_n ** (-1))
+    # Ainvdiag = np.diag(A_n ** (-1))
+    Ainvdiag = np.diag(np.linalg.inv(A_n))
     logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
     lme = loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn
     failed = False
