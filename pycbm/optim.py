@@ -161,7 +161,9 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             res.x = estimagic_res.params
             res.jac = estimagic_res.algorithm_output["solution_derivative"]
             if optconfig["explicit_hess"] == "estimagic":
-                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+                res.H = em.second_derivative(
+                    func=h, params=res.x, f0=estimagic_res.criterion
+                )["derivative"]
             elif optconfig["explicit_hess"] == "numdifftools":
                 res.H = Hessian(h)(res.x)
             res.fun = estimagic_res.criterion
