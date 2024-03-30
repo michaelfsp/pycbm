@@ -75,7 +75,7 @@ def cbm_hbi_config(pconfig=None):
         assert np.isscalar(pconfig["loop_maxnumrun"])
         assert isinstance(pconfig["loop_discard_bad"], bool)
 
-    if pconfig["save_prog"] == False:
+    if pconfig["save_prog"] is False:
         pconfig["fname_prog"] = None
 
     return pconfig
@@ -108,7 +108,7 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
-        "explicit_hess": "numdifftools",  # False, 'numdifftools' or 'estimagic'
+        "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
         "estimagic": True,
         "parallel": True,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
