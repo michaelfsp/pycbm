@@ -106,22 +106,32 @@ fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 # out = pycbm.cbm_hbi(data, models, fcbm_maps, fname_hbi)
 models_jax = [model_RL_jax, model_dualRL_jax]
 
-with Timer():
-    out = pycbm.cbm_hbi(
-        data,
-        # models_jax,
-        models_jax,
-        # models,
-        fcbm_maps,
-        fname_hbi,
-        optimconfigs={
-            "estimagic": True,
-            "jax": False,
-            "jax_jit": True,
-            "jax_jac": False,
-            "parallel": False,
-        },
-    )
+
+# %%
+def test_hbi():
+    with Timer():
+        out = pycbm.cbm_hbi(
+            data,
+            # models_jax,
+            models_jax,
+            # models,
+            fcbm_maps,
+            fname_hbi,
+            # 25s
+            optimconfigs={
+                "explicit_hess": "estimagic",
+                "estimagic": True,
+                "jax": False,
+                "jax_jit": True,
+                "jax_jac": False,
+                "parallel": False,
+                "jax_FGH": False,
+            },
+        )
+
+
+test_hbi()
+
 # %%
 parameters = np.array([0.5377, 1.8339])
 F1 = model_RL(parameters, subj1)
@@ -138,8 +148,8 @@ F2 = model_dualRL(parameters, subj1)
 assert np.isclose(F2, -169.2246)
 # %%
 matfiles = [
-    "../cbm/example_RL_task/lap_RL.mat",
-    "../cbm/example_RL_task/lap_dualRL.mat",
+    "/home/michael/git/cbm/example_RL_task/lap_RL.mat",
+    "/home/michael/git/cbm/example_RL_task/lap_dualRL.mat",
 ]
 for fm, fpy in zip(matfiles, fcbm_maps):
     lap_m = scio.loadmat(fm, simplify_cells=True)["cbm"]
@@ -497,7 +507,7 @@ test_jax()
 
 
 # %%
-def test_answer():
+def test_method():
     fdata = scio.loadmat(
         os.path.join(example_RL_task_dir, "all_data.mat"), simplify_cells=True
     )
