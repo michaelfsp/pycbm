@@ -1,3 +1,4 @@
+import pickle
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -12,10 +13,27 @@ def none(x):
 
 
 def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None):
-    # Check if 'cbm' is a filename, assuming a Python dictionary is passed directly
+    try:
+        with open(cbm, "rb") as pickle_file:
+            cbm = pickle.load(pickle_file)
+    except FileNotFoundError:
+        if not isinstance(cbm, dict):
+            raise Exception("Invalid cbm file or object")
+
     # For loading from file, use: cbm = load_cbm_data(cbm_filename)
 
     freq = cbm["output"]["model_frequency"]
+    pxp = cbm["output"]["protected_exceedance_prob"]
+    if np.all(np.isnan(pxp)):
+        print(
+            "There is no protected exceedance probability as cbm_hbi_null has not been executed\nPlotting exceedance probability instead...",
+            end="\n",
+        )
+        pxp = cbm["output"]["exceedance_prob"]
+        xplabel = "XP"
+    else:
+        xplabel = "PXP"
+
     K = len(freq)
 
     # Assign generic model names if not provided
@@ -33,12 +51,17 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
     if param_names is None:
         param_names = [f"$h_{i+1}$" for i in range(D)]  # Added $ for LaTeX formatting
 
+    if len(param_names) != D:
+        raise ValueError(f"The dimension of param_names should be {D}")
+
     do_transform = transform is not None
     if do_transform and len(transform) != D:
         raise ValueError(
-            "The dimension of the transform functions should match the number of parameters."
+            f"The dimension of parameter transform should match the number of parameters: {D}"
         )
 
+    # for illustration purpose only
+    pxp = np.where(pxp < 0.005, 0.005, pxp)
     # Apply transformations if provided
     tx, txh, txl = (
         np.array(x),
@@ -49,30 +72,39 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
         for i, func in enumerate(transform):
             if func == "sigmoid":
                 func = sigmoid
+            elif func == "exp":
+                func = np.exp
+            elif func == "none":
+                func = none
+
             tx[i] = func(x[i])
             # Assuming error bars are symmetric for simplification; modify as needed
             txh[i] = func(x[i] + cbm["output"]["group_hierarchical_errorbar"][k][i])
             txl[i] = func(x[i] - cbm["output"]["group_hierarchical_errorbar"][k][i])
 
     # Plotting
-    plt.figure(figsize=(10, 5))
-
     # Bayesian model comparison plot
-    plt.subplot(1, 2, 1)
-    plt.bar(model_names, freq, color="b", alpha=0.6, label="Model Frequency")
+    plt.figure(figsize=(10, 5))
+    plt.title("Bayesian Model Comparison")
+    ax1 = plt.subplot(1, 2, 1, frameon=False)
     plt.bar(
         model_names,
-        cbm["output"]["protected_exceedance_prob"],
+        pxp,
         color="r",
         alpha=0.6,
-        label="PXP",
     )
-    plt.ylabel("Probability")
-    plt.title("Bayesian Model Comparison")
-    plt.legend()
+    plt.ylim(0, 1)
+    plt.ylabel(f"{xplabel}")
+    plt.xticks([])
+    ax2 = plt.subplot(1, 2, 2, frameon=False, sharey=ax1)
+    plt.bar(model_names, freq, color="b", alpha=0.6)
+    plt.ylim(0, 1)
+    plt.ylabel("Model frequency")
+    plt.xticks([])
 
     # Parameters plot
-    plt.subplot(1, 2, 2)
+    # plt.subplot(1, 2, 2)
+    plt.figure()
     for i in range(D):
         plt.errorbar(
             i,

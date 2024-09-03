@@ -35,7 +35,7 @@ def cbm_hbi_config(pconfig=None):
         "maxiter": 50,
         "tolx": 0.01,  # Increase to have faster fitting
         "tolL": -np.log(0.5),
-        "parallel": False,
+        "parallel": True,
     }
 
     # Update pconfig with defaults where not already set
@@ -110,9 +110,9 @@ def cbm_optim_config(d, optconfig=None):
         "prior_for_bads": 1,
         "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
         "estimagic": True,
-        "parallel": True,
+        "parallel": False,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
-        "jax_jit": False,
+        "jax_jit": True,
         "jax_jac": False,  # if True, we will JIT a jacobian function for each model
         "jax_prejac": False,
         "jax_hess": False,  # if True, we will JIT a Hessian function for each model

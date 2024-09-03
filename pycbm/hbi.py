@@ -1,14 +1,16 @@
 import datetime
 import os
 import pickle
+import itertools
 
 import numpy as np
 from scipy.special import gammaln, log1p, psi
+import ray
 
 from .config import cbm_hbi_config, cbm_optim_config
 from .utils import save_cbm_to_file, logging
 from .exceedance import cbm_hbi_exceedance
-from .cbm import cbm_loop_quad_lap, cbm_quad_lap, cbm_loggaussian
+from .cbm import cbm_loop_quad_lap, cbm_quad_lap, cbm_loggaussian, cbm_quad_lap_ray
 
 
 def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None):
@@ -741,15 +743,40 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
         fid = 0
 
     if opt_paral:
-        try:
-            logf, theta, A, _, flag = cbm_loop_quad_lap(
-                data, models, priors, allconfigs, fid, "LAP"
+        # try:
+        #     logf, theta, A, _, flag = cbm_loop_quad_lap(
+        #         data, models, priors, allconfigs, fid, "LAP"
+        #     )
+        # except Exception as msg:
+        #     # Save log context and re-raise exception with message
+        #     with open("log_cm.mat", "w") as f:
+        #         f.write(str({"logf": logf, "theta": theta, "A": A, "flag": flag}))
+        #     raise Exception(f"error: {msg}")
+
+        # parallel_test
+        parallel_objs = [
+            cbm_quad_lap_ray.remote(
+                data=data[n],
+                model=models[k],
+                prior=priors[k],
+                config=pconfig[k],
+                fid=None,
+                mode="LAP",
             )
-        except Exception as msg:
-            # Save log context and re-raise exception with message
-            with open("log_cm.mat", "w") as f:
-                f.write(str({"logf": logf, "theta": theta, "A": A, "flag": flag}))
-            raise Exception(f"error: {msg}")
+            for k in range(K)
+            for n in range(N)
+        ]
+        parallel_res = ray.get(parallel_objs)
+        theta = [[[].append(None) for n in range(N)] for k in range(K)]
+        logf = np.nan * np.ones((K, N))
+        A = [[None for n in range(N)] for k in range(K)]
+        flag = np.nan * np.ones((K, N))
+
+        for i, (k, n) in enumerate(itertools.product(range(K), range(N))):
+            logf[k, n], theta_k_n, A_k_n, _, flag_k_n, _ = parallel_res[i]
+            theta[k][n] = theta_k_n
+            A[k][n] = A_k_n
+            flag[k, n] = flag_k_n
 
     if not opt_paral:
         theta = []
