@@ -21,6 +21,7 @@ import pycbm
 from pycbm import model_dualRL, model_dualRL_jax, model_RL, model_RL_jax
 
 
+# %%
 # Utils
 class Timer:
     def __enter__(self):
@@ -33,7 +34,7 @@ class Timer:
         print(f"The code block execution took {self.duration} seconds.")
 
 
-# Ground truths
+# %% Ground truths
 # LAP
 cbm_out_param_RL = np.array(
     [
@@ -88,7 +89,7 @@ hbi_group_means = [
     np.array([1.06776437, -0.2944294, 1.15094115]),
 ]
 
-# Params
+# %% Params
 rtol_hbi = 0.01
 
 # Init
