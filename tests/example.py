@@ -198,6 +198,9 @@ pycbm.cbm_hbi_null(data, fname_hbi)
 # (e.g. on the command window)
 
 # %% 25
+with open(fname_hbi, "rb") as f:
+    cbm = pickle.load(f)
+
 pxp = cbm["output"]["protected_exceedance_prob"]
 
 # TEST: pxp = [0.0041    0.9959]

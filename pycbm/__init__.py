@@ -26,6 +26,7 @@ from .hbi import (
     cbm_hbi,
     cbm_hbi_hbi,
     cbm_hbi_init,
+    cbm_hbi_null,
     hbi_bound,
     hbi_prog,
     hbi_qhquad,
