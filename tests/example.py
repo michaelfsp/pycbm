@@ -1,4 +1,5 @@
 import time
+# import copy
 
 import matplotlib.pyplot as plt
 from jax import config
@@ -61,15 +62,27 @@ fname_RL = os.path.join(example_RL_task_dir, "lap_RL.pickle")
 fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
+
+pconfig_def = {
+    "jax": False,
+    "jax_jit": False,
+    "jax_jac": False,
+    "jax_hess": False,
+    "parallel": False,
+    "jax_FGH": True,
+}
+
 cbm, success = pycbm.cbm_lap(
     data,
     model_RL_jax,
     prior_RL,
     fname_RL,
-    pconfig={
-        "jax_jit": True,
-        "parallel": False,
-    },
+    # pconfig={
+    #     "jax_jit": True,
+    #     "parallel": False,
+    # },
+    # pconfig=copy.deepcopy(pconfig_def),
+    pconfig=pconfig_def,
 )
 
 # %% 9
@@ -78,10 +91,12 @@ cbm, success = pycbm.cbm_lap(
     model_dualRL_jax,
     prior_dualRL,
     fname_dualRL,
-    pconfig={
-        "jax_jit": True,
-        "parallel": False,
-    },
+    # pconfig={
+    #     "jax_jit": True,
+    #     "parallel": False,
+    # },
+    # pconfig=copy.deepcopy(pconfig_def),
+    pconfig=pconfig_def,
 )
 
 # %% 10
@@ -104,9 +119,16 @@ out = pycbm.cbm_hbi(
     models_jax,
     fcbm_maps,
     fname_hbi,
+    # optimconfigs={
+    #     "jax_jit": False,
+    #     "parallel": False,
     optimconfigs={
-        "jax_jit": False,
-        "parallel": False,
+        "estimagic": True,
+        "jax": False,
+        "jax_jit": True,
+        "jax_jac": False,
+        "jax_prejac": True,
+        "parallel": True,
     },
 )
 # Running this command, prints a report on your matlab output
@@ -193,7 +215,7 @@ fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 
 # 1st input is data,
 # 2nd input is the file-address of the file saved by cbm_hbi
-pycbm.cbm_hbi_null(data, fname_hbi)
+cbm_null = pycbm.cbm_hbi_null(data, fname_hbi)
 # Running this command, prints a report on your matlab output
 # (e.g. on the command window)
 

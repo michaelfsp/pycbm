@@ -1,4 +1,5 @@
 import datetime
+import copy
 
 import numpy as np
 
@@ -14,6 +15,8 @@ def cbm_hbi_config(pconfig=None):
     """
     if pconfig is None:
         pconfig = {}
+    else:
+        pconfig = copy.deepcopy(pconfig)
 
     # Set default values
     fname_prog_default = (
@@ -88,6 +91,8 @@ def cbm_optim_config(d, optconfig=None):
     # Default configuration
     if optconfig is None:
         optconfig = {}
+    else:
+        optconfig = copy.deepcopy(optconfig)
 
     default_config = {
         "verbose": True,
