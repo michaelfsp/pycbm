@@ -611,9 +611,13 @@ def hbi_qm(pm, Nbar):
 
     alpha = alpha0 + Nbar
     alpha_star = np.sum(alpha)
-    Elogm = psi(alpha) - psi(alpha_star)
+    # a warnings is raised if inf - inf subtraction is encountered
+    # this is expected so we can demote it to a print
+    with np.errstate(invalid="print"):
+        Elogm = psi(alpha) - psi(alpha_star)
     loggamma = gammaln(alpha)
-    logC = gammaln(alpha_star) - np.sum(loggamma)
+    with np.errstate(invalid="print"):
+        logC = gammaln(alpha_star) - np.sum(loggamma)
 
     Elogpm = logC0 + np.sum((alpha0 - 1) * Elogm)
     Elogqm = logC + np.sum((alpha - 1) * Elogm)
@@ -844,7 +848,8 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     dL = L - Lpre
 
     ibest = np.argmax(alpha)
-    dalpha = np.abs(alpha[ibest] - alphapre[ibest])
+    with np.errstate(invalid="print"):
+        dalpha = np.abs(alpha[ibest] - alphapre[ibest])
 
     dprog = {"dL": dL, "dalpha": dalpha, "dx": dx}
 
@@ -1000,14 +1005,14 @@ def cbm_hbi_null(data, fname_cbm):
     L0 = cbm0["math"]["bound"]["bound"]["L"]
     cbm["exceedance"] = cbm_hbi_exceedance(alpha, L, L0)
 
-    breakpoint()
     # Update cbm
     cbm["output"]["protected_exceedance_prob"] = cbm["exceedance"]["pxp"]
     if inputisfile:
         with open(fname, "wb") as f:
             pickle.dump(cbm, f)
 
-    return cbm, cbm0
+    # return cbm, cbm0
+    return cbm
 
 
 # Additional helper functions would need to be translated as well:
