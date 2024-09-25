@@ -5,7 +5,9 @@ import jax.numpy as jnp
 from dataclasses import dataclass
 from jaxopt import BFGS, LBFGS, ScipyMinimize
 from numdifftools.core import Hessian
-import estimagic as em
+
+# import estimagic as em
+import optimagic as om
 from functools import partial
 
 from .utils import logging
@@ -145,30 +147,31 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             else:
                 jac = None
 
-            estimagic_res = em.minimize(
-                criterion=h,
+            estimagic_res = om.minimize(
+                fun=h,
                 params=init,
                 algorithm="scipy_lbfgsb",
                 # algorithm="scipy_bfgs",
-                derivative=jac,
+                jac=jac,
                 algo_options={
-                    "convergence.absolute_gradient_tolerance": options["gtol"],
-                    "stopping.max_iterations": options["maxiter"],
+                    "convergence.gtol_abs": options["gtol"],
+                    "stopping.maxiter": options["maxiter"],
                 },
             )
 
             res = OptimResults()
             res.x = estimagic_res.params
-            res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            # res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            res.jac = estimagic_res.jac
             if optconfig["explicit_hess"] == "estimagic":
-                res.H = em.second_derivative(
-                    func=h, params=res.x, f0=estimagic_res.criterion
-                )["derivative"]
+                res.H = om.second_derivative(
+                    func=h, params=res.x, f0=estimagic_res.fun
+                ).derivative
             elif optconfig["explicit_hess"] == "numdifftools":
                 res.H = Hessian(h)(res.x)
-            res.fun = estimagic_res.criterion
-            res.njev = estimagic_res.n_derivative_evaluations
-            res.nfev = estimagic_res.n_criterion_evaluations
+            res.fun = estimagic_res.fun
+            res.njev = estimagic_res.n_jac_evals
+            res.nfev = estimagic_res.n_fun_evals
             res.nit = estimagic_res.n_iterations
             # res.em_res = estimagic_res
             H_tmp = res.H
@@ -193,7 +196,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             if optconfig["explicit_hess"] == "numdifftools":
                 H_tmp = Hessian(h)(res.x)
             elif optconfig["explicit_hess"] == "estimagic":
-                H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
+                H_tmp = om.second_derivative(func=h, params=res.x).derivative
             else:
                 if isinstance(res.hess_inv, np.ndarray):
                     H_tmp = np.linalg.inv(res.hess_inv)
@@ -316,30 +319,31 @@ def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None)
             else:
                 jac = None
 
-            estimagic_res = em.minimize(
-                criterion=h,
-                criterion_and_derivative=hjac,
+            estimagic_res = om.minimize(
+                fun=h,
+                fun_and_jac=hjac,
                 params=init,
                 # algorithm="scipy_lbfgsb",
                 # algorithm="fides",
                 algorithm="scipy_bfgs",
                 derivative=jac,
                 algo_options={
-                    "convergence.absolute_gradient_tolerance": options["gtol"],
-                    "stopping.max_iterations": options["maxiter"],
+                    "convergence.gtol_abs": options["gtol"],
+                    "stopping.maxiter": options["maxiter"],
                 },
             )
 
             res = OptimResults()
             res.x = estimagic_res.params
-            res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            # res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            res.jac = estimagic_res.jac
             if optconfig["explicit_hess"] == "estimagic":
-                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+                res.H = om.second_derivative(func=h, params=res.x).derivative
             elif optconfig["explicit_hess"] == "numdifftools":
                 res.H = Hessian(h)(res.x)
-            res.fun = estimagic_res.criterion
-            res.njev = estimagic_res.n_derivative_evaluations
-            res.nfev = estimagic_res.n_criterion_evaluations
+            res.fun = estimagic_res.fun
+            res.njev = estimagic_res.n_jac_evals
+            res.nfev = estimagic_res.n_fun_evals
             res.nit = estimagic_res.n_iterations
             # res.em_res = estimagic_res
             H_tmp = res.H
