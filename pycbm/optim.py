@@ -6,14 +6,14 @@ from dataclasses import dataclass
 from jaxopt import BFGS, LBFGS, ScipyMinimize
 from numdifftools.core import Hessian
 import estimagic as em
-from functools import partial
+# from functools import partial
 
 from .utils import logging
-from .cbm_jax import (
-    neglogloggaussian_jaxjit,
-    neglogloggaussian_jax_jac,
-    neglogloggaussian_jax_hess,
-)
+# from .cbm_jax import (
+#     neglogloggaussian_jaxjit,
+#     neglogloggaussian_jax_jac,
+#     neglogloggaussian_jax_hess,
+# )
 
 
 @dataclass

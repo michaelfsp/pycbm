@@ -721,7 +721,7 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
 # TODO: Implement the parallel flag opt_parallel with ray
 
 
-def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
+def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
     """
     Updates individual posterior q(H|Z)
     """
@@ -747,7 +747,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
     if not np.all(verbose > 0):
         fid = 0
 
-    if opt_paral:
+    if opt_parallel:
         # try:
         #     logf, theta, A, _, flag = cbm_loop_quad_lap(
         #         data, models, priors, allconfigs, fid, "LAP"
@@ -759,6 +759,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
         #     raise Exception(f"error: {msg}")
 
         # parallel_test
+        # breakpoint()
         parallel_objs = [
             cbm_quad_lap_ray.remote(
                 data=data[n],
@@ -783,7 +784,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_paral):
             A[k][n] = A_k_n
             flag[k, n] = flag_k_n
 
-    if not opt_paral:
+    else:
         theta = []
         logf = np.nan * np.ones((K, N))
         A = [[None for n in range(N)] for k in range(K)]
