@@ -2,24 +2,18 @@ import time
 # import copy
 
 import matplotlib.pyplot as plt
-from jax import config
 
-config.update("jax_enable_x64", True)
 import os
 import pickle
 
 import estimagic as em
-import jax
 
-# from jax.scipy.optimize import minimize
-import jax.numpy as jnp
 import numpy as np
 import scipy.io as scio
-from jaxopt import BFGS, LBFGS, ScipyMinimize
 from scipy.optimize import minimize
 
 import pycbm
-from pycbm import model_dualRL, model_dualRL_jax, model_RL, model_RL_jax
+from pycbm import model_dualRL, model_RL
 
 # %% 1
 # Init
