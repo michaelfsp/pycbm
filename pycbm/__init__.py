@@ -38,4 +38,4 @@ from .hbi import (
 
 from .plotting import cbm_hbi_plot
 
-from .examples import model_dualRL, model_dualRL_jax, model_RL, model_RL_jax
+from .examples import model_dualRL, model_RL
