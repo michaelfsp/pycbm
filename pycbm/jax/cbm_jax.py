@@ -1,8 +1,11 @@
 from functools import partial
+import pycbm.jax
 
-import jax.numpy as jnp
-from jax import jit, jacfwd, hessian, devices
-from jax.scipy.linalg import cholesky
+jax, jnp = pycbm.jax._lazy_import_jax()
+# import jax.numpy as jnp
+
+# from jax import jit, jacfwd, hessian, devices
+cpu_device = jax.devices("cpu")[0]
 
 # import diskcache
 
@@ -42,7 +45,7 @@ def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
     d = len(theta)
     mu = prior["mean"]
     T = prior["precision"]
-    logdetT = 2 * jnp.sum(jnp.log(jnp.diag(cholesky(T))))
+    logdetT = 2 * jnp.sum(jnp.log(jnp.diag(jax.scipy.linalg.cholesky(T))))
 
     theta = theta.reshape(-1, 1)  # Ensure theta is a column vector
     mu = mu.reshape(-1, 1)  # Ensure mu is a column vector
@@ -91,38 +94,37 @@ def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
     return F
 
 
-cpu_device = devices("cpu")[0]
 # The main function runs faster on the CPU
-neglogloggaussian_jaxjit = jit(
+neglogloggaussian_jaxjit = jax.jit(
     neglogloggaussian_jax,
     static_argnames=("model", "Gconf", "Hconf"),
     device=cpu_device,
 )
 # The Jacobian and Hessian run faster on the GPU, which is the default when available
-neglogloggaussian_jax_jac = jit(
-    jacfwd(neglogloggaussian_jax),
+neglogloggaussian_jax_jac = jax.jit(
+    jax.jacfwd(neglogloggaussian_jax),
     static_argnames=("model", "Gconf", "Hconf"),
 )
 # neglogloggaussian_jax_jac = jacfwd(neglogloggaussian_jax)
 
-neglogloggaussian_jax_hess = jit(
-    hessian(neglogloggaussian_jax),
+neglogloggaussian_jax_hess = jax.jit(
+    jax.hessian(neglogloggaussian_jax),
     static_argnames=("model", "Gconf", "Hconf"),
 )
 
 
-@partial(jit, static_argnames=("model", "Gconf", "Hconf"))
+@partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
 def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
     h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-    jac = jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    jac = jax.jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
     return h, jac
 
 
-@partial(jit, static_argnames=("model", "Gconf", "Hconf"))
+@partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
 def neglogloggaussian_jaxjitjachess(theta, model, prior, data, Gconf, Hconf):
     h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-    jac = jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
-    hess = hessian(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    jac = jax.jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    hess = jax.hessian(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
     return h, jac, hess
 
 

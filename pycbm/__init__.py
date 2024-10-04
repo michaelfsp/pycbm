@@ -1,7 +1,3 @@
-from jax import config
-
-config.update("jax_enable_x64", True)
-
 import pdbp
 
 from .cbm import (
@@ -21,7 +17,7 @@ from .utils import (
     cbm_check_input,
     logging,
 )
-from .cbm_jax import cbm_loggaussian_jax, neglogloggaussian_jax
+
 from .hbi import (
     cbm_hbi,
     cbm_hbi_hbi,

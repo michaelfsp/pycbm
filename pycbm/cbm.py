@@ -9,12 +9,13 @@ from tqdm import tqdm
 import ray
 
 from .optim import cbm_optim, cbm_optim_hjac
-from .cbm_jax import (
-    # neglogloggaussian_jax,
-    neglogloggaussian_jaxjit,
-    neglogloggaussian_jax_jac,
-    neglogloggaussian_jaxjitjac,
-)
+
+# from .cbm_jax import (
+#     # neglogloggaussian_jax,
+#     neglogloggaussian_jaxjit,
+#     neglogloggaussian_jax_jac,
+#     neglogloggaussian_jaxjitjac,
+# )
 from .config import cbm_optim_config
 from .utils import cbm_check_input
 

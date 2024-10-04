@@ -1,8 +1,10 @@
 import numpy as np
 from scipy.optimize import minimize
-import jax.scipy.optimize
-import jax.numpy as jnp
+
+# import jax.scipy.optimize
+# import jax.numpy as jnp
 from dataclasses import dataclass
+
 from jaxopt import BFGS, LBFGS, ScipyMinimize
 from numdifftools.core import Hessian
 import estimagic as em

@@ -133,7 +133,6 @@ cbm, success = pycbm.cbm_lap(
 cbm["output"]["parameters"]
 
 # %% 11
-models_jax = [model_RL_jax, model_dualRL_jax]
 models = [model_RL, model_dualRL]
 
 # 3rd input: another cell input containing file-address to files saved by cbm_lap
