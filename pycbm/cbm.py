@@ -273,8 +273,6 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
     flag_n_l = []
 
     if pconfig["parallel"]:
-        # if True:
-        print("parallel")
         parallel_objs = [
             cbm_lap_loop.remote(
                 n=n, data=data, model=model, prior=prior, pconfig=pconfig
