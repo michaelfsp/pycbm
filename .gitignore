@@ -1,3 +1,6 @@
 pycbm/__pycache__
 pycbm/examples/__pycache__
 pycbm/examples/example_RL_task/__pycache__
+# pixi environments
+.pixi
+*.egg-info
