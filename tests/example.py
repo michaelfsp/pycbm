@@ -1,16 +1,10 @@
-import time
-# import copy
-
-import matplotlib.pyplot as plt
-
+import copy
 import os
 import pickle
 
-import estimagic as em
-
+import matplotlib.pyplot as plt
 import numpy as np
 import scipy.io as scio
-from scipy.optimize import minimize
 
 import pycbm
 from pycbm import model_dualRL, model_RL
@@ -56,30 +50,6 @@ fname_RL = os.path.join(example_RL_task_dir, "lap_RL.pickle")
 fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
-
-# pconfig_def = {
-#     "jax": False,
-#     "jax_jit": False,
-#     "jax_jac": False,
-#     "jax_hess": False,
-#     "parallel": False,
-#     "jax_FGH": True,
-# }
-#
-# cbm, success = pycbm.cbm_lap(
-#     data,
-#     model_RL_jax,
-#     prior_RL,
-#     fname_RL,
-#     # pconfig={
-#     #     "jax_jit": True,
-#     #     "parallel": False,
-#     # },
-#     # pconfig=copy.deepcopy(pconfig_def),
-#     pconfig=pconfig_def,
-# )
-
-
 pconfig_def = {
     "jax": False,
     "jax_jit": False,
@@ -94,39 +64,16 @@ cbm, success = pycbm.cbm_lap(
     model_RL,
     prior_RL,
     fname_RL,
-    # pconfig={
-    #     "jax_jit": True,
-    #     "parallel": False,
-    # },
-    # pconfig=copy.deepcopy(pconfig_def),
-    pconfig=pconfig_def,
+    pconfig=copy.deepcopy(pconfig_def),
 )
 
 # %% 9
-# cbm, success = pycbm.cbm_lap(
-#     data,
-#     model_dualRL_jax,
-#     prior_dualRL,
-#     fname_dualRL,
-#     # pconfig={
-#     #     "jax_jit": True,
-#     #     "parallel": False,
-#     # },
-#     # pconfig=copy.deepcopy(pconfig_def),
-#     pconfig=pconfig_def,
-# )
-
 cbm, success = pycbm.cbm_lap(
     data,
     model_dualRL,
     prior_dualRL,
     fname_dualRL,
-    # pconfig={
-    #     "jax_jit": True,
-    #     "parallel": False,
-    # },
-    # pconfig=copy.deepcopy(pconfig_def),
-    pconfig=pconfig_def,
+    pconfig=copy.deepcopy(pconfig_def),
 )
 
 # %% 10
@@ -142,9 +89,7 @@ fcbm_maps = [fname_RL, fname_dualRL]
 # 4th input: a file address for saving the output
 fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 
-
 # %% 12
-# %%time
 optimconfig = {
     # "verbose": True,
     # "algorithm": "BFGS",
@@ -276,17 +221,17 @@ pxp = cbm["output"]["protected_exceedance_prob"]
 
 # %% 24
 fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
-#
-## 1st input is data,
-## 2nd input is the file-address of the file saved by cbm_hbi
-# cbm_null = pycbm.cbm_hbi_null(data, fname_hbi)
-## Running this command, prints a report on your matlab output
-## (e.g. on the command window)
-#
+
+# 1st input is data,
+# 2nd input is the file-address of the file saved by cbm_hbi
+cbm_null = pycbm.cbm_hbi_null(data, fname_hbi)
+# Running this command, prints a report on your matlab output
+# (e.g. on the command window)
+
 ## %% 25
-# with open(fname_hbi, "rb") as f:
-#    cbm = pickle.load(f)
-#
-# pxp = cbm["output"]["protected_exceedance_prob"]
-#
-## TEST: pxp = [0.0041    0.9959]
+with open(fname_hbi, "rb") as f:
+    cbm = pickle.load(f)
+
+pxp = cbm["output"]["protected_exceedance_prob"]
+
+# TEST: pxp = [0.0041    0.9959]
