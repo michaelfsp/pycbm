@@ -1,21 +1,12 @@
 import numpy as np
 from scipy.optimize import minimize
 
-# import jax.scipy.optimize
-# import jax.numpy as jnp
 from dataclasses import dataclass
 
-from jaxopt import BFGS, LBFGS, ScipyMinimize
 from numdifftools.core import Hessian
 import estimagic as em
-# from functools import partial
 
 from .utils import logging
-# from .cbm_jax import (
-#     neglogloggaussian_jaxjit,
-#     neglogloggaussian_jax_jac,
-#     neglogloggaussian_jax_hess,
-# )
 
 
 @dataclass
@@ -77,8 +68,13 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
         if use_jax:
+            import jaxopt
+            import pycbm.jax
+
+            jax, jnp = pycbm.jax._lazy_import_jax()
+
             if optconfig["jax"] == "LBFGS":
-                solver = LBFGS(
+                solver = jaxopt.LBFGS(
                     fun=h,
                     tol=options["gtol"],
                     maxiter=options["maxiter"],
@@ -88,7 +84,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     implicit_diff=optconfig["implicit"],
                 )
             elif optconfig["jax"] == "BFGS":
-                solver = BFGS(
+                solver = jaxopt.BFGS(
                     fun=h,
                     tol=options["gtol"],
                     maxiter=options["maxiter"],
@@ -99,7 +95,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 )
 
             elif optconfig["jax"] == "ScipyBFGS":
-                solver = ScipyMinimize(
+                solver = jaxopt.ScipyMinimize(
                     fun=h,
                     method="BFGS",
                     tol=options["gtol"],
@@ -110,6 +106,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     # jit=False,
                 )
 
+            # TODO: check whether it is better to use jnp.array(init) or simply init / np.array(init)
             params, state = solver.run(jnp.array(init))
 
             res = OptimResults()
