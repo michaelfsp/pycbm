@@ -68,6 +68,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
         if use_jax:
+            # TODO: cover all uses of jax in an initial import at the top of the function
             import jaxopt
             import pycbm.jax
 
@@ -140,6 +141,11 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             if callable(jac):
                 pass
             elif optconfig["jax_jac"]:
+                # TODO: merge this with the earlier import
+                import pycbm.jax
+
+                jax, jnp = pycbm.jax._lazy_import_jax()
+
                 jac = jax.jacfwd(h)
             else:
                 jac = None

@@ -7,7 +7,7 @@ import numpy as np
 import scipy.io as scio
 
 import pycbm
-from pycbm import model_dualRL, model_RL
+from pycbm import model_RL, model_dualRL
 
 # %% 1
 # Init

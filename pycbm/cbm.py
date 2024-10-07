@@ -10,12 +10,6 @@ import ray
 
 from .optim import cbm_optim, cbm_optim_hjac
 
-# from .cbm_jax import (
-#     # neglogloggaussian_jax,
-#     neglogloggaussian_jaxjit,
-#     neglogloggaussian_jax_jac,
-#     neglogloggaussian_jaxjitjac,
-# )
 from .config import cbm_optim_config
 from .utils import cbm_check_input
 
@@ -124,6 +118,11 @@ def quad_map(data, model, prior, config, fid):
         init = prior["mean"].reshape(1, -1)
 
     if pconfig["jax_FGH"]:
+        from pycbm.jax.cbm_jax import (
+            neglogloggaussian_jaxjit,
+            neglogloggaussian_jaxjitjac,
+        )
+
         hfunc = partial(
             neglogloggaussian_jaxjit,
             model=model,
@@ -152,6 +151,8 @@ def quad_map(data, model, prior, config, fid):
             #     theta, model, prior, data, Gconf, Hconf
             # )
 
+            from pycbm.jax.cbm_jax import neglogloggaussian_jaxjit
+
             hfunc = partial(
                 neglogloggaussian_jaxjit,
                 model=model,
@@ -167,6 +168,8 @@ def quad_map(data, model, prior, config, fid):
             )[0]  # noqa: E731
 
         if pconfig["jax_prejac"]:
+            from pycbm.jax.cbm_jax import neglogloggaussian_jax_jac
+
             jac = partial(
                 neglogloggaussian_jax_jac,
                 model=model,
