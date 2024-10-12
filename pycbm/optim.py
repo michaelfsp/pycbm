@@ -148,8 +148,8 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             estimagic_res = em.minimize(
                 criterion=h,
                 params=init,
-                algorithm="scipy_lbfgsb",
-                # algorithm="scipy_bfgs",
+                # algorithm="scipy_lbfgsb",
+                algorithm="scipy_bfgs",
                 derivative=jac,
                 algo_options={
                     "convergence.absolute_gradient_tolerance": options["gtol"],
