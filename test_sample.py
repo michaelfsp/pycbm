@@ -306,7 +306,12 @@ def test_answer():
             model_RL_jax,
             prior_RL,
             fname_RL,
-            pconfig={"jax": False, "jax_jit":True, "parallel":False},
+            pconfig={
+                "jax": True,
+                "jax_jit": False,
+                "jac": None,
+                "hess": None,
+                "parallel":False}
         )
     #     cbm, success = pycbm.cbm_lap(
     #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
@@ -324,6 +329,20 @@ def test_answer():
     #         pconfig={"estimagic": False},
     #     )
 
+    with Timer():
+        cbm, success = pycbm.cbm_lap(
+            data,
+            model_RL,
+            prior_RL,
+            fname_RL,
+            pconfig={
+                "jax": False,
+                "jax_jit": False,
+                "jac": False,
+                "hess": False,
+                "parallel":False}
+        )
+
     assert success
     assert np.allclose(
         cbm_out_param_RL, cbm["output"]["parameters"].T, atol=1e-4, rtol=1e-3
@@ -334,7 +353,6 @@ def test_answer():
     # )
 
     # TODO: Test loading from the pickle file instead
-
     models = [model_RL, model_dualRL]
     fcbm_maps = ["lap_RL.pickle", "lap_dualRL.pickle"]
     # fcbm_maps = ["lap_RL_jax.pickle", "lap_dualRL_jax.pickle"]

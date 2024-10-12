@@ -81,7 +81,7 @@ def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
 
 
 # @partial(jit, static_argnames=["model", "data", "Gconf", "Hconf"])
-# @partial(jit, static_argnames=["model", "Gconf", "Hconf"])
+@partial(jit, static_argnames=["model", "Gconf", "Hconf"])
 def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
     # Placeholder for cbm_loggaussian; replace with actual function implementation
     F, G, H = cbm_loggaussian_jax(theta, model, prior, data, Gconf, Hconf)
@@ -92,24 +92,31 @@ def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
 
 
 cpu_device = devices("cpu")[0]
+
+
 # The main function runs faster on the CPU
-neglogloggaussian_jaxjit = jit(
-    neglogloggaussian_jax,
-    static_argnames=("model", "Gconf", "Hconf"),
-    device=cpu_device,
-)
+@partial(jit, static_argnames=["model", "Gconf", "Hconf"], device=cpu_device)
+# @partial(jit, static_argnames=["model", "data", "Gconf", "Hconf"], device=cpu_device)
+def neglogloggaussian_jaxjit(theta, model, prior, data, Gconf, Hconf):
+    print("JIT compiling main function")
+    return neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+
+
 # The Jacobian and Hessian run faster on the GPU, which is the default when available
-neglogloggaussian_jax_jac = jit(
-    jacfwd(neglogloggaussian_jax),
-    static_argnames=("model", "Gconf", "Hconf"),
-)
-neglogloggaussian_jax_hess = jit(
-    hessian(neglogloggaussian_jax),
-    static_argnames=("model", "Gconf", "Hconf"),
-)
+# @partial(jit, static_argnames=["model", "Gconf", "Hconf"])
+# @partial(jit, static_argnames=["model", "data", "Gconf", "Hconf"])
+def neglogloggaussian_jax_jac(theta, model, prior, data, Gconf, Hconf):
+    print("JIT compiling Jacobian function")
+    return jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
 
 
-# # @diskcache.memoize()
+# @partial(jit, static_argnames=["model", "Gconf", "Hconf"])
+# @partial(jit, static_argnames=["model", "data", "Gconf", "Hconf"])
+def neglogloggaussian_jax_hess(theta, model, prior, data, Gconf, Hconf):
+    print("JIT compiling Jacobian function")
+    return hessian(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+
+
 # def get_jitted_funcs(model):
 #     cpu_device = devices("cpu")[0]
 #     # The main function runs faster on the CPU

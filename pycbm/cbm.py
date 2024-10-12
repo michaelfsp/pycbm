@@ -9,7 +9,12 @@ from tqdm import tqdm
 import ray
 
 from .optim import cbm_optim
-from .cbm_jax import neglogloggaussian_jax, neglogloggaussian_jaxjit
+from .cbm_jax import (
+    neglogloggaussian_jax,
+    neglogloggaussian_jaxjit,
+    neglogloggaussian_jax_jac,
+    neglogloggaussian_jax_hess,
+)
 from .config import cbm_optim_config
 from .utils import cbm_check_input
 
@@ -96,12 +101,12 @@ def cbm_quad_lap(data, model, prior, config, fid, mode):
 
 
 def quad_map(data, model, prior, config, fid):
-    pconfig = config.copy()
+    # pconfig = config.copy()
+    pconfig = config
     pconfig["chance_v"] = np.linalg.inv(prior["precision"])
     numinit = pconfig["numinit"]
     init0 = pconfig["inits"]
     rng = pconfig["range"]
-    use_jax = bool(pconfig["jax"])
 
     Gconf = pconfig["gradient"]
     Hconf = pconfig["hessian"]
@@ -114,11 +119,7 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    if use_jax or pconfig["jax_jit"]:
-        # hfunc = lambda theta: neglogloggaussian_jax(
-        #     theta, model, prior, data, Gconf, Hconf
-        # )
-
+    if pconfig["jax_jit"]:
         hfunc = partial(
             neglogloggaussian_jaxjit,
             model=model,
@@ -127,6 +128,43 @@ def quad_map(data, model, prior, config, fid):
             Gconf=Gconf,
             Hconf=Hconf,
         )
+        # hfunc = lambda theta: neglogloggaussian_jaxjit(
+        #     theta,
+        #     model=model,
+        #     prior=prior,
+        #     data=data,
+        #     Gconf=Gconf,
+        #     Hconf=Hconf,
+        # )
+
+    elif pconfig["jax"]:
+        hfunc = lambda theta: neglogloggaussian_jax(
+            theta, model, prior, data, Gconf, Hconf
+        )
+
+    if pconfig["jac"] == "jax":
+        if not pconfig["jacfunc"]:
+            jacfunc = partial(
+                neglogloggaussian_jax_jac,
+                model=model,
+                prior=prior,
+                data=data,
+                Gconf=Gconf,
+                Hconf=Hconf,
+            )
+            pconfig["jacfunc"] = jacfunc
+
+    if pconfig["hess"] == "jax":
+        if not pconfig["hessfunc"]:
+            hessfunc = partial(
+                neglogloggaussian_jax_hess,
+                model=model,
+                prior=prior,
+                data=data,
+                Gconf=Gconf,
+                Hconf=Hconf,
+            )
+            pconfig["hessfunc"] = hessfunc
 
     else:
         hfunc = lambda theta: neglogloggaussian(

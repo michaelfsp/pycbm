@@ -1,18 +1,19 @@
 import numpy as np
-from scipy.optimize import minimize
+import scipy.optimize as sciopt
 import jax.scipy.optimize
 import jax.numpy as jnp
 from dataclasses import dataclass
 from jaxopt import BFGS, LBFGS, ScipyMinimize
+
 from numdifftools.core import Hessian
 import estimagic as em
 
 from .utils import logging
-from .cbm_jax import (
-    neglogloggaussian_jaxjit,
-    neglogloggaussian_jax_jac,
-    neglogloggaussian_jax_hess,
-)
+# from .cbm_jax import (
+#     neglogloggaussian_jaxjit,
+#     neglogloggaussian_jax_jac,
+#     neglogloggaussian_jax_hess,
+# )
 
 
 @dataclass
@@ -46,8 +47,6 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
 
-    use_jax = bool(optconfig["jax"])
-
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
     numrep += init0.shape[0]
@@ -74,8 +73,8 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
         # breakpoint()
-        if use_jax:
-            if optconfig["jax"] == "LBFGS":
+        if optconfig["interface"] == "jaxopt":
+            if optconfig["jaxopt"] == "LBFGS":
                 solver = LBFGS(
                     fun=h,
                     tol=options["gtol"],
@@ -85,7 +84,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                     verbose=False,
                     implicit_diff=optconfig["implicit"],
                 )
-            elif optconfig["jax"] == "BFGS":
+            elif optconfig["jaxopt"] == "BFGS":
                 solver = BFGS(
                     fun=h,
                     tol=options["gtol"],
@@ -96,7 +95,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                     verbose=False,
                 )
 
-            elif optconfig["jax"] == "ScipyBFGS":
+            elif optconfig["jaxopt"] == "ScipyBFGS":
                 solver = ScipyMinimize(
                     fun=h,
                     method="BFGS",
@@ -104,7 +103,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                     maxiter=options["maxiter"],
                     # linesearch="backtracking",
                     # implicit_diff=True,
-                    implicit_diff=optconfig["implicit"],
+                    # implicit_diff=optconfig["implicit"],
                     # jit=False,
                 )
 
@@ -114,7 +113,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             res.x = np.array(params)
             # res.success = bool(res_jax.success)
             # res.status = int(res_jax.status)
-            if optconfig["jax"] == "ScipyBFGS":
+            if optconfig["jaxopt"] == "ScipyBFGS":
                 res.jac = np.array(jax.jacobian(h)(params))
                 res.H = np.array(jax.hessian(h)(params))
                 res.fun = float(state.fun_val)
@@ -134,19 +133,26 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             H_tmp = res.H
             sumG = float(np.mean(np.abs(res.jac)))
 
-        elif optconfig["estimagic"]:
-            # if optconfig["jax_jit"]:
-            # h = neglogloggaussian_jaxjit
-            # h = jax.jit(h)
-            if optconfig["jax_jac"]:
-                jac = jax.jacobian(h)
+        elif optconfig["interface"] == "estimagic":
+            if callable(optconfig["jacfunc"]):
+                jac = optconfig["jacfunc"]
             else:
                 jac = None
+
+            if callable(optconfig["hessfunc"]):
+                hess = optconfig["hessfunc"]
+            else:
+                hess = None
+
+            if optconfig["algorithm"] == "L-BFGS-B":
+                em_algorithm = "scipy_lbfgsb"
+            elif optconfig["algorithm"] == "BFGS":
+                em_algorithm = "scipy_bfgs"
 
             estimagic_res = em.minimize(
                 criterion=h,
                 params=init,
-                algorithm="scipy_lbfgsb",
+                algorithm=em_algorithm,
                 derivative=jac,
                 algo_options={
                     "convergence.absolute_gradient_tolerance": options["gtol"],
@@ -156,8 +162,13 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
 
             res = OptimResults()
             res.x = estimagic_res.params
-            res.jac = estimagic_res.algorithm_output["solution_derivative"]
-            if optconfig["explicit_hess"] == "estimagic":
+            if callable(optconfig["jacfunc"]):
+                res.jac = jac(res.x)
+            else:
+                res.jac = estimagic_res.algorithm_output["solution_derivative"]
+            if callable(optconfig["hessfunc"]):
+                res.H = hess(res.x)
+            elif optconfig["explicit_hess"] == "estimagic":
                 res.H = em.second_derivative(func=h, params=res.x)["derivative"]
             elif optconfig["explicit_hess"] == "numdifftools":
                 res.H = Hessian(h)(res.x)
@@ -174,8 +185,8 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
                 fig = em.criterion_plot(estimagic_res)
                 fig.show(renderer="browser")
 
-        else:
-            res = minimize(
+        elif optconfig["interface"] == "scipy":
+            res = sciopt.minimize(
                 h,
                 init,
                 method=optconfig["algorithm"],
@@ -198,8 +209,14 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1):
             sumG = np.mean(np.abs(res.jac))
 
         if np.any(np.isnan(H_tmp)):
-            print("Hessian JAX autograd failed. Falling back to numdifftools.")
-            H_tmp = Hessian(h)(res.x)
+            if optconfig["interface"] == "jaxopt" or optconfig["hess"] == "jax":
+                print("Hessian JAX autograd failed. Falling back to estimagic.")
+            # H_tmp = Hessian(h)(res.x)
+            if optconfig["explicit_hess"] == "estimagic":
+                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+            elif optconfig["explicit_hess"] == "numdifftools":
+                res.H = Hessian(h)(res.x)
+            H_tmp = res.H
             if np.any(np.isnan(H_tmp)):
                 breakpoint()
             # ishesspos = False

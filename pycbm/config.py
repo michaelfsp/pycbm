@@ -91,6 +91,8 @@ def cbm_optim_config(d, optconfig=None):
 
     default_config = {
         "verbose": True,
+        "interface": "estimagic",  # can be estimagic, jaxopt or scipy
+        # "algorithm": "L-BFGS-B",
         "algorithm": "BFGS",
         "gradient": "off",
         "hessian": "off",
@@ -109,12 +111,13 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_up": 100,
         "prior_for_bads": 1,
         "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
-        "estimagic": True,
-        "parallel": True,
+        "parallel": False,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
         "jax_jit": False,
-        "jax_jac": False,  # if True, we will JIT a jacobian function for each model
-        "jax_hess": False,  # if True, we will JIT a Hessian function for each model
+        "jac": False,  # if True, we will JIT a jacobian function for each model
+        "jacfunc": None,
+        "hess": False,  # if True, we will JIT a Hessian function for each model
+        "hessfunc": None,
         # separator
         "jax": False,
         "jaxopt": False,
