@@ -7,6 +7,7 @@ def _lazy_import_jax():
         # If JAX and jax.numpy are already imported just return them
         jax = sys.modules["jax"]
         jnp = sys.modules["jax.numpy"]
+        jax.config.update("jax_enable_x64", True)
 
     else:
         try:
