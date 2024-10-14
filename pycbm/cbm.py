@@ -104,7 +104,6 @@ def quad_map(data, model, prior, config, fid):
     numinit = pconfig["numinit"]
     init0 = pconfig["inits"]
     rng = pconfig["range"]
-    use_jax = bool(pconfig["jax"])
 
     Gconf = pconfig["gradient"]
     Hconf = pconfig["hessian"]
@@ -146,11 +145,7 @@ def quad_map(data, model, prior, config, fid):
         )
 
     else:
-        if use_jax or pconfig["jax_jit"]:
-            # hfunc = lambda theta: neglogloggaussian_jax(
-            #     theta, model, prior, data, Gconf, Hconf
-            # )
-
+        if pconfig["jax_jit"]:
             from pycbm.jax.cbm_jax import neglogloggaussian_jaxjit
 
             hfunc = partial(
@@ -160,6 +155,12 @@ def quad_map(data, model, prior, config, fid):
                 data=data,
                 Gconf=Gconf,
                 Hconf=Hconf,
+            )
+        elif pconfig["jax"]:
+            from pycbm.jax.cbm_jax import neglogloggaussian_jax
+
+            hfunc = lambda theta: neglogloggaussian_jax(
+                theta, model, prior, data, Gconf, Hconf
             )
 
         else:

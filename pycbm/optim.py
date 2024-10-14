@@ -1,6 +1,5 @@
 import numpy as np
-from scipy.optimize import minimize
-
+import scipy.optimize as sciopt
 from dataclasses import dataclass
 
 from numdifftools.core import Hessian
@@ -40,8 +39,6 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
 
-    use_jax = bool(optconfig["jax"])
-
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
     numrep += init0.shape[0]
@@ -67,14 +64,14 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
         else:
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
-        if use_jax:
+        if optconfig["interface"] == "jaxopt":
             # TODO: cover all uses of jax in an initial import at the top of the function
             import jaxopt
             import pycbm.jax
 
             jax, jnp = pycbm.jax._lazy_import_jax()
 
-            if optconfig["jax"] == "LBFGS":
+            if optconfig["algorithm"] == "LBFGS":
                 solver = jaxopt.LBFGS(
                     fun=h,
                     tol=options["gtol"],
@@ -84,7 +81,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     verbose=False,
                     implicit_diff=optconfig["implicit"],
                 )
-            elif optconfig["jax"] == "BFGS":
+            elif optconfig["algorithm"] == "BFGS":
                 solver = jaxopt.BFGS(
                     fun=h,
                     tol=options["gtol"],
@@ -95,7 +92,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     verbose=False,
                 )
 
-            elif optconfig["jax"] == "ScipyBFGS":
+            elif optconfig["algorithm"] == "ScipyBFGS":
                 solver = jaxopt.ScipyMinimize(
                     fun=h,
                     method="BFGS",
@@ -103,7 +100,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     maxiter=options["maxiter"],
                     # linesearch="backtracking",
                     # implicit_diff=True,
-                    implicit_diff=optconfig["implicit"],
+                    # implicit_diff=optconfig["implicit"],
                     # jit=False,
                 )
 
@@ -114,8 +111,8 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             res.x = np.array(params)
             # res.success = bool(res_jax.success)
             # res.status = int(res_jax.status)
-            if optconfig["jax"] == "ScipyBFGS":
-                res.jac = np.array(jax.jacobian(h)(params))
+            if optconfig["algorithm"] == "ScipyBFGS":
+                res.jac = np.array(jax.grad(h)(params))
                 res.H = np.array(jax.hessian(h)(params))
                 res.fun = float(state.fun_val)
                 res.njev = int(state.num_jac_eval)
@@ -134,10 +131,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             H_tmp = res.H
             sumG = float(np.mean(np.abs(res.jac)))
 
-        elif optconfig["estimagic"]:
-            # if optconfig["jax_jit"]:
-            # h = neglogloggaussian_jaxjit
-            # h = jax.jit(h)
+        elif optconfig["interface"] == "estimagic":
             if callable(jac):
                 pass
             elif optconfig["jax_jac"]:
@@ -146,15 +140,19 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
 
                 jax, jnp = pycbm.jax._lazy_import_jax()
 
-                jac = jax.jacfwd(h)
+                jac = jax.grad(h)
             else:
                 jac = None
+
+            if optconfig["algorithm"].upper() == "BFGS":
+                estimagic_algorithm = "scipy_bfgs"
+            elif optconfig["algorithm"].upper() == "LBFGSB":
+                estimagic_algorithm = "scipy_lbfgsb"
 
             estimagic_res = em.minimize(
                 criterion=h,
                 params=init,
-                # algorithm="scipy_lbfgsb",
-                algorithm="scipy_bfgs",
+                algorithm=estimagic_algorithm,
                 derivative=jac,
                 algo_options={
                     "convergence.absolute_gradient_tolerance": options["gtol"],
@@ -185,7 +183,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 fig.show(renderer="browser")
 
         else:
-            res = minimize(
+            res = sciopt.minimize(
                 h,
                 init,
                 method=optconfig["algorithm"],
@@ -310,14 +308,17 @@ def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None)
 
         # breakpoint()
 
-        if optconfig["estimagic"]:
+        if optconfig["interface"] == "estimagic":
             # if optconfig["jax_jit"]:
             # h = neglogloggaussian_jaxjit
             # h = jax.jit(h)
             if callable(jac):
                 pass
             elif optconfig["jax_jac"]:
-                jac = jax.jacfwd(h)
+                import pycbm.jax
+
+                jax, _ = pycbm.jax._lazy_import_jax()
+                jac = jax.grad(h)
             else:
                 jac = None
 
@@ -356,8 +357,17 @@ def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None)
                 fig.show(renderer="browser")
 
         if np.any(np.isnan(H_tmp)):
-            print("Hessian JAX autograd failed. Falling back to numdifftools.")
-            H_tmp = Hessian(h)(res.x)
+            print(
+                "Hessian JAX autograd failed. Falling back to {}.".format(
+                    optconfig["explicit_hess"]
+                )
+            )
+            if optconfig["explicit_hess"] == "numdifftools":
+                res.H = Hessian(h)(res.x)
+            elif optconfig["explicit_hess"] == "estimagic":
+                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+
+            H_tmp = res.H
             if np.any(np.isnan(H_tmp)):
                 breakpoint()
             # ishesspos = False

@@ -5,7 +5,6 @@ import pickle
 
 import numpy as np
 import ray
-import scipy.io as sio
 from scipy.special import gammaln, log1p, psi
 
 from .cbm import cbm_loggaussian, cbm_quad_lap, cbm_quad_lap_ray

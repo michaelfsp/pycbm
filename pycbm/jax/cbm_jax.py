@@ -102,7 +102,7 @@ neglogloggaussian_jaxjit = jax.jit(
 )
 # The Jacobian and Hessian run faster on the GPU, which is the default when available
 neglogloggaussian_jax_jac = jax.jit(
-    jax.jacfwd(neglogloggaussian_jax),
+    jax.grad(neglogloggaussian_jax),
     static_argnames=("model", "Gconf", "Hconf"),
 )
 # neglogloggaussian_jax_jac = jacfwd(neglogloggaussian_jax)
@@ -116,32 +116,13 @@ neglogloggaussian_jax_hess = jax.jit(
 @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
 def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
     h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-    jac = jax.jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    jac = jax.grad(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
     return h, jac
 
 
 @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
 def neglogloggaussian_jaxjitjachess(theta, model, prior, data, Gconf, Hconf):
     h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-    jac = jax.jacfwd(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    jac = jax.grad(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
     hess = jax.hessian(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
     return h, jac, hess
-
-
-# # @diskcache.memoize()
-# def get_jitted_funcs(model):
-#     cpu_device = devices("cpu")[0]
-#     # The main function runs faster on the CPU
-#     jittedfun = jit(
-#         neglogloggaussian_jax,
-#         static_argnames=("model", "Gconf", "Hconf"),
-#         device=cpu_device,
-#     )
-#     # The Jacobian and Hessian run faster on the GPU, which is the default when available
-#     jittedjacfun = jit(
-#         jacfwd(neglogloggaussian_jax), static_argnames=("model", "Gconf", "Hconf")
-#     )
-#     jittedhessfun = jit(
-#         hessian(neglogloggaussian_jax), static_argnames=("model", "Gconf", "Hconf")
-#     )
-#     return jittedfun, jittedjacfun, jittedhessfun
