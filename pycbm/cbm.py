@@ -4,7 +4,6 @@ import time
 from functools import partial
 
 import numpy as np
-from scipy.linalg import cholesky
 from tqdm import tqdm
 import ray
 
@@ -16,7 +15,20 @@ from .utils import cbm_check_input
 
 # TODO: implement cbm_lap_aggregate()
 
+import numba
 
+
+def cholesky(T):
+    """Return the upper triangle matrix of a Cholesky decomposition. This is only necessary because of need to use numpy<2. Numpy >=2 has option upper=True"""
+    lower_chol = np.linalg.cholesky(T)
+    upper_chol = lower_chol.T
+    # scichol = scipy.linalg.cholesky(T)
+    # assert np.isclose(npchol, scichol).all()
+    # return scichol
+    return upper_chol
+
+
+# @numba.jit(nopython=True)
 def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
     """
     Computes log-Gaussian of a joint model and prior.
@@ -47,21 +59,28 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
         raise ValueError("Bad config of gradient and Hessian")
 
     # Compute prior log-probability, gradient, and Hessian
-    d = len(theta)
-    mu = prior["mean"]
-    T = prior["precision"]
-    logdetT = 2 * np.sum(np.log(np.diag(cholesky(T))))
+    test_numba_jit = True
+    if test_numba_jit:
+        # breakpoint()
+        prior_logp, prior_dlogp, prior_ddlogp = prior_logp_grad_hessian(
+            theta, prior["mean"], prior["precision"]
+        )
+    else:
+        d = len(theta)
+        mu = prior["mean"]
+        T = prior["precision"]
+        logdetT = 2 * np.sum(np.log(np.diag(cholesky(T))))
 
-    theta = theta.reshape(-1, 1)  # Ensure theta is a column vector
-    mu = mu.reshape(-1, 1)  # Ensure mu is a column vector
+        theta = theta.reshape(-1, 1)  # Ensure theta is a column vector
+        mu = mu.reshape(-1, 1)  # Ensure mu is a column vector
 
-    prior_logp = (
-        -d / 2 * np.log(2 * np.pi)
-        + 0.5 * logdetT
-        - 0.5 * np.dot((theta - mu).T, np.dot(T, (theta - mu)))
-    )
-    prior_dlogp = -np.dot(T, (theta - mu))
-    prior_ddlogp = -T
+        prior_logp = (
+            -d / 2 * np.log(2 * np.pi)
+            + 0.5 * logdetT
+            - 0.5 * np.dot((theta - mu).T, np.dot(T, (theta - mu)))
+        )
+        prior_dlogp = -np.dot(T, (theta - mu))
+        prior_ddlogp = -T
 
     # Model evaluation based on mode
     if mode == 1:
@@ -82,6 +101,30 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
         H += prior_ddlogp
 
     return F, G, H
+
+
+@numba.njit
+def prior_logp_grad_hessian(theta, prior_mean, prior_precision):
+    d = len(theta)
+    # mu = prior["mean"]
+    # T = prior["precision"]
+    mu = prior_mean
+    T = prior_precision
+    # we transpose the result of np.linalg.cholesky to obtain the upper triangular matrix
+    logdetT = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(T).T)))
+
+    theta = theta.reshape(-1, 1)  # Ensure theta is a column vector
+    mu = mu.reshape(-1, 1)  # Ensure mu is a column vector
+
+    prior_logp = (
+        -d / 2 * np.log(2 * np.pi)
+        + 0.5 * logdetT
+        - 0.5 * np.dot((theta - mu).T, np.dot(T, (theta - mu)))
+    )
+    prior_dlogp = -np.dot(T, (theta - mu))
+    prior_ddlogp = -T
+
+    return prior_logp, prior_dlogp, prior_ddlogp
 
 
 def cbm_quad_lap(data, model, prior, config, fid, mode):
@@ -541,6 +584,7 @@ def cbm_lap_loop(n, data, model, prior, pconfig):
     return failed, flag_n, theta_n, loglik_n, A_n, Ainvdiag, G_n.T, logdetAn, lme
 
 
+# TODO: complete or remove this function
 @ray.remote
 def cbm_loop_quad_lap(data, models, priors, allconfigs, fid, mode="LAP"):
     verbose = pconfig["verbose"]
