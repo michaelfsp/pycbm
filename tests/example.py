@@ -128,6 +128,10 @@ optimconfig = {
 # "jax_prejac": True,
 # "parallel": True,
 
+hbi_config = {
+    "parallel": True,
+}
+
 out = pycbm.cbm_hbi(
     data,
     # models_jax,
@@ -137,6 +141,7 @@ out = pycbm.cbm_hbi(
     # optimconfigs={
     #     "jax_jit": False,
     #     "parallel": False,
+    config=hbi_config,
     optimconfigs=optimconfig,
 )
 # Running this command, prints a report on your matlab output
