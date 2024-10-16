@@ -45,7 +45,8 @@ def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
     d = len(theta)
     mu = prior["mean"]
     T = prior["precision"]
-    logdetT = 2 * jnp.sum(jnp.log(jnp.diag(jax.scipy.linalg.cholesky(T))))
+    # logdetT = 2 * jnp.sum(jnp.log(jnp.diag(jax.scipy.linalg.cholesky(T))))
+    logdetT = 2 * jnp.sum(jnp.log(jnp.diag(jnp.linalg.cholesky(T, upper=True))))
 
     theta = theta.reshape(-1, 1)  # Ensure theta is a column vector
     mu = mu.reshape(-1, 1)  # Ensure mu is a column vector
