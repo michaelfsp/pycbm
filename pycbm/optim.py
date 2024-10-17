@@ -58,7 +58,6 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
         or (k >= numrep and k < optconfig["numinit_up"] and flag == 0)
     ):
         k += 1
-        # try:
         if k <= len(init0):
             init = init0[k - 1, :]
         else:
@@ -66,10 +65,11 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
 
         if optconfig["interface"] == "jaxopt":
             # TODO: cover all uses of jax in an initial import at the top of the function
-            import jaxopt
+            # importing pycbm.jax will setup x64 to enabled
             import pycbm.jax
+            import jaxopt
 
-            jax, jnp = pycbm.jax._lazy_import_jax()
+            # jax, _ = pycbm.jax._lazy_import_jax()
 
             if optconfig["algorithm"] == "LBFGS":
                 solver = jaxopt.LBFGS(
@@ -81,6 +81,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     verbose=False,
                     implicit_diff=optconfig["implicit"],
                 )
+
             elif optconfig["algorithm"] == "BFGS":
                 solver = jaxopt.BFGS(
                     fun=h,
@@ -138,7 +139,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 # TODO: merge this with the earlier import
                 import pycbm.jax
 
-                jax, jnp = pycbm.jax._lazy_import_jax()
+                jax, _ = pycbm.jax._lazy_import_jax()
 
                 jac = jax.grad(h)
             else:

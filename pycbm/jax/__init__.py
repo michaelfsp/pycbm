@@ -1,4 +1,9 @@
 import sys
+from jax import config
+
+config.update("jax_enable_x64", True)
+
+# TODO: check whether all of these instances of jax_enable_x64 are really necessary
 
 
 def _lazy_import_jax():
