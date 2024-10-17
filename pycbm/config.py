@@ -114,7 +114,7 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
-        "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
+        "explicit_hess": False,  # False, 'numdifftools' or 'estimagic'
         "parallel": False,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
         "jax_jit": True,

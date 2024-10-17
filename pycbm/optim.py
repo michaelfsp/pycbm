@@ -183,13 +183,14 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 fig = em.criterion_plot(estimagic_res)
                 fig.show(renderer="browser")
 
-        else:
+        elif optconfig["interface"] == "scipy":
+            if not jac:
+                jac = "3-point"
             res = sciopt.minimize(
-                h,
-                init,
+                fun=h,
+                x0=init,
                 method=optconfig["algorithm"],
-                # jac="2-point",
-                jac="3-point",
+                jac=jac,
                 options=options,
                 # hess=None,
             )
@@ -207,7 +208,12 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
             sumG = np.mean(np.abs(res.jac))
 
         if np.any(np.isnan(H_tmp)):
-            print("Hessian JAX autograd failed. Falling back to numdifftools.")
+            print(
+                "Invalid Hessian using interface {}. Retrying with numdifftools.".format(
+                    optconfig["interface"]
+                )
+            )
+            breakpoint()
             H_tmp = Hessian(h)(res.x)
             if np.any(np.isnan(H_tmp)):
                 breakpoint()
@@ -363,6 +369,7 @@ def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None)
                     optconfig["explicit_hess"]
                 )
             )
+            breakpoint()
             if optconfig["explicit_hess"] == "numdifftools":
                 res.H = Hessian(h)(res.x)
             elif optconfig["explicit_hess"] == "estimagic":
