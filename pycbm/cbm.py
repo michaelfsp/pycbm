@@ -48,6 +48,7 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
     """
 
     # Determine mode based on gradient and Hessian configuration
+    # TODO: make these flags more pythonic, i.e. True or False
     mode = 0
     if Gconf.lower() == "off" and Hconf.lower() == "off":
         mode = 1
@@ -95,15 +96,17 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
 
     # Combine model and prior contributions
     F += prior_logp.item()  # convert to scalar
-    if not np.isnan(G).all():
-        G += prior_dlogp.reshape(-1)  # ensure G is a 1D array
-    if not np.isnan(H).all():
-        H += prior_ddlogp
+    if mode == 2 or mode == 3:
+        if not np.isnan(G).all():
+            G += prior_dlogp.reshape(-1)  # ensure G is a 1D array
+    if mode == 3:
+        if not np.isnan(H).all():
+            H += prior_ddlogp
 
     return F, G, H
 
 
-@numba.njit
+# @numba.njit
 def prior_logp_grad_hessian(theta, prior_mean, prior_precision):
     d = len(theta)
     # mu = prior["mean"]
