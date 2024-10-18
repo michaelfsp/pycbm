@@ -190,10 +190,19 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 fun=h,
                 x0=init,
                 method=optconfig["algorithm"],
+                # method="BFGS",
                 jac=jac,
                 options=options,
                 # hess=None,
             )
+            # res = sciopt.minimize(
+            #     fun=h,
+            #     x0=init,
+            #     method="L-BFGS-B",
+            #     jac=jac,
+            #     options=options.update({"maxcor": len(init)}),
+            #     # hess=None,
+            # )
 
             if optconfig["explicit_hess"] == "numdifftools":
                 H_tmp = Hessian(h)(res.x)

@@ -55,7 +55,7 @@ pconfig_def = {
     "jax_jit": False,
     "jax_jac": False,
     "jax_hess": False,
-    "parallel": True,
+    "parallel": False,
     "jax_FGH": False,
     "explicit_hess": False,
     "interface": "scipy",
@@ -108,7 +108,7 @@ optimconfig = {
     "prior_for_bads": 1,
     "interface": "scipy",
     "explicit_hess": False,  # False, 'numdifftools' or 'estimagic'
-    "parallel": True,
+    "parallel": False,
     "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
     # I don't think jax_compat is implemented
     "jax_jit": False,
@@ -130,7 +130,7 @@ optimconfig = {
 # "parallel": True,
 
 hbi_config = {
-    "parallel": True,
+    "parallel": False,
 }
 
 out = pycbm.cbm_hbi(

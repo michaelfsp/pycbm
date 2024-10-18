@@ -106,7 +106,7 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
     return F, G, H
 
 
-# @numba.njit
+@numba.njit
 def prior_logp_grad_hessian(theta, prior_mean, prior_precision):
     d = len(theta)
     # mu = prior["mean"]
@@ -248,7 +248,6 @@ def quad_map(data, model, prior, config, fid):
 
 
 def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
-    # Placeholder for cbm_loggaussian; replace with actual function implementation
     F, G, H = cbm_loggaussian(theta, model, prior, data, Gconf, Hconf)
     F = -F
     G = -G

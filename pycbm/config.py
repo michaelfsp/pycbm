@@ -97,7 +97,7 @@ def cbm_optim_config(d, optconfig=None):
     default_config = {
         "verbose": True,
         "interface": "estimagic",  # can be either estimagic, jaxopt or scipy
-        "algorithm": "BFGS",  # BFGS, LBFGSB, ScipyBFGS
+        "algorithm": "BFGS",  # BFGS, L-BFGS-B, ScipyBFGS; for interface == "scipy" it should be "BFGS"; L-BFGS-B is not recommended
         "gradient": "off",
         "hessian": "off",
         "ObjectiveLimit": -1e-10,
