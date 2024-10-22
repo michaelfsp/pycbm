@@ -96,7 +96,7 @@ def cbm_optim_config(d, optconfig=None):
 
     default_config = {
         "verbose": True,
-        "interface": "estimagic",  # can be either estimagic, jaxopt or scipy
+        "interface": "scipy",  # can be either estimagic, jaxopt or scipy
         "algorithm": "BFGS",  # BFGS, L-BFGS-B, ScipyBFGS; for interface == "scipy" it should be "BFGS"; L-BFGS-B is not recommended
         "gradient": "off",
         "hessian": "off",
@@ -115,6 +115,8 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_up": 100,
         "prior_for_bads": 1,
         "explicit_hess": False,  # False, 'numdifftools' or 'estimagic'
+        # TODO: actually implement "fallback_hess" and separate it from explicit_hess
+        "fallback_hess": "numdifftools",  # numdifftools or estimagic
         "parallel": False,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
         "jax_jit": True,
@@ -147,5 +149,13 @@ def cbm_optim_config(d, optconfig=None):
         and optconfig["gradient"].lower() == "off"
     ):
         raise ValueError("For trust-region algorithm, gradient should be on.")
+
+    if (
+        optconfig["interface"].lower() == "estimagic"
+        and not optconfig["explicit_hess"].lower()
+    ):
+        raise ValueError(
+            "For interface 'estimagic', 'explicit_hess' must be either 'numdifftools' or 'estimagic' because currently estimagic doesn't yield Hessian approximations..."
+        )
 
     return optconfig
