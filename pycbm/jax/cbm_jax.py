@@ -5,7 +5,7 @@ jax, jnp = pycbm.jax._lazy_import_jax()
 # import jax.numpy as jnp
 
 # from jax import jit, jacfwd, hessian, devices
-cpu_device = jax.devices("cpu")[0]
+# cpu_device = jax.devices("cpu")[0]
 
 # import diskcache
 
@@ -99,7 +99,8 @@ def neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf):
 neglogloggaussian_jaxjit = jax.jit(
     neglogloggaussian_jax,
     static_argnames=("model", "Gconf", "Hconf"),
-    device=cpu_device,
+    # TODO: this should become an option flag
+    # device=cpu_device,
 )
 # The Jacobian and Hessian run faster on the GPU, which is the default when available
 neglogloggaussian_jax_jac = jax.jit(
