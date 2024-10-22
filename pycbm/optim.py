@@ -134,7 +134,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
 
         elif optconfig["interface"] == "estimagic":
             if callable(jac):
-                pass
+                numdiff_options_dict = {}
             elif optconfig["jax_jac"]:
                 # TODO: merge this with the earlier import
                 import pycbm.jax
@@ -142,8 +142,10 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 jax, _ = pycbm.jax._lazy_import_jax()
 
                 jac = jax.grad(h)
+                numdiff_options_dict = {}
             else:
                 jac = None
+                numdiff_options_dict = {"method": "central"}
 
             if optconfig["algorithm"].upper() == "BFGS":
                 estimagic_algorithm = "scipy_bfgs"
@@ -155,6 +157,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 params=init,
                 algorithm=estimagic_algorithm,
                 derivative=jac,
+                numdiff_options=numdiff_options_dict,
                 algo_options={
                     "convergence.absolute_gradient_tolerance": options["gtol"],
                     "stopping.max_iterations": options["maxiter"],
@@ -222,7 +225,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                     optconfig["interface"]
                 )
             )
-            breakpoint()
+            # breakpoint()
             H_tmp = Hessian(h)(res.x)
             if np.any(np.isnan(H_tmp)):
                 breakpoint()
