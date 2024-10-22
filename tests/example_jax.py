@@ -60,8 +60,12 @@ pconfig_def = {
     "jax_jit": True,
     "jax_jac": False,
     "jax_hess": True,
-    "parallel": False,
+    "parallel": True,
     "jax_FGH": False,
+    # "interface": "estimagic",
+    # "explicit_hess": "estimagic",
+    "interface": "scipy",
+    "explicit_hess": False,
 }
 
 cbm, success = pycbm.cbm_lap(
@@ -109,8 +113,9 @@ optimconfig = {
     "numinit_med": 70,
     "numinit_up": 100,
     "prior_for_bads": 1,
-    "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
-    "estimagic": True,
+    # "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
+    # "interface": "estimagic",
+    "interface": "scipy",
     "parallel": False,
     "jax_compat": True,  # Can be true if models are all jax compatible; enables the following:
     # I don't think jax_compat is implemented
@@ -134,7 +139,7 @@ optimconfig = {
 # "parallel": True,
 
 hbi_config = {
-    "parallel": False,
+    "parallel": True,
 }
 
 out = pycbm.cbm_hbi(
