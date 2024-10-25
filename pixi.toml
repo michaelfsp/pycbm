@@ -82,3 +82,6 @@ setuptools = "*"
 
 [pypi-dependencies]
 pdbp = "*"
+
+[activation]
+env = { JAX_ENABLE_X64 = "1", RAY_PDB = "1" }
