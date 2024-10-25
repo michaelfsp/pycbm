@@ -8,15 +8,9 @@ version = "0.1.1"
 
 [tasks]
 
-[system-requirements]
-cuda = "12.4"
-
 [dependencies]
-# ca-certificates = "*"
-# certifi = "*"
 cloudpickle = "*"
 conda-build = "*"
-cuda-nvcc = "*"
 # cudnn = "<9"
 debugpy = "*"
 deepdiff = "*"
@@ -30,7 +24,6 @@ hdf5 = "*"
 ipdb = "*"
 ipykernel = "*"
 jax = "*"
-jaxlib = { version = "*", build = "*cuda12*" }
 jaxopt = "*"
 jedi = "*"
 joblib = "*"
@@ -85,3 +78,14 @@ pdbp = "*"
 
 [activation]
 env = { JAX_ENABLE_X64 = "1", RAY_PDB = "1" }
+
+[feature.cuda.system-requirements]
+cuda = "12"
+
+[feature.cuda.dependencies]
+cuda-nvcc = "*"
+jaxlib = { version = "*", build = "*cuda12*" }
+cudnn = "<9"
+
+[environments]
+cuda = ["cuda"]
