@@ -115,11 +115,19 @@ neglogloggaussian_jax_hess = jax.jit(
 )
 
 
+# This doesn't seem to be faster
 @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
 def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
-    h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-    jac = jax.grad(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
-    return h, jac
+    return jax.value_and_grad(neglogloggaussian_jax)(
+        theta, model, prior, data, Gconf, Hconf
+    )
+
+
+# @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
+# def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
+#     h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
+#     jac = jax.grad(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+#     return h, jac
 
 
 @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))

@@ -282,7 +282,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
     return tx, F, H, G, flag, k, P, NLL
 
 
-def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
+def cbm_optim_hjac(hjac, optconfig, rng, numrep=1, init0=[], fid=1):
     if "algorithm" not in optconfig:
         raise ValueError("Algorithm must be specified in optconfig")
 
@@ -325,66 +325,40 @@ def cbm_optim_hjac(h, hjac, optconfig, rng, numrep=1, init0=[], fid=1, jac=None)
         else:
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
-        # breakpoint()
-
-        if optconfig["interface"] == "estimagic":
-            # if optconfig["jax_jit"]:
-            # h = neglogloggaussian_jaxjit
-            # h = jax.jit(h)
-            if callable(jac):
-                pass
-            elif optconfig["jax_jac"]:
-                import pycbm.jax
-
-                jax, _ = pycbm.jax._lazy_import_jax()
-                jac = jax.grad(h)
-            else:
-                jac = None
-
-            estimagic_res = em.minimize(
-                criterion=h,
-                criterion_and_derivative=hjac,
-                params=init,
-                # algorithm="scipy_lbfgsb",
-                # algorithm="fides",
-                algorithm="scipy_bfgs",
-                derivative=jac,
-                algo_options={
-                    "convergence.absolute_gradient_tolerance": options["gtol"],
-                    "stopping.max_iterations": options["maxiter"],
-                },
+        if optconfig["interface"] == "scipy":
+            res = sciopt.minimize(
+                fun=hjac,
+                x0=init,
+                method=optconfig["algorithm"],
+                jac=True,
+                options=options,
             )
 
-            res = OptimResults()
-            res.x = estimagic_res.params
-            res.jac = estimagic_res.algorithm_output["solution_derivative"]
-            if optconfig["explicit_hess"] == "estimagic":
-                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
-            elif optconfig["explicit_hess"] == "numdifftools":
-                res.H = Hessian(h)(res.x)
-            res.fun = estimagic_res.criterion
-            res.njev = estimagic_res.n_derivative_evaluations
-            res.nfev = estimagic_res.n_criterion_evaluations
-            res.nit = estimagic_res.n_iterations
-            # res.em_res = estimagic_res
-            H_tmp = res.H
-            sumG = np.mean(np.abs(res.jac))
+            if optconfig["explicit_hess"]:
+                breakpoint()
+                h = lambda x: hjac(x)[0]
+                if optconfig["explicit_hess"] == "numdifftools":
+                    H_tmp = Hessian(h)(res.x)
+                elif optconfig["explicit_hess"] == "estimagic":
+                    H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
+            else:
+                if isinstance(res.hess_inv, np.ndarray):
+                    H_tmp = np.linalg.inv(res.hess_inv)
+                else:
+                    H_tmp = np.linalg.inv(res.hess_inv.todense())
 
-            # TODO: introduce this feature properly
-            if False:
-                fig = em.criterion_plot(estimagic_res)
-                fig.show(renderer="browser")
+            sumG = np.mean(np.abs(res.jac))
 
         if np.any(np.isnan(H_tmp)):
             print(
                 "Hessian JAX autograd failed. Falling back to {}.".format(
-                    optconfig["explicit_hess"]
+                    optconfig["fallback_hess"]
                 )
             )
             breakpoint()
-            if optconfig["explicit_hess"] == "numdifftools":
+            if optconfig["fallback_hess"] == "numdifftools":
                 res.H = Hessian(h)(res.x)
-            elif optconfig["explicit_hess"] == "estimagic":
+            elif optconfig["fallback_hess"] == "estimagic":
                 res.H = em.second_derivative(func=h, params=res.x)["derivative"]
 
             H_tmp = res.H
