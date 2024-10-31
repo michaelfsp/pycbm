@@ -63,11 +63,13 @@ pconfig_def = {
     "jax_jac": False,
     "jax_hess": False,
     "parallel": False,
+    "jax_FG": False,
     "jax_FGH": True,
     # "interface": "estimagic",
     # "explicit_hess": "estimagic",
     "interface": "scipy",
     "explicit_hess": False,
+    # "objective_limit": None,
 }
 
 cbm, success = pycbm.cbm_lap(
@@ -102,12 +104,13 @@ fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 
 # %% 12
 optimconfig = {
+    # "objective_limit": None,
     # "verbose": True,
     # "algorithm": "BFGS",
     # "algorithm": "L-BFGS-B",
     "gradient": "off",
     "hessian": "off",
-    "ObjectiveLimit": -1e-10,
+    # "objective_limit": -1e-10,
     "tolgrad": 0.001001,
     "tolgrad_liberal": [0.1],
     "inits": [],
@@ -129,7 +132,10 @@ optimconfig = {
     "jax": False,
     "jaxopt": False,
     "implicit": False,
+    "jax_FG": False,
     "jax_FGH": True,
+    # "explicit_hess": "estimagic",
+    "explicit_hess": False,
 }
 
 

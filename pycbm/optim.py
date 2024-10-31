@@ -2,7 +2,7 @@ import numpy as np
 import scipy.optimize as sciopt
 from dataclasses import dataclass
 
-from numdifftools.core import Hessian
+from numdifftools.core import Hessian, Jacobian
 import estimagic as em
 
 from .utils import logging
@@ -38,6 +38,17 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
         # "eps": 1.4901161193847656e-08,
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
+
+    if optconfig["objective_limit"]:
+
+        def callback_fun(intermediate_result: sciopt.OptimizeResult):
+            if intermediate_result.get("fun") <= optconfig["objective_limit"]:
+                print("Objective limit reached!")
+            return True
+
+        callback = callback_fun
+    else:
+        callback = None
 
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
@@ -196,6 +207,7 @@ def cbm_optim(h, optconfig, rng, numrep=1, init0=[], fid=1, jac=None):
                 # method="BFGS",
                 jac=jac,
                 options=options,
+                callback=callback,
                 # hess=None,
             )
             # res = sciopt.minimize(
@@ -298,7 +310,16 @@ def cbm_optim_hjac(hjac, optconfig, rng, numrep=1, init0=[], fid=1):
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
 
-    use_jax = bool(optconfig["jax"])
+    if optconfig["objective_limit"]:
+
+        def callback_fun(intermediate_result: sciopt.OptimizeResult):
+            if intermediate_result.get("fun") <= optconfig["objective_limit"]:
+                print("Objective limit reached!")
+            return True
+
+        callback = callback_fun
+    else:
+        callback = None
 
     # Adjust for Python's zero-based indexing
     r = rng[1, :] - rng[0, :]
@@ -319,33 +340,220 @@ def cbm_optim_hjac(hjac, optconfig, rng, numrep=1, init0=[], fid=1):
         or (k >= numrep and k < optconfig["numinit_up"] and flag == 0)
     ):
         k += 1
-        # try:
         if k <= len(init0):
             init = init0[k - 1, :]
         else:
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
         if optconfig["interface"] == "scipy":
-            res = sciopt.minimize(
-                fun=hjac,
-                x0=init,
-                method=optconfig["algorithm"],
-                jac=True,
-                options=options,
-            )
+            try:
+                res = sciopt.minimize(
+                    fun=hjac,
+                    x0=init,
+                    method=optconfig["algorithm"],
+                    jac=True,
+                    options=options,
+                    callback=callback,
+                    hess=None,
+                )
+
+            except ValueError:
+                # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
+                # TODO: handle that more explicitly or at least report how many failed attempts there have been
+                # one way would be to set maximal trust radius params, etc.
+                continue
+
+            if not res.success:
+                # If the optimization didn't conclude successfully skip this
+                # realization of the minimization process
+                print("Failed round of initialization.")
+                continue
 
             if optconfig["explicit_hess"]:
-                breakpoint()
-                h = lambda x: hjac(x)[0]
+
+                def h(x):
+                    return hjac(x)[0]
+
+                def hjacfunc(x):
+                    return hjac(x)[1]
+
                 if optconfig["explicit_hess"] == "numdifftools":
-                    H_tmp = Hessian(h)(res.x)
+                    # H_tmp = Hessian(h)(res.x)
+                    H_tmp = Jacobian(hjacfunc)(res.x)
                 elif optconfig["explicit_hess"] == "estimagic":
-                    H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
+                    # H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
+                    H_tmp = em.first_derivative(func=hjacfunc, params=res.x)[
+                        "derivative"
+                    ]
             else:
                 if isinstance(res.hess_inv, np.ndarray):
                     H_tmp = np.linalg.inv(res.hess_inv)
                 else:
                     H_tmp = np.linalg.inv(res.hess_inv.todense())
+
+            sumG = np.mean(np.abs(res.jac))
+
+        if np.any(np.isnan(H_tmp)):
+            print(
+                "Hessian JAX autograd failed. Falling back to {}.".format(
+                    optconfig["fallback_hess"]
+                )
+            )
+            breakpoint()
+            if optconfig["fallback_hess"] == "numdifftools":
+                res.H = Hessian(h)(res.x)
+            elif optconfig["fallback_hess"] == "estimagic":
+                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+
+            H_tmp = res.H
+            if np.any(np.isnan(H_tmp)):
+                breakpoint()
+            # ishesspos = False
+
+        ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+        if (flag != 1 or (res.fun < F)) and ishesspos and (sumG < optconfig["tolgrad"]):
+            flag = 1
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        if (
+            (flag != 1 and (res.fun < F))
+            and ishesspos
+            and (sumG > optconfig["tolgrad"])
+        ):  # minimal condition
+            flag = 0.5
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        P.append(tx)
+        NLL.append(F)
+        # except Exception as e:
+        #     breakpoint()
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- This initialization was aborted (there might be a problem with the model)\n",
+        #     )
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- The message of optimization routine is:\n",
+        #     )
+        #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
+
+    if flag == 0:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- No positive hessian found in spite of {k} initialization.\n",
+        )
+    elif flag == 0.5:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- Positive hessian found, but not a good gradient in spite of {k} initialization.\n",
+        )
+
+    return tx, F, H, G, flag, k, P, NLL
+
+
+def cbm_optim_hjachess(hjac, hess, optconfig, rng, numrep=1, init0=[], fid=1):
+    if "algorithm" not in optconfig:
+        raise ValueError("Algorithm must be specified in optconfig")
+
+    # Define the optimization options
+    # TODO: reconfirm we don't want to set a specific gtol for the optimizer
+    # options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
+
+    options_BFGS_trust = {
+        "disp": False,
+        "gtol": 1e-6,
+        # "xrtol": 1e-6,
+        "maxiter": 400,
+        # "eps": 1.4901161193847656e-08,
+        # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    }
+
+    options_Newton_CG = {
+        "disp": False,
+        # "gtol": 1e-6,
+        "xtol": 1e-6,
+        "maxiter": 400,
+        # "eps": 1.4901161193847656e-08,
+        # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    }
+
+    if optconfig["objective_limit"]:
+
+        def callback_fun(intermediate_result: sciopt.OptimizeResult):
+            if intermediate_result.get("fun") <= optconfig["objective_limit"]:
+                print("Objective limit reached!")
+            return True
+
+        callback = callback_fun
+    else:
+        callback = None
+
+    # Adjust for Python's zero-based indexing
+    r = rng[1, :] - rng[0, :]
+    numrep += init0.shape[0]
+
+    F = 10**16
+    flag = 0
+    tx = np.nan
+    H = np.nan
+    G = np.nan
+    P = []
+    NLL = []
+    k = 0
+
+    while (
+        k < numrep
+        or (k >= numrep and k < optconfig["numinit_med"] and flag == 0.5)
+        or (k >= numrep and k < optconfig["numinit_up"] and flag == 0)
+    ):
+        k += 1
+        if k <= len(init0):
+            init = init0[k - 1, :]
+        else:
+            init = np.random.rand(*r.shape) * r + rng[0, :]
+
+        if optconfig["interface"] == "scipy":
+            try:
+                res = sciopt.minimize(
+                    fun=hjac,
+                    x0=init,
+                    jac=True,
+                    # method="Newton-CG",
+                    # options=options_Newton_CG,
+                    # method="trust-ncg",
+                    # method="trust-krylov",
+                    # hess=hess,
+                    options=options_BFGS_trust,
+                    # method="trust-exact",  # not stable
+                    # hess=hess,
+                    # BFGS doesn't take a Hessian
+                    method=optconfig["algorithm"],
+                    hess=None,
+                    callback=callback,
+                )
+            except ValueError:
+                # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
+                # TODO: handle that more explicitly or at least report how many failed attempts there have been
+                # one way would be to set maximal trust radius params, etc.
+                continue
+
+            if not res.success:
+                # If the optimization didn't conclude successfully skip this
+                # realization of the minimization process
+                print("Failed round of initialization.")
+                continue
+
+            H_tmp = hess(res.x)
 
             sumG = np.mean(np.abs(res.jac))
 

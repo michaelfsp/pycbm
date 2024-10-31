@@ -38,7 +38,7 @@ def cbm_hbi_config(pconfig=None):
         "maxiter": 50,
         "tolx": 0.01,  # Increase to have faster fitting
         "tolL": -np.log(0.5),
-        "parallel": True,
+        "parallel": False,
     }
 
     # Update pconfig with defaults where not already set
@@ -100,7 +100,7 @@ def cbm_optim_config(d, optconfig=None):
         "algorithm": "BFGS",  # BFGS, L-BFGS-B, ScipyBFGS; for interface == "scipy" it should be "BFGS"; L-BFGS-B is not recommended
         "gradient": "off",
         "hessian": "off",
-        "ObjectiveLimit": -1e-10,
+        "objective_limit": -1e-10,
         "range": np.array(
             [
                 np.full(d, -5.0),
@@ -119,7 +119,7 @@ def cbm_optim_config(d, optconfig=None):
         "fallback_hess": "numdifftools",  # numdifftools or estimagic
         "parallel": False,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
-        "jax_jit": True,
+        "jax_jit": False,
         "jax_jac": False,
         "jax_prejac": False,  # bool: if True, we will JIT a jacobian function for each model
         "jax_hess": False,  # bool: if True, we will JIT a Hessian function for each model
@@ -127,6 +127,7 @@ def cbm_optim_config(d, optconfig=None):
         "jax": False,
         "jaxopt": False,
         "implicit": False,
+        "jax_FG": True,
         "jax_FGH": False,
     }
 

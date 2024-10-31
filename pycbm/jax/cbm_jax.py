@@ -109,10 +109,23 @@ neglogloggaussian_jax_jac = jax.jit(
 )
 # neglogloggaussian_jax_jac = jacfwd(neglogloggaussian_jax)
 
-neglogloggaussian_jax_hess = jax.jit(
-    jax.hessian(neglogloggaussian_jax),
-    static_argnames=("model", "Gconf", "Hconf"),
-)
+# TODO: remove this flag once it is decided which is more efficient
+prejit = "fromjac"
+if not prejit:
+    neglogloggaussian_jax_hess = jax.hessian(neglogloggaussian_jax)
+elif prejit == "fromjac":
+
+    def hjac(theta, model, prior, data, Gconf, Hconf):
+        return neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf)[1]
+
+    neglogloggaussian_jax_hess = jax.jit(
+        jax.jacfwd(hjac), static_argnames=("model", "Gconf", "Hconf")
+    )
+else:
+    neglogloggaussian_jax_hess = jax.jit(
+        jax.hessian(neglogloggaussian_jax),
+        static_argnames=("model", "Gconf", "Hconf"),
+    )
 
 
 # This doesn't seem to be faster

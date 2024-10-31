@@ -7,7 +7,7 @@ import numpy as np
 from tqdm import tqdm
 import ray
 
-from .optim import cbm_optim, cbm_optim_hjac
+from .optim import cbm_optim, cbm_optim_hjac, cbm_optim_hjachess
 
 from .config import cbm_optim_config
 from .utils import cbm_check_input
@@ -162,20 +162,21 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    if pconfig["jax_FGH"]:
+    if pconfig["jax_FG"]:
         from pycbm.jax.cbm_jax import (
-            neglogloggaussian_jaxjit,
             neglogloggaussian_jaxjitjac,
         )
 
-        hfunc = partial(
-            neglogloggaussian_jaxjit,
-            model=model,
-            prior=prior,
-            data=data,
-            Gconf=Gconf,
-            Hconf=Hconf,
-        )
+        # we no longer pass two separate functions to cbm_optim_hjac
+        # this block is deprecated
+        # hfunc = partial(
+        #     neglogloggaussian_jaxjit,
+        #     model=model,
+        #     prior=prior,
+        #     data=data,
+        #     Gconf=Gconf,
+        #     Hconf=Hconf,
+        # )
 
         hjacfunc = partial(
             neglogloggaussian_jaxjitjac,
@@ -187,7 +188,34 @@ def quad_map(data, model, prior, config, fid):
         )
 
         tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjac(
-            hfunc, hjacfunc, pconfig, rng, numinit, init, fid
+            hjacfunc, pconfig, rng, numinit, init, fid
+        )
+
+    if pconfig["jax_FGH"]:
+        from pycbm.jax.cbm_jax import (
+            neglogloggaussian_jaxjitjac,
+            neglogloggaussian_jax_hess,
+        )
+
+        hjacfunc = partial(
+            neglogloggaussian_jaxjitjac,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
+        )
+        hessfunc = partial(
+            neglogloggaussian_jax_hess,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
+        )
+
+        tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjachess(
+            hjacfunc, hessfunc, pconfig, rng, numinit, init, fid
         )
 
     else:
