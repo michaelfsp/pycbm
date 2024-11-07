@@ -7,7 +7,7 @@ import numpy as np
 from tqdm import tqdm
 import ray
 
-from .optim import cbm_optim, cbm_optim_hjac, cbm_optim_hjachess
+from .optim import cbm_optim, cbm_optim_unified, cbm_optim_hjac, cbm_optim_hjachess
 
 from .config import cbm_optim_config
 from .utils import cbm_check_input
@@ -162,23 +162,35 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    if pconfig["jax_FG"]:
+    grad = False
+    hess = None
+
+    # First we get the right hfunc: jax/nojax/with gradient
+    if pconfig["jax_nojit"]:
+        from pycbm.jax.cbm_jax import neglogloggaussian_jax
+
+        hfunc = lambda theta: neglogloggaussian_jax(
+            theta, model, prior, data, Gconf, Hconf
+        )
+
+    elif pconfig["jax_jit"]:
+        from pycbm.jax.cbm_jax import neglogloggaussian_jaxjit
+
+        hfunc = partial(
+            neglogloggaussian_jaxjit,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
+        )
+
+    elif pconfig["jax_FG"] or pconfig["jax_FGH"]:
         from pycbm.jax.cbm_jax import (
             neglogloggaussian_jaxjitjac,
         )
 
-        # we no longer pass two separate functions to cbm_optim_hjac
-        # this block is deprecated
-        # hfunc = partial(
-        #     neglogloggaussian_jaxjit,
-        #     model=model,
-        #     prior=prior,
-        #     data=data,
-        #     Gconf=Gconf,
-        #     Hconf=Hconf,
-        # )
-
-        hjacfunc = partial(
+        hfunc = partial(
             neglogloggaussian_jaxjitjac,
             model=model,
             prior=prior,
@@ -187,25 +199,32 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-        tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjac(
-            hjacfunc, pconfig, rng, numinit, init, fid
+        grad = True
+
+    else:
+        # Not using JAX
+        hfunc = lambda theta: neglogloggaussian(
+            theta, model, prior, data, Gconf, Hconf
+        )[0]  # noqa: E731
+
+    if pconfig["jax_prejac"]:
+        from pycbm.jax.cbm_jax import neglogloggaussian_jax_jac
+
+        grad = partial(
+            neglogloggaussian_jax_jac,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
         )
 
     if pconfig["jax_FGH"]:
         from pycbm.jax.cbm_jax import (
-            neglogloggaussian_jaxjitjac,
             neglogloggaussian_jax_hess,
         )
 
-        hjacfunc = partial(
-            neglogloggaussian_jaxjitjac,
-            model=model,
-            prior=prior,
-            data=data,
-            Gconf=Gconf,
-            Hconf=Hconf,
-        )
-        hessfunc = partial(
+        hess = partial(
             neglogloggaussian_jax_hess,
             model=model,
             prior=prior,
@@ -214,51 +233,24 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-        tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjachess(
-            hjacfunc, hessfunc, pconfig, rng, numinit, init, fid
-        )
-
-    else:
-        if pconfig["jax_jit"]:
-            from pycbm.jax.cbm_jax import neglogloggaussian_jaxjit
-
-            hfunc = partial(
-                neglogloggaussian_jaxjit,
-                model=model,
-                prior=prior,
-                data=data,
-                Gconf=Gconf,
-                Hconf=Hconf,
-            )
-        elif pconfig["jax"]:
-            from pycbm.jax.cbm_jax import neglogloggaussian_jax
-
-            hfunc = lambda theta: neglogloggaussian_jax(
-                theta, model, prior, data, Gconf, Hconf
-            )
-
-        else:
-            hfunc = lambda theta: neglogloggaussian(
-                theta, model, prior, data, Gconf, Hconf
-            )[0]  # noqa: E731
-
-        if pconfig["jax_prejac"]:
-            from pycbm.jax.cbm_jax import neglogloggaussian_jax_jac
-
-            jac = partial(
-                neglogloggaussian_jax_jac,
-                model=model,
-                prior=prior,
-                data=data,
-                Gconf=Gconf,
-                Hconf=Hconf,
-            )
-        else:
-            jac = None
-
-        tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
-            hfunc, pconfig, rng, numinit, init, fid, jac=jac
-        )
+    # TODO: REMOVE! this old commented block!
+    # tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjac(
+    #     hjacfunc, pconfig, rng, numinit, init, fid
+    # )
+    # TODO: REMOVE! this old commented block!
+    # tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjachess(
+    #     hjacfunc, hessfunc, pconfig, rng, numinit, init, fid
+    # )
+    tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_unified(
+        h=hfunc,
+        optconfig=pconfig,
+        rng=rng,
+        grad=grad,
+        hess=hess,
+        numrep=numinit,
+        init0=init,
+        fid=fid,
+    )
 
     if flag == 0:
         d = len(prior["mean"])
