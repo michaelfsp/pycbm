@@ -119,6 +119,7 @@ def cbm_optim_config(d, optconfig=None):
         "fallback_hess": "numdifftools",  # numdifftools or estimagic
         "parallel": False,
         "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
+        "jax_nojit": False,
         "jax_jit": False,
         "jax_jac": False,
         "jax_prejac": False,  # bool: if True, we will JIT a jacobian function for each model
@@ -127,7 +128,7 @@ def cbm_optim_config(d, optconfig=None):
         "jax": False,
         "jaxopt": False,
         "implicit": False,
-        "jax_FG": True,
+        "jax_FG": False,
         "jax_FGH": False,
     }
 

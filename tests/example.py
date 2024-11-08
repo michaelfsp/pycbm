@@ -98,7 +98,7 @@ optimconfig = {
     # "algorithm": "L-BFGS-B",
     "gradient": "off",
     "hessian": "off",
-    "ObjectiveLimit": -1e-10,
+    "objective_limit": -1e-10,
     "tolgrad": 0.001001,
     "tolgrad_liberal": [0.1],
     "inits": [],

@@ -63,13 +63,13 @@ pconfig_def = {
     "jax_jac": False,
     "jax_hess": False,
     "parallel": False,
-    "jax_FG": False,
-    "jax_FGH": True,
+    "jax_FG": True,
+    "jax_FGH": False,
     # "interface": "estimagic",
     # "explicit_hess": "estimagic",
     "interface": "scipy",
     "explicit_hess": False,
-    # "objective_limit": None,
+    "objective_limit": None,
 }
 
 cbm, success = pycbm.cbm_lap(
@@ -110,7 +110,7 @@ optimconfig = {
     # "algorithm": "L-BFGS-B",
     "gradient": "off",
     "hessian": "off",
-    # "objective_limit": -1e-10,
+    "objective_limit": None,
     "tolgrad": 0.001001,
     "tolgrad_liberal": [0.1],
     "inits": [],
@@ -132,8 +132,8 @@ optimconfig = {
     "jax": False,
     "jaxopt": False,
     "implicit": False,
-    "jax_FG": False,
-    "jax_FGH": True,
+    "jax_FG": True,
+    "jax_FGH": False,
     # "explicit_hess": "estimagic",
     "explicit_hess": False,
 }

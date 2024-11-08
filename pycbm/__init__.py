@@ -8,7 +8,7 @@ from .cbm import (
     quad_map,
 )
 
-from .optim import cbm_optim, OptimResults
+from .optim import cbm_optim_unified, OptimResults
 from .config import cbm_hbi_config, cbm_optim_config
 from .utils import (
     save_cbm_to_file,

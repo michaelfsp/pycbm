@@ -7,7 +7,7 @@ import numpy as np
 from tqdm import tqdm
 import ray
 
-from .optim import cbm_optim, cbm_optim_unified, cbm_optim_hjac, cbm_optim_hjachess
+from .optim import cbm_optim_unified
 
 from .config import cbm_optim_config
 from .utils import cbm_check_input

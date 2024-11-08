@@ -1,5 +1,14 @@
 import copy
 import os
+
+experimental_flags = True
+if experimental_flags:
+    os.environ["XLA_FLAGS"] = (
+        "--xla_gpu_enable_triton_softmax_fusion=true " "--xla_gpu_triton_gemm_any=True "
+        # "--xla_gpu_enable_async_collectives=true "
+        # "--xla_gpu_enable_latency_hiding_scheduler=true "
+        # "--xla_gpu_enable_highest_priority_async_stream=true "
+    )
 import pickle
 
 import matplotlib.pyplot as plt
@@ -59,8 +68,9 @@ pconfig_def = {
     "jax": False,
     "jax_jit": True,
     "jax_jac": False,
-    "jax_hess": True,
-    "parallel": True,
+    "jax_hess": False,
+    "parallel": False,
+    "jax_FG": False,
     "jax_FGH": False,
     # "interface": "estimagic",
     # "explicit_hess": "estimagic",
@@ -105,7 +115,7 @@ optimconfig = {
     # "algorithm": "L-BFGS-B",
     "gradient": "off",
     "hessian": "off",
-    "ObjectiveLimit": -1e-10,
+    "objective_limit": -1e-10,
     "tolgrad": 0.001001,
     "tolgrad_liberal": [0.1],
     "inits": [],
@@ -121,12 +131,13 @@ optimconfig = {
     # I don't think jax_compat is implemented
     "jax_jit": True,
     "jax_jac": False,  # if True, we will JIT a jacobian function for each model
-    "jax_prejac": True,
+    "jax_prejac": False,
     "jax_hess": False,  # if True, we will JIT a Hessian function for each model
     # separator
     "jax": False,
     "jaxopt": False,
     "implicit": False,
+    "jax_FG": False,
     "jax_FGH": False,
 }
 
@@ -139,7 +150,7 @@ optimconfig = {
 # "parallel": True,
 
 hbi_config = {
-    "parallel": True,
+    "parallel": False,
 }
 
 out = pycbm.cbm_hbi(
