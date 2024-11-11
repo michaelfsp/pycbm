@@ -122,7 +122,6 @@ def cbm_optim_config(d, optconfig=None):
         "jax_nojit": False,
         "jax_jit": False,
         "jax_jac": False,
-        "jax_prejac": False,  # bool: if True, we will JIT a jacobian function for each model
         "jax_hess": False,  # bool: if True, we will JIT a Hessian function for each model
         # separator
         "jax": False,

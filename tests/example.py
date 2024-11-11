@@ -113,7 +113,6 @@ optimconfig = {
     # I don't think jax_compat is implemented
     "jax_jit": False,
     "jax_jac": False,  # if True, we will JIT a jacobian function for each model
-    "jax_prejac": False,
     "jax_hess": False,  # if True, we will JIT a Hessian function for each model
     # separator
     "jax": False,
@@ -126,7 +125,6 @@ optimconfig = {
 # "jax": False,
 # "jax_jit": True,
 # "jax_jac": False,
-# "jax_prejac": True,
 # "parallel": True,
 
 hbi_config = {

@@ -259,14 +259,6 @@ def cbm_optim_unified(
         else:
             init = np.random.rand(*r.shape) * r + rng[0, :]
 
-        if optconfig["jax_jac"]:
-            # TODO: merge this with the earlier import
-            import pycbm.jax
-
-            jax, _ = pycbm.jax._lazy_import_jax()
-
-            grad = jax.grad(h)
-
         if optconfig["interface"] == "scipy":
             if not grad:
                 grad = "3-point"  # TODO: make this a default for optconfig

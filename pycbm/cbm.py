@@ -207,7 +207,7 @@ def quad_map(data, model, prior, config, fid):
             theta, model, prior, data, Gconf, Hconf
         )[0]  # noqa: E731
 
-    if pconfig["jax_prejac"]:
+    if pconfig["jax_jac"]:
         from pycbm.jax.cbm_jax import neglogloggaussian_jax_jac
 
         grad = partial(
@@ -233,14 +233,6 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-    # TODO: REMOVE! this old commented block!
-    # tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjac(
-    #     hjacfunc, pconfig, rng, numinit, init, fid
-    # )
-    # TODO: REMOVE! this old commented block!
-    # tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_hjachess(
-    #     hjacfunc, hessfunc, pconfig, rng, numinit, init, fid
-    # )
     tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_unified(
         h=hfunc,
         optconfig=pconfig,
