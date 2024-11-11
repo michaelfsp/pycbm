@@ -135,8 +135,17 @@ def cbm_optim_config(d, optconfig=None):
         optconfig.setdefault(key, value)
 
     # Validate specific configurations
-    if optconfig["algorithm"].lower() not in ["trust-region", "bfgs", "l-bfgs-b"]:
-        raise ValueError("Algorithm must be 'trust-region', 'BFGS' or 'L-BFGS-B'")
+    if optconfig["algorithm"].lower() not in [
+        "bfgs",
+        "l-bfgs-b",
+        "newton-cg",
+        "trust-ncg",
+        "trust-krylov",
+        "trust-exact",
+    ]:
+        raise ValueError(
+            "Algorithm must be 'BFGS', 'L-BFGS-B', 'Newton-CG', 'trust-ncg', 'trust-krylov' or 'trust-exact'"
+        )
     if optconfig["gradient"].lower() not in ["on", "off"]:
         raise ValueError("Gradient must be 'on' or 'off'")
     if optconfig["hessian"].lower() not in ["on", "off"]:
