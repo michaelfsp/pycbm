@@ -118,7 +118,6 @@ def cbm_optim_config(d, optconfig=None):
         # TODO: actually implement "fallback_hess" and separate it from explicit_hess
         "fallback_hess": "numdifftools",  # numdifftools or estimagic
         "parallel": False,
-        "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
         "jax_nojit": False,
         "jax_jit": False,
         "jax_jac": False,

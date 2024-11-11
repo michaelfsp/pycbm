@@ -109,8 +109,6 @@ optimconfig = {
     "interface": "scipy",
     "explicit_hess": False,  # False, 'numdifftools' or 'estimagic'
     "parallel": False,
-    "jax_compat": False,  # Can be true if models are all jax compatible; enables the following:
-    # I don't think jax_compat is implemented
     "jax_jit": False,
     "jax_jac": False,  # if True, we will JIT a jacobian function for each model
     "jax_hess": False,  # if True, we will JIT a Hessian function for each model
