@@ -329,35 +329,45 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
         if optconfig["interface"] == "jaxopt":
             sumG = float(sumG)
 
-        if optconfig["explicit_hess"]:
-            if optconfig["jax_FG"]:
+        if optconfig["explicit_hess"] or H_tmp is None:
+            # in case it is requested to be explicitly computed
+            # in case we haven't already gotten H_tmp by the optimizer wrapper function
 
-                def h(x):
-                    return hjac(x)[0]
+            if optconfig["jax_FG"] or callable(grad):
+                # in case we have a function for the jacobian we just take the first derivative of the jacobian
+                # instead of the second derivative of the function to save some computational effot
 
-                def hjacfunc(x):
-                    return hjac(x)[1]
+                if optconfig["jax_FG"]:
+                    # if jax_FG then function and jacobian are wrapped into one function and the jacboian needs
+                    # to be unwrapped
+
+                    def hfunc(x):
+                        return h(x)[0]
+
+                    def grad(x):
+                        return h(x)[1]
 
                 if optconfig["explicit_hess"] == "numdifftools":
                     # H_tmp = Hessian(h)(res.x)
-                    H_tmp = Jacobian(hjacfunc)(res.x)
+                    H_tmp = Jacobian(grad)(res.x)
                 elif optconfig["explicit_hess"] == "estimagic":
                     # H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
-                    H_tmp = em.first_derivative(func=hjacfunc, params=res.x)[
-                        "derivative"
-                    ]
-        elif H_tmp is None:
-            # in case we haven't already gotten H_tmp by the optimizer wrapper function
+                    H_tmp = em.first_derivative(func=grad, params=res.x)["derivative"]
+
+            else:
+                # if we don't have the jacobian then we have to compute the second derivative of the function
+                if optconfig["explicit_hess"] == "numdifftools":
+                    H_tmp = Hessian(h)(res.x)
+                elif optconfig["explicit_hess"] == "estimagic":
+                    H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
+
+        else:
+            # Oterwise we have it from the optimizer. BFGS returns the inverse of the Hessian so we need to invert it
             if isinstance(res.hess_inv, np.ndarray):
                 H_tmp = np.linalg.inv(res.hess_inv)
             else:
+                # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
                 H_tmp = np.linalg.inv(res.hess_inv.todense())
-
-        # Numerically compute the Hessian if requested in optconfig
-        if optconfig["explicit_hess"] == "numdifftools":
-            H_tmp = Hessian(h)(res.x)
-        elif optconfig["explicit_hess"] == "estimagic":
-            H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
 
         if np.any(np.isnan(H_tmp)):
             print(

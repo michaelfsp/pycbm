@@ -80,7 +80,6 @@ def cbm_loggaussian_jax(theta, model, prior, data, Gconf="off", Hconf="off"):
     # H += prior_ddlogp
     H = H + prior_ddlogp
 
-    # return F[0, 0], G, H
     return F[0, 0], G, H
 
 
@@ -126,19 +125,11 @@ neglogloggaussian_jax_jithess = jax.jit(
 )
 
 
-# This doesn't seem to be faster
 @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
 def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
     return jax.value_and_grad(neglogloggaussian_jax)(
         theta, model, prior, data, Gconf, Hconf
     )
-
-
-# @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
-# def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
-#     h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-#     jac = jax.grad(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
-#     return h, jac
 
 
 @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
