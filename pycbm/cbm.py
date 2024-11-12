@@ -7,7 +7,7 @@ import numpy as np
 from tqdm import tqdm
 import ray
 
-from .optim import cbm_optim_unified
+from .optim import cbm_optim
 
 from .config import cbm_optim_config
 from .utils import cbm_check_input
@@ -245,7 +245,7 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-    tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim_unified(
+    tx, negloglik, H, G, flag, kopt, _, _ = cbm_optim(
         h=hfunc,
         optconfig=pconfig,
         rng=rng,
