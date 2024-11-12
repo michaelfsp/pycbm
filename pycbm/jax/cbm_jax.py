@@ -102,13 +102,21 @@ neglogloggaussian_jaxjit = jax.jit(
     # device=cpu_device,
 )
 # The Jacobian and Hessian run faster on the GPU, which is the default when available
-neglogloggaussian_jax_jac = jax.jit(
-    jax.grad(neglogloggaussian_jax),
+
+neglogloggaussian_jax_jac = jax.grad(neglogloggaussian_jax)
+
+neglogloggaussian_jax_jacjit = jax.jit(
+    neglogloggaussian_jax_jac,
     static_argnames=("model", "Gconf", "Hconf"),
 )
-# neglogloggaussian_jax_jac = jacfwd(neglogloggaussian_jax)
+
 
 neglogloggaussian_jax_hess = jax.hessian(neglogloggaussian_jax)
+
+neglogloggaussian_jax_hessjit = jax.jit(
+    jax.hessian(neglogloggaussian_jax),
+    static_argnames=("model", "Gconf", "Hconf"),
+)
 
 
 def hjac(theta, model, prior, data, Gconf, Hconf):
@@ -117,11 +125,6 @@ def hjac(theta, model, prior, data, Gconf, Hconf):
 
 neglogloggaussian_jax_jithess_from_jac = jax.jit(
     jax.jacfwd(hjac), static_argnames=("model", "Gconf", "Hconf")
-)
-
-neglogloggaussian_jax_jithess = jax.jit(
-    jax.hessian(neglogloggaussian_jax),
-    static_argnames=("model", "Gconf", "Hconf"),
 )
 
 
@@ -134,7 +137,11 @@ def neglogloggaussian_jaxjitjac(theta, model, prior, data, Gconf, Hconf):
 
 @partial(jax.jit, static_argnames=("model", "Gconf", "Hconf"))
 def neglogloggaussian_jaxjitjachess(theta, model, prior, data, Gconf, Hconf):
-    h = neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
-    jac = jax.grad(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
-    hess = jax.hessian(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    h, jac = jax.value_and_grad(neglogloggaussian_jax)(
+        theta, model, prior, data, Gconf, Hconf
+    )
+    # hess = jax.hessian(neglogloggaussian_jax)(theta, model, prior, data, Gconf, Hconf)
+    hess = jax.jacfwd(jax.grad(neglogloggaussian_jax))(
+        theta, model, prior, data, Gconf, Hconf
+    )
     return h, jac, hess

@@ -118,14 +118,11 @@ def cbm_optim_config(d, optconfig=None):
         # TODO: actually implement "fallback_hess" and separate it from explicit_hess
         "fallback_hess": "numdifftools",  # numdifftools or estimagic
         "parallel": False,
-        "jax_nojit": False,
-        "jax_jit": False,
-        "jax_jac": False,
-        "jax_hess": False,  # bool: if True, we will JIT a Hessian function for each model
+        "jax_fun_mode": None,  # {None, nojit, jit, fun_and_jac, fun_jac_and_hess}
+        "jax_jac_mode": None,  # {None, nojit, jit}
+        "jax_hess_mode": None,  # {None, nojit, jit}
         # separator
         "implicit": False,
-        "jax_FG": False,
-        "jax_FGH": False,
     }
 
     # Update defaults with user-provided configurations

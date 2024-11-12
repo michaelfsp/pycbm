@@ -168,7 +168,7 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
 
 
 def optim_optimagic(h, init, optconfig, grad=False, hess=None, callback=None):
-    if callable(grad) or grad is True or optconfig["jax_jac"]:
+    if callable(grad) or grad is True:
         numdiff_options_dict = {}
 
     else:
@@ -333,12 +333,12 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
             # in case it is requested to be explicitly computed
             # in case we haven't already gotten H_tmp by the optimizer wrapper function
 
-            if optconfig["jax_FG"] or callable(grad):
+            if optconfig["jax_fun_mode"] == "fun_and_jac" or callable(grad):
                 # in case we have a function for the jacobian we just take the first derivative of the jacobian
                 # instead of the second derivative of the function to save some computational effot
 
-                if optconfig["jax_FG"]:
-                    # if jax_FG then function and jacobian are wrapped into one function and the jacboian needs
+                if optconfig["jax_fun_mode"] == "fun_and_jac":
+                    # if jax_fun_mode is "fun_and_jac" then function and jacobian are wrapped into one function and the jacboian needs
                     # to be unwrapped
 
                     def hfunc(x):

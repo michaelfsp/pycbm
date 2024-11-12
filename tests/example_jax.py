@@ -65,19 +65,10 @@ fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
 pconfig_def = {
-    "jax_jit": False,
-    "jax_jac": False,
-    "jax_hess": False,
-    "parallel": False,
-    "jax_FG": True,
-    # "jax_FGH": True,
-    # "interface": "estimagic",
-    # "explicit_hess": "estimagic",
+    # "jax_fun_mode": "fun_and_jac",
+    "jax_fun_mode": "fun_jac_and_hess",
     "interface": "scipy",
     "explicit_hess": False,
-    # "algorithm": "Newton-CG",
-    # "algorithm": "Newton-CG",
-    # "algorithm": "trust-krylov",
 }
 
 cbm, success = pycbm.cbm_lap(
@@ -112,11 +103,6 @@ fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 
 # %% 12
 optimconfig = {
-    # "verbose": True,
-    # "algorithm": "BFGS",
-    # "algorithm": "L-BFGS-B",
-    # "algorithm": "Newton-CG",
-    # "algorithm": "trust-krylov",
     "gradient": "off",
     "hessian": "off",
     "objective_limit": -1e-10,
@@ -127,24 +113,14 @@ optimconfig = {
     "numinit_med": 70,
     "numinit_up": 100,
     "prior_for_bads": 1,
-    # "explicit_hess": "estimagic",  # False, 'numdifftools' or 'estimagic'
-    # "interface": "estimagic",
     "interface": "scipy",
+    # "jax_fun_mode": "fun_and_jac",
+    "jax_fun_mode": "fun_jac_and_hess",
     "parallel": False,
-    "jax_jit": False,
-    "jax_jac": False,  # if True, we will JIT a jacobian function for each model
-    "jax_hess": False,  # if True, we will JIT a Hessian function for each model
     # separator
     "implicit": False,
-    "jax_FG": True,
-    "jax_FGH": False,
 }
 
-
-# "estimagic": True,
-# "jax_jit": True,
-# "jax_jac": False,
-# "parallel": True,
 
 hbi_config = {
     "parallel": False,
@@ -152,13 +128,9 @@ hbi_config = {
 
 out = pycbm.cbm_hbi(
     data,
-    # models_jax,
     models,
     fcbm_maps,
     fname_hbi,
-    # optimconfigs={
-    #     "jax_jit": False,
-    #     "parallel": False,
     config=hbi_config,
     optimconfigs=optimconfig,
 )

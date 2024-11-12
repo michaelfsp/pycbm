@@ -143,7 +143,7 @@ def test_lap_jax():
             prior_RL,
             fname_RL,
             pconfig={
-                "jax_jit": True,
+                "jax_fun_mode": "jit",
                 "parallel": False,
             },
         )
@@ -159,7 +159,7 @@ def test_lap_jax():
             prior_dualRL,
             fname_dualRL,
             pconfig={
-                "jax_jit": True,
+                "jax_fun_mode": "jit",
                 "parallel": False,
             },
         )
@@ -176,7 +176,7 @@ def test_lap():
             prior_RL,
             fname_RL,
             pconfig={
-                "jax_jit": False,
+                "jax_fun_mode": None,
                 "parallel": True,
             },
         )
@@ -192,7 +192,7 @@ def test_lap():
             prior_dualRL,
             fname_dualRL,
             pconfig={
-                "jax_jit": False,
+                "jax_fun_mode": None,
                 "parallel": True,
             },
         )
@@ -209,7 +209,7 @@ def test_hbi():
             fcbm_maps,
             fname_hbi,
             optimconfigs={
-                "jax_jit": False,
+                "jax_fun_mode": None,
                 "parallel": True,
             },
         )

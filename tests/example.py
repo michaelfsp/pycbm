@@ -51,11 +51,7 @@ fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
 pconfig_def = {
-    "jax_jit": False,
-    "jax_jac": False,
-    "jax_hess": False,
     "parallel": False,
-    "jax_FGH": False,
     "explicit_hess": False,
     "interface": "scipy",
 }
@@ -108,17 +104,11 @@ optimconfig = {
     "interface": "scipy",
     "explicit_hess": False,  # False, 'numdifftools' or 'estimagic'
     "parallel": False,
-    "jax_jit": False,
-    "jax_jac": False,  # if True, we will JIT a jacobian function for each model
-    "jax_hess": False,  # if True, we will JIT a Hessian function for each model
     # separator
     "implicit": False,
-    "jax_FGH": False,
 }
 
 
-# "jax_jit": True,
-# "jax_jac": False,
 # "parallel": True,
 
 hbi_config = {
@@ -127,13 +117,9 @@ hbi_config = {
 
 out = pycbm.cbm_hbi(
     data,
-    # models_jax,
     models,
     fcbm_maps,
     fname_hbi,
-    # optimconfigs={
-    #     "jax_jit": False,
-    #     "parallel": False,
     config=hbi_config,
     optimconfigs=optimconfig,
 )

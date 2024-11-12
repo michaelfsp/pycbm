@@ -121,10 +121,8 @@ def test_hbi():
             optimconfigs={
                 "explicit_hess": "estimagic",
                 "estimagic": True,
-                "jax_jit": True,
-                "jax_jac": False,
+                "jax_fun_mode": "jit",
                 "parallel": False,
-                "jax_FGH": False,
             },
         )
 

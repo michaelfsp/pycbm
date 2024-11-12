@@ -166,14 +166,13 @@ def quad_map(data, model, prior, config, fid):
     hess = None
 
     # First we get the right hfunc: jax/nojax/with gradient
-    if pconfig["jax_nojit"]:
+    if pconfig["jax_fun_mode"] == "nojit":
         from pycbm.jax.cbm_jax import neglogloggaussian_jax
 
-        hfunc = lambda theta: neglogloggaussian_jax(
-            theta, model, prior, data, Gconf, Hconf
-        )
+        def hfunc(theta):
+            return neglogloggaussian_jax(theta, model, prior, data, Gconf, Hconf)
 
-    elif pconfig["jax_jit"]:
+    elif pconfig["jax_fun_mode"] == "jit":
         from pycbm.jax.cbm_jax import neglogloggaussian_jaxjit
 
         hfunc = partial(
@@ -185,7 +184,10 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-    elif pconfig["jax_FG"] or pconfig["jax_FGH"]:
+    elif (
+        pconfig["jax_fun_mode"] == "fun_and_jac"
+        or pconfig["jax_fun_mode"] == "fun_jac_and_hess"
+    ):
         from pycbm.jax.cbm_jax import (
             neglogloggaussian_jaxjitjac,
         )
@@ -203,12 +205,23 @@ def quad_map(data, model, prior, config, fid):
 
     else:
         # Not using JAX
-        hfunc = lambda theta: neglogloggaussian(
-            theta, model, prior, data, Gconf, Hconf
-        )[0]  # noqa: E731
+        def hfunc(theta):
+            return neglogloggaussian(theta, model, prior, data, Gconf, Hconf)[0]  # noqa: E731
 
     # Then we check if we need to separately jax the gradient
-    if pconfig["jax_jac"]:
+    if pconfig["jax_jac_mode"] == "jit":
+        from pycbm.jax.cbm_jax import neglogloggaussian_jax_jacjit
+
+        grad = partial(
+            neglogloggaussian_jax_jacjit,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
+        )
+
+    elif pconfig["jax_jac_mode"] == "nojit":
         from pycbm.jax.cbm_jax import neglogloggaussian_jax_jac
 
         grad = partial(
@@ -221,11 +234,11 @@ def quad_map(data, model, prior, config, fid):
         )
 
     # Then we check if we need to separately jax the hessian
-    if pconfig["jax_hess"]:
-        from pycbm.jax.cbm_jax import neglogloggaussian_jax_jithess
+    if pconfig["jax_hess_mode"] == "jit":
+        from pycbm.jax.cbm_jax import neglogloggaussian_jax_hessjit
 
         hess = partial(
-            neglogloggaussian_jax_jithess,
+            neglogloggaussian_jax_hessjit,
             model=model,
             prior=prior,
             data=data,
@@ -233,7 +246,19 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-    elif pconfig["jax_FGH"]:
+    elif pconfig["jax_hess_mode"] == "nojit":
+        from pycbm.jax.cbm_jax import neglogloggaussian_jax_hess
+
+        hess = partial(
+            neglogloggaussian_jax_hess,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
+        )
+
+    elif pconfig["jax_fun_mode"] == "fun_jac_and_hess":
         from pycbm.jax.cbm_jax import neglogloggaussian_jax_jithess_from_jac
 
         hess = partial(
