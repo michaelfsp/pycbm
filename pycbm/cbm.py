@@ -207,6 +207,7 @@ def quad_map(data, model, prior, config, fid):
             theta, model, prior, data, Gconf, Hconf
         )[0]  # noqa: E731
 
+    # Then we check if we need to separately jax the gradient
     if pconfig["jax_jac"]:
         from pycbm.jax.cbm_jax import neglogloggaussian_jax_jac
 
@@ -219,13 +220,24 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
-    if pconfig["jax_FGH"]:
-        from pycbm.jax.cbm_jax import (
-            neglogloggaussian_jax_hess,
-        )
+    # Then we check if we need to separately jax the hessian
+    if pconfig["jax_hess"]:
+        from pycbm.jax.cbm_jax import neglogloggaussian_jax_jithess
 
         hess = partial(
-            neglogloggaussian_jax_hess,
+            neglogloggaussian_jax_jithess,
+            model=model,
+            prior=prior,
+            data=data,
+            Gconf=Gconf,
+            Hconf=Hconf,
+        )
+
+    elif pconfig["jax_FGH"]:
+        from pycbm.jax.cbm_jax import neglogloggaussian_jax_jithess_from_jac
+
+        hess = partial(
+            neglogloggaussian_jax_jithess_from_jac,
             model=model,
             prior=prior,
             data=data,
@@ -466,7 +478,6 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             # Further calculations as in MATLAB code, adapted to Python
 
     telapsed = time.time() - start_timer
-    # Compile results into a structure similar to MATLAB's struct
     cbm = {
         "method": __file__,
         "input": {

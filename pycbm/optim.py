@@ -24,7 +24,13 @@ class OptimResults:
 
 
 def cbm_optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
-    if optconfig["algorithm"] in ("BFGS", "trust-ncg", "trust-exact", "trust-krylov"):
+    if optconfig["algorithm"] in (
+        "BFGS",
+        "L-BFGS-B",
+        "trust-ncg",
+        "trust-exact",
+        "trust-krylov",
+    ):
         options = {
             "disp": False,
             "gtol": 1e-6,
@@ -33,7 +39,7 @@ def cbm_optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
             # "eps": 1.4901161193847656e-08,
             # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
         }
-    else:
+    elif optconfig["algorithm"] in ("Newton-CG"):
         options = {
             "disp": False,
             # "gtol": 1e-6,
@@ -51,23 +57,34 @@ def cbm_optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
         # options=options_Newton_CG,
         # method="trust-ncg",
         # method="trust-krylov",
-        # hess=hess,
+        hess=hess,
         options=options,
         # method="trust-exact",  # not stable
         # hess=hess,
         # BFGS doesn't take a Hessian
         method=optconfig["algorithm"],
-        hess=None,
+        # hess=None,
         callback=callback,
     )
-    if not optconfig["explicit_hess"]:
-        if isinstance(res.hess_inv, np.ndarray):
-            H_tmp = np.linalg.inv(res.hess_inv)
-        else:
-            H_tmp = np.linalg.inv(res.hess_inv.todense())
+
+    if not res.success:
+        return res, None
+
     else:
-        H_tmp = None
-    return res, H_tmp
+        if callable(hess):
+            H_tmp = hess(res.x)
+
+        elif not optconfig["explicit_hess"]:
+            if isinstance(res.hess_inv, np.ndarray):
+                H_tmp = np.linalg.inv(res.hess_inv)
+            else:
+                H_tmp = np.linalg.inv(res.hess_inv.todense())
+        else:
+            # FIXME: implement this
+            raise Exception("explicit_hess not implemented yet in cbm_optim_scipy")
+            # H_tmp = None
+
+        return res, H_tmp
 
 
 def cbm_optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
@@ -263,14 +280,20 @@ def cbm_optim_unified(
             if not grad:
                 grad = "3-point"  # TODO: make this a default for optconfig
 
-            res, H_tmp = cbm_optim_scipy(
-                h=h,
-                init=init,
-                optconfig=optconfig,
-                grad=grad,  # TODO: change all jac variable names to grad
-                hess=hess,
-                callback=callback,
-            )
+            try:
+                res, H_tmp = cbm_optim_scipy(
+                    h=h,
+                    init=init,
+                    optconfig=optconfig,
+                    grad=grad,  # TODO: change all jac variable names to grad
+                    hess=hess,
+                    callback=callback,
+                )
+            except ValueError:
+                # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
+                # TODO: handle that more explicitly or at least report how many failed attempts there have been
+                # one way would be to set maximal trust radius params, etc.
+                continue
 
         elif optconfig["interface"] == "jaxopt":
             if not grad:
@@ -289,7 +312,7 @@ def cbm_optim_unified(
             if not grad:
                 grad = "3-point"  # TODO: make this a default for optconfig
 
-            res = cbm_optim_optimagic(
+            res, H_tmp = cbm_optim_optimagic(
                 h=h,
                 init=init,
                 optconfig=optconfig,
@@ -297,11 +320,40 @@ def cbm_optim_unified(
                 hess=hess,
                 callback=callback,
             )
-            H_tmp = res.H
+
+        if not res.success:
+            # If the optimization didn't conclude successfully skip this
+            # realization of the minimization process
+            print("Failed round of initialization.")
+            continue
 
         sumG = np.mean(np.abs(res.jac))
         if optconfig["interface"] == "jaxopt":
             sumG = float(sumG)
+
+        if optconfig["explicit_hess"]:
+            if optconfig["jax_FG"]:
+
+                def h(x):
+                    return hjac(x)[0]
+
+                def hjacfunc(x):
+                    return hjac(x)[1]
+
+                if optconfig["explicit_hess"] == "numdifftools":
+                    # H_tmp = Hessian(h)(res.x)
+                    H_tmp = Jacobian(hjacfunc)(res.x)
+                elif optconfig["explicit_hess"] == "estimagic":
+                    # H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
+                    H_tmp = em.first_derivative(func=hjacfunc, params=res.x)[
+                        "derivative"
+                    ]
+        elif H_tmp is None:
+            # in case we haven't already gotten H_tmp by the optimizer wrapper function
+            if isinstance(res.hess_inv, np.ndarray):
+                H_tmp = np.linalg.inv(res.hess_inv)
+            else:
+                H_tmp = np.linalg.inv(res.hess_inv.todense())
 
         # Numerically compute the Hessian if requested in optconfig
         if optconfig["explicit_hess"] == "numdifftools":
@@ -310,6 +362,20 @@ def cbm_optim_unified(
             H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
 
         if np.any(np.isnan(H_tmp)):
+            print(
+                "Hessian JAX autograd failed. Falling back to {}.".format(
+                    optconfig["fallback_hess"]
+                )
+            )
+            if optconfig["fallback_hess"] == "numdifftools":
+                res.H = Hessian(h)(res.x)
+            elif optconfig["fallback_hess"] == "estimagic":
+                res.H = em.second_derivative(func=h, params=res.x)["derivative"]
+
+            H_tmp = res.H
+            if np.any(np.isnan(H_tmp)):
+                breakpoint()
+            # ishesspos = False
             print(
                 "Invalid Hessian using interface {}. Retrying with numdifftools.".format(
                     optconfig["interface"]
