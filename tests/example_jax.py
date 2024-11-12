@@ -65,8 +65,8 @@ fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
 pconfig_def = {
-    # "jax_fun_mode": "fun_and_jac",
-    "jax_fun_mode": "fun_jac_and_hess",
+    "jax_fun_mode": "fun_and_jac",
+    # "jax_fun_mode": "fun_jac_and_hess",
     "interface": "scipy",
     "explicit_hess": False,
 }
@@ -114,8 +114,8 @@ optimconfig = {
     "numinit_up": 100,
     "prior_for_bads": 1,
     "interface": "scipy",
-    # "jax_fun_mode": "fun_and_jac",
-    "jax_fun_mode": "fun_jac_and_hess",
+    "jax_fun_mode": "fun_and_jac",
+    # "jax_fun_mode": "fun_jac_and_hess",
     "parallel": False,
     # separator
     "implicit": False,
