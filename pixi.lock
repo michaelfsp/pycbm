@@ -333,7 +333,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/patch-2.7.6-h7f98852_1002.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/patchelf-0.17.2-h58526e2_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pathos-0.3.3-pyhd8ed1ab_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/patsy-1.0.0-pyhff2d567_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/patsy-1.0.1-pyhff2d567_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pcre2-10.44-hba22ea6_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pdfo-1.2-py311h7abbeba_3.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/noarch/pexpect-4.9.0-pyhd8ed1ab_0.conda
@@ -611,8 +611,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/ipython-8.29.0-pyh707e725_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ipywidgets-8.1.5-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/isoduration-20.11.0-pyhd8ed1ab_0.tar.bz2
-      - conda: https://conda.anaconda.org/conda-forge/noarch/jax-0.4.34-pyhd8ed1ab_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/jaxlib-0.4.34-cpu_py310he8f111e_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/jax-0.4.28-pyhd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/jaxlib-0.4.28-cpu_py310hc699450_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/jaxopt-0.8.3-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/jedi-0.19.2-pyhff2d567_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/jinja2-3.1.4-pyhd8ed1ab_0.conda
@@ -642,7 +642,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/lcms2-2.16-hb7c19ff_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.43-h712a8e2_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/lerc-4.0.0-h27087fc_0.tar.bz2
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libabseil-20240722.0-cxx17_h5888daf_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libabseil-20240116.2-cxx17_he02047a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libaec-1.1.3-h59595ed_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libarchive-3.7.4-hfca40fe_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libass-0.17.3-h1dc1e6a_0.conda
@@ -671,7 +671,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libglib-2.82.2-h2ff4ddf_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libglvnd-1.7.0-ha4b6fd6_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libglx-1.7.0-ha4b6fd6_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgrpc-1.65.5-hf5c653b_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgrpc-1.62.2-h15f2491_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libhwloc-2.11.2-default_h0d58e46_1001.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libiconv-1.17-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libjpeg-turbo-3.0.0-hd590300_1.conda
@@ -685,25 +685,25 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libntlm-1.4-h7f98852_1002.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenblas-0.3.28-pthreads_h94d23a6_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libopengl-1.7.0-ha4b6fd6_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-2024.4.0-hac27bb2_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-auto-batch-plugin-2024.4.0-h4d9b6c2_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-auto-plugin-2024.4.0-h4d9b6c2_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-hetero-plugin-2024.4.0-h3f63f65_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-cpu-plugin-2024.4.0-hac27bb2_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-gpu-plugin-2024.4.0-hac27bb2_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-npu-plugin-2024.4.0-hac27bb2_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-ir-frontend-2024.4.0-h3f63f65_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-onnx-frontend-2024.4.0-he882d9a_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-paddle-frontend-2024.4.0-he882d9a_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-pytorch-frontend-2024.4.0-h5888daf_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-frontend-2024.4.0-h9718a47_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-lite-frontend-2024.4.0-h5888daf_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-2024.4.0-hac27bb2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-auto-batch-plugin-2024.4.0-h4d9b6c2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-auto-plugin-2024.4.0-h4d9b6c2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-hetero-plugin-2024.4.0-h3f63f65_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-cpu-plugin-2024.4.0-hac27bb2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-gpu-plugin-2024.4.0-hac27bb2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-npu-plugin-2024.4.0-hac27bb2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-ir-frontend-2024.4.0-h3f63f65_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-onnx-frontend-2024.4.0-h56242b0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-paddle-frontend-2024.4.0-h56242b0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-pytorch-frontend-2024.4.0-h5888daf_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-frontend-2024.4.0-h358ae18_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-lite-frontend-2024.4.0-h5888daf_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libopus-1.3.1-h7f98852_1.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libpciaccess-0.18-hd590300_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libpng-1.6.44-hadc24fc_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libpq-17.0-h04577a9_4.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libprotobuf-5.27.5-h5b01275_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libre2-11-2024.07.02-hbbce691_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libprotobuf-4.25.3-hd5b35b9_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libre2-11-2023.09.01-h5a48ba9_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/librsvg-2.58.4-hc0ffecb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libsodium-1.0.20-h4ab18f5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libsolv-0.7.30-h3509ff9_0.conda
@@ -783,7 +783,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/patch-2.7.6-h7f98852_1002.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/patchelf-0.17.2-h58526e2_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/pathos-0.3.3-pyhd8ed1ab_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/noarch/patsy-1.0.0-pyhff2d567_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/patsy-1.0.1-pyhff2d567_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pcre2-10.44-hba22ea6_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pdfo-1.2-py310h8adf1f6_3.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/noarch/pexpect-4.9.0-pyhd8ed1ab_0.conda
@@ -803,7 +803,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/prometheus_client-0.21.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/prompt-toolkit-3.0.48-pyha770c72_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/prompt_toolkit-3.0.48-hd8ed1ab_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/protobuf-5.27.5-py310hf71b8c6_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/protobuf-4.25.3-py310h0e2eeba_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/psutil-6.1.0-py310ha75aee5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-hb9d3cd8_1002.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ptyprocess-0.7.0-pyhd3deb0d_0.tar.bz2
@@ -836,8 +836,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyzmq-26.2.0-py310h71f11fc_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/qhull-2020.2-h434a139_5.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/qt6-main-6.8.0-h6e8976b_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/ray-core-2.38.0-py310hb8c4c43_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/re2-2024.07.02-h77b4e00_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/ray-core-2.37.0-py310hfe00785_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/re2-2023.09.01-h7f4b329_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.2-h8228510_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/referencing-0.35.1-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/reproc-14.2.4.post0-hd590300_1.conda
@@ -2122,6 +2122,7 @@ packages:
   - python >=3.10,<3.11.0a0
   - python_abi 3.10.* *_cp310
   license: BSD-3-Clause
+  license_family: BSD
   purls:
   - pkg:pypi/contourpy?source=hash-mapping
   size: 260973
@@ -2142,6 +2143,7 @@ packages:
   - python >=3.11,<3.12.0a0
   - python_abi 3.11.* *_cp311
   license: BSD-3-Clause
+  license_family: BSD
   purls:
   - pkg:pypi/contourpy?source=hash-mapping
   size: 278209
@@ -4111,30 +4113,35 @@ packages:
   size: 1277451
   timestamp: 1720615792666
 - kind: conda
-  name: jax
-  version: 0.4.34
-  build: pyhd8ed1ab_0
-  subdir: noarch
-  noarch: python
-  url: https://conda.anaconda.org/conda-forge/noarch/jax-0.4.34-pyhd8ed1ab_0.conda
-  sha256: da3880afc35042b92e0ad214beee372e41162da374dfaa8b1164db1dcee671b2
-  md5: f0d3c57355acf3f06d93672e57c0c1e8
+  name: jaxlib
+  version: 0.4.28
+  build: cpu_py310hc699450_0
+  subdir: linux-64
+  url: https://conda.anaconda.org/conda-forge/linux-64/jaxlib-0.4.28-cpu_py310hc699450_0.conda
+  sha256: d3634f43e68ce01b33ea8cb28c5aa057f911c81b75cb156b10837e5d4332dc13
+  md5: 100fdce68db14546d51a74b0854d4310
   depends:
-  - importlib-metadata >=4.6
-  - jaxlib >=0.4.34,<=0.4.34
+  - __glibc >=2.17,<3.0.a0
+  - libabseil * cxx17*
+  - libabseil >=20240116.2,<20240117.0a0
+  - libgcc-ng >=12
+  - libgrpc >=1.62.2,<1.63.0a0
+  - libstdcxx-ng >=12
+  - libzlib >=1.3.1,<2.0a0
   - ml_dtypes >=0.2.0
-  - numpy >=1.26
-  - opt-einsum
-  - python >=3.10
-  - scipy >=1.11.1
+  - numpy >=1.19,<3
+  - openssl >=3.3.1,<4.0a0
+  - python >=3.10,<3.11.0a0
+  - python_abi 3.10.* *_cp310
+  - scipy >=1.9
   constrains:
-  - cudnn >=9.2.1.18
+  - jax >=0.4.28
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/jax?source=hash-mapping
-  size: 1421248
-  timestamp: 1729336456855
+  - pkg:pypi/jaxlib?source=hash-mapping
+  size: 53922125
+  timestamp: 1720642948158
 - kind: conda
   name: jaxlib
   version: 0.4.28
@@ -4179,36 +4186,6 @@ packages:
   - pkg:pypi/jaxlib?source=hash-mapping
   size: 87342695
   timestamp: 1720649525767
-- kind: conda
-  name: jaxlib
-  version: 0.4.34
-  build: cpu_py310he8f111e_0
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/jaxlib-0.4.34-cpu_py310he8f111e_0.conda
-  sha256: 002ca5738194e3b244ea4bfece0c6399ea91699e002395f52f5f1f4ada3502e8
-  md5: dbee886e4e7bd72bb6372949e3651d89
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libabseil * cxx17*
-  - libabseil >=20240722.0,<20240723.0a0
-  - libgcc >=13
-  - libgrpc >=1.65.5,<1.66.0a0
-  - libstdcxx >=13
-  - libzlib >=1.3.1,<2.0a0
-  - ml_dtypes >=0.2.0
-  - numpy >=1.19,<3
-  - openssl >=3.3.2,<4.0a0
-  - python >=3.10,<3.11.0a0
-  - python_abi 3.10.* *_cp310
-  - scipy >=1.9
-  constrains:
-  - jax >=0.4.34
-  license: Apache-2.0
-  license_family: APACHE
-  purls:
-  - pkg:pypi/jaxlib?source=hash-mapping
-  size: 57192867
-  timestamp: 1729122336651
 - kind: conda
   name: jaxopt
   version: 0.8.3
@@ -4888,27 +4865,6 @@ packages:
   purls: []
   size: 1264712
   timestamp: 1720857377573
-- kind: conda
-  name: libabseil
-  version: '20240722.0'
-  build: cxx17_h5888daf_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libabseil-20240722.0-cxx17_h5888daf_1.conda
-  sha256: 8f91429091183c26950f1e7ffa730e8632f0627ba35d2fccd71df31628c9b4e5
-  md5: e1f604644fe8d78e22660e2fec6756bc
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libstdcxx >=13
-  constrains:
-  - libabseil-static =20240722.0=cxx17*
-  - abseil-cpp =20240722.0
-  license: Apache-2.0
-  license_family: Apache
-  purls: []
-  size: 1310521
-  timestamp: 1727295454064
 - kind: conda
   name: libaec
   version: 1.1.3
@@ -5613,33 +5569,6 @@ packages:
   size: 7316832
   timestamp: 1713390645548
 - kind: conda
-  name: libgrpc
-  version: 1.65.5
-  build: hf5c653b_0
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libgrpc-1.65.5-hf5c653b_0.conda
-  sha256: d279abd46262e817c7a00aeb4df9b5ed4de38130130b248e2c50875e982f30fa
-  md5: 3b0048cabc6815a4d8874a0240519d32
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - c-ares >=1.32.3,<2.0a0
-  - libabseil * cxx17*
-  - libabseil >=20240722.0,<20240723.0a0
-  - libgcc >=13
-  - libprotobuf >=5.27.5,<5.27.6.0a0
-  - libre2-11 >=2023.9.1
-  - libstdcxx >=13
-  - libzlib >=1.3.1,<2.0a0
-  - openssl >=3.3.2,<4.0a0
-  - re2
-  constrains:
-  - grpc-cpp =1.65.5
-  license: Apache-2.0
-  license_family: APACHE
-  purls: []
-  size: 7229891
-  timestamp: 1727200905306
-- kind: conda
   name: libhwloc
   version: 2.11.1
   build: default_hecaa2ac_1000
@@ -5966,24 +5895,6 @@ packages:
   size: 5360769
   timestamp: 1726766179227
 - kind: conda
-  name: libopenvino
-  version: 2024.4.0
-  build: hac27bb2_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-2024.4.0-hac27bb2_1.conda
-  sha256: 422c77da3fb73ccd726fdf4be1a93632426c343928c1e3e3e8a5d6a0a85bb3dd
-  md5: 429434cc170fbaad81580539c14d66fe
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libstdcxx >=13
-  - pugixml >=1.14,<1.15.0a0
-  - tbb >=2021.13.0
-  purls: []
-  size: 5362939
-  timestamp: 1727739762768
-- kind: conda
   name: libopenvino-auto-batch-plugin
   version: 2024.4.0
   build: h4d9b6c2_0
@@ -6000,24 +5911,6 @@ packages:
   purls: []
   size: 110734
   timestamp: 1726766198969
-- kind: conda
-  name: libopenvino-auto-batch-plugin
-  version: 2024.4.0
-  build: h4d9b6c2_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-auto-batch-plugin-2024.4.0-h4d9b6c2_1.conda
-  sha256: cf61edb77de79adcdf9c382e1b9a77c430401fb426fa0b3fa29cdb8a1039b53f
-  md5: 74c49a6449128acc7faacef2973a14d1
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  - tbb >=2021.13.0
-  purls: []
-  size: 111910
-  timestamp: 1727739789783
 - kind: conda
   name: libopenvino-auto-plugin
   version: 2024.4.0
@@ -6036,24 +5929,6 @@ packages:
   size: 236459
   timestamp: 1726766212555
 - kind: conda
-  name: libopenvino-auto-plugin
-  version: 2024.4.0
-  build: h4d9b6c2_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-auto-plugin-2024.4.0-h4d9b6c2_1.conda
-  sha256: 5ef63358d91e50887d2ba70738925f170f8e7e4c66979f233057e78da6c836ae
-  md5: 39debe4becbdfd16e1b2d1aebad623e7
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  - tbb >=2021.13.0
-  purls: []
-  size: 237482
-  timestamp: 1727739801582
-- kind: conda
   name: libopenvino-hetero-plugin
   version: 2024.4.0
   build: h3f63f65_0
@@ -6070,24 +5945,6 @@ packages:
   purls: []
   size: 196759
   timestamp: 1726766222703
-- kind: conda
-  name: libopenvino-hetero-plugin
-  version: 2024.4.0
-  build: h3f63f65_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-hetero-plugin-2024.4.0-h3f63f65_1.conda
-  sha256: afb1be4d248cbdc89d0c0002d6a5b56027777378bfdc8c57932231000c116f9f
-  md5: 77e939fd954e9bc053e939ddc96622b9
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  - pugixml >=1.14,<1.15.0a0
-  purls: []
-  size: 197778
-  timestamp: 1727739813474
 - kind: conda
   name: libopenvino-intel-cpu-plugin
   version: 2024.4.0
@@ -6106,25 +5963,6 @@ packages:
   purls: []
   size: 12103820
   timestamp: 1726766233576
-- kind: conda
-  name: libopenvino-intel-cpu-plugin
-  version: 2024.4.0
-  build: hac27bb2_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-cpu-plugin-2024.4.0-hac27bb2_1.conda
-  sha256: 3af6983b2621c6771463542c37141e2aac848df38e740daa6718d50539797a65
-  md5: 50207d630ce873cdaad4130746163d9f
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  - pugixml >=1.14,<1.15.0a0
-  - tbb >=2021.13.0
-  purls: []
-  size: 12108325
-  timestamp: 1727739826180
 - kind: conda
   name: libopenvino-intel-gpu-plugin
   version: 2024.4.0
@@ -6145,26 +5983,6 @@ packages:
   size: 8891017
   timestamp: 1726766271595
 - kind: conda
-  name: libopenvino-intel-gpu-plugin
-  version: 2024.4.0
-  build: hac27bb2_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-gpu-plugin-2024.4.0-hac27bb2_1.conda
-  sha256: 348c0d3de3a1ea166b17798dc093f0a81b8d86f94bf9301f37fffed4bf2ecbfc
-  md5: 440409c3d4518de360be7177be5cbd1e
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  - ocl-icd >=2.3.2,<3.0a0
-  - pugixml >=1.14,<1.15.0a0
-  - tbb >=2021.13.0
-  purls: []
-  size: 8888831
-  timestamp: 1727739870204
-- kind: conda
   name: libopenvino-intel-npu-plugin
   version: 2024.4.0
   build: hac27bb2_0
@@ -6183,25 +6001,6 @@ packages:
   size: 798313
   timestamp: 1726766301211
 - kind: conda
-  name: libopenvino-intel-npu-plugin
-  version: 2024.4.0
-  build: hac27bb2_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-intel-npu-plugin-2024.4.0-hac27bb2_1.conda
-  sha256: 9de119121239fca44b22342ba137253edf4bfd9c82148bc3fa21614871ab718a
-  md5: 4e4aebc59ffa4f4624370c87b007ef7a
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  - pugixml >=1.14,<1.15.0a0
-  - tbb >=2021.13.0
-  purls: []
-  size: 799441
-  timestamp: 1727739906554
-- kind: conda
   name: libopenvino-ir-frontend
   version: 2024.4.0
   build: h3f63f65_0
@@ -6218,24 +6017,6 @@ packages:
   purls: []
   size: 203147
   timestamp: 1726766313825
-- kind: conda
-  name: libopenvino-ir-frontend
-  version: 2024.4.0
-  build: h3f63f65_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-ir-frontend-2024.4.0-h3f63f65_1.conda
-  sha256: b79590e39ef762c913cca2a13a8394017a6e17cfd4beb07f8607a6a31db5e192
-  md5: 247ad01e88ecf5130cd598d4d943c074
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  - pugixml >=1.14,<1.15.0a0
-  purls: []
-  size: 205142
-  timestamp: 1727739919196
 - kind: conda
   name: libopenvino-onnx-frontend
   version: 2024.4.0
@@ -6254,26 +6035,6 @@ packages:
   size: 1573538
   timestamp: 1726766324672
 - kind: conda
-  name: libopenvino-onnx-frontend
-  version: 2024.4.0
-  build: he882d9a_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-onnx-frontend-2024.4.0-he882d9a_1.conda
-  sha256: e15b7f68752980665e700e78e4e8de97cac49f34cc2061b5066079afb900a3a2
-  md5: 607eb8a8e710bd0f7136b1d16ebfc564
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libabseil * cxx17*
-  - libabseil >=20240722.0,<20240723.0a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libprotobuf >=5.27.5,<5.27.6.0a0
-  - libstdcxx >=13
-  purls: []
-  size: 1558859
-  timestamp: 1727739931828
-- kind: conda
   name: libopenvino-paddle-frontend
   version: 2024.4.0
   build: h56242b0_0
@@ -6291,26 +6052,6 @@ packages:
   size: 656450
   timestamp: 1726766337162
 - kind: conda
-  name: libopenvino-paddle-frontend
-  version: 2024.4.0
-  build: he882d9a_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-paddle-frontend-2024.4.0-he882d9a_1.conda
-  sha256: e65ff7f3c6c81a609595ef85c0f2f21655c3a8fdf5442fda392a2a33319fffad
-  md5: 3d93cd834573654e45f1e2c5370508b9
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libabseil * cxx17*
-  - libabseil >=20240722.0,<20240723.0a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libprotobuf >=5.27.5,<5.27.6.0a0
-  - libstdcxx >=13
-  purls: []
-  size: 653330
-  timestamp: 1727739946405
-- kind: conda
   name: libopenvino-pytorch-frontend
   version: 2024.4.0
   build: h5888daf_0
@@ -6326,23 +6067,6 @@ packages:
   purls: []
   size: 1073843
   timestamp: 1726766348148
-- kind: conda
-  name: libopenvino-pytorch-frontend
-  version: 2024.4.0
-  build: h5888daf_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-pytorch-frontend-2024.4.0-h5888daf_1.conda
-  sha256: cf428670a24f227ced3011d90dd0bb5606bc377fcf4a2612bf4eb65e3bd89cfd
-  md5: 92cb190242077f3c65ab80878cc4cd29
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  purls: []
-  size: 1075147
-  timestamp: 1727739960801
 - kind: conda
   name: libopenvino-tensorflow-frontend
   version: 2024.4.0
@@ -6364,27 +6088,6 @@ packages:
   size: 1300989
   timestamp: 1726766361932
 - kind: conda
-  name: libopenvino-tensorflow-frontend
-  version: 2024.4.0
-  build: h9718a47_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-frontend-2024.4.0-h9718a47_1.conda
-  sha256: a7ed07e59e1c4040b7c181399884a8cb04f98f17a8ecf94fa354902d772d5ca5
-  md5: 64a184bcd8c0d5a1729cc2bebcda08fa
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libabseil * cxx17*
-  - libabseil >=20240722.0,<20240723.0a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libprotobuf >=5.27.5,<5.27.6.0a0
-  - libstdcxx >=13
-  - snappy >=1.2.1,<1.3.0a0
-  purls: []
-  size: 1281944
-  timestamp: 1727739974736
-- kind: conda
   name: libopenvino-tensorflow-lite-frontend
   version: 2024.4.0
   build: h5888daf_0
@@ -6400,23 +6103,6 @@ packages:
   purls: []
   size: 466000
   timestamp: 1726766373816
-- kind: conda
-  name: libopenvino-tensorflow-lite-frontend
-  version: 2024.4.0
-  build: h5888daf_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libopenvino-tensorflow-lite-frontend-2024.4.0-h5888daf_1.conda
-  sha256: a7e9173c243f3a4e191cce8d50bb5b658947592199860b8015c12046f2ef35de
-  md5: cd13974f5f3103ec2b0ca0283a62fced
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libopenvino 2024.4.0 hac27bb2_1
-  - libstdcxx >=13
-  purls: []
-  size: 466688
-  timestamp: 1727739988327
 - kind: conda
   name: libopus
   version: 1.3.1
@@ -6506,27 +6192,6 @@ packages:
   size: 2883090
   timestamp: 1727161327039
 - kind: conda
-  name: libprotobuf
-  version: 5.27.5
-  build: h5b01275_2
-  build_number: 2
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libprotobuf-5.27.5-h5b01275_2.conda
-  sha256: 79ac9726cd0a1cb1ba335f7fc7ccac5f679a66d71d9553ca88a805b8787d55ce
-  md5: 66ed3107adbdfc25ba70454ba11e6d1e
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libabseil * cxx17*
-  - libabseil >=20240722.0,<20240723.0a0
-  - libgcc >=13
-  - libstdcxx >=13
-  - libzlib >=1.3.1,<2.0a0
-  license: BSD-3-Clause
-  license_family: BSD
-  purls: []
-  size: 2940269
-  timestamp: 1727424395109
-- kind: conda
   name: libre2-11
   version: 2023.09.01
   build: h5a48ba9_2
@@ -6547,28 +6212,6 @@ packages:
   purls: []
   size: 232603
   timestamp: 1708946763521
-- kind: conda
-  name: libre2-11
-  version: 2024.07.02
-  build: hbbce691_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/libre2-11-2024.07.02-hbbce691_1.conda
-  sha256: f8ad6a4f6d4fd54ebe3e5e712a01e663222fc57f49d16b6b8b10c30990dafb8f
-  md5: 2124de47357b7a516c0a3efd8f88c143
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libabseil * cxx17*
-  - libabseil >=20240722.0,<20240723.0a0
-  - libgcc >=13
-  - libstdcxx >=13
-  constrains:
-  - re2 2024.07.02.*
-  license: BSD-3-Clause
-  license_family: BSD
-  purls: []
-  size: 211096
-  timestamp: 1728778964655
 - kind: conda
   name: librsvg
   version: 2.58.4
@@ -8487,13 +8130,13 @@ packages:
   timestamp: 1729993326147
 - kind: conda
   name: patsy
-  version: 1.0.0
+  version: 1.0.1
   build: pyhff2d567_0
   subdir: noarch
   noarch: python
-  url: https://conda.anaconda.org/conda-forge/noarch/patsy-1.0.0-pyhff2d567_0.conda
-  sha256: 1987a3e61f661ba28a63c5144a90ee6230d40a88edd51dc8e18955e27e9d6ba3
-  md5: 520fef219889102cb6112acf321d05b2
+  url: https://conda.anaconda.org/conda-forge/noarch/patsy-1.0.1-pyhff2d567_0.conda
+  sha256: f1ec4bb1e70f18518f70df64728b162d0d5ef3c0ed68296d913c27f5bab7a84b
+  md5: a97b9c7586cedcf4a0a158ef3479975c
   depends:
   - numpy >=1.4.0
   - python >=3.9
@@ -8501,8 +8144,8 @@ packages:
   license_family: BSD
   purls:
   - pkg:pypi/patsy?source=hash-mapping
-  size: 186214
-  timestamp: 1731416036758
+  size: 186599
+  timestamp: 1731432296481
 - kind: conda
   name: pcre2
   version: '10.44'
@@ -8928,6 +8571,31 @@ packages:
 - kind: conda
   name: protobuf
   version: 4.25.3
+  build: py310h0e2eeba_1
+  build_number: 1
+  subdir: linux-64
+  url: https://conda.anaconda.org/conda-forge/linux-64/protobuf-4.25.3-py310h0e2eeba_1.conda
+  sha256: 03361d8328089e3f0b762e887fefb74bb74f3d81325f8c448054a90adb0bc6c8
+  md5: 3e274aa9ac708a9f34ee2a0009c01e5b
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libabseil * cxx17*
+  - libabseil >=20240116.2,<20240117.0a0
+  - libgcc >=13
+  - libprotobuf >=4.25.3,<4.25.4.0a0
+  - libstdcxx >=13
+  - python >=3.10,<3.11.0a0
+  - python_abi 3.10.* *_cp310
+  - setuptools
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/protobuf?source=hash-mapping
+  size: 331722
+  timestamp: 1725018565633
+- kind: conda
+  name: protobuf
+  version: 4.25.3
   build: py311hbffca5d_1
   build_number: 1
   subdir: linux-64
@@ -8950,28 +8618,6 @@ packages:
   - pkg:pypi/protobuf?source=hash-mapping
   size: 398881
   timestamp: 1725018534875
-- kind: conda
-  name: protobuf
-  version: 5.27.5
-  build: py310hf71b8c6_0
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/protobuf-5.27.5-py310hf71b8c6_0.conda
-  sha256: b484f09975fc51970e8bfcaeaa14e3abd46e50dd2b874f542b07602810021b71
-  md5: 6b29f0a551bc9d7829b5ba90cc19a365
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libstdcxx >=13
-  - python >=3.10,<3.11.0a0
-  - python_abi 3.10.* *_cp310
-  constrains:
-  - libprotobuf 5.27.5
-  license: BSD-3-Clause
-  license_family: BSD
-  purls:
-  - pkg:pypi/protobuf?source=hash-mapping
-  size: 382516
-  timestamp: 1727110229530
 - kind: conda
   name: psutil
   version: 6.1.0
@@ -9859,6 +9505,41 @@ packages:
 - kind: conda
   name: ray-core
   version: 2.37.0
+  build: py310hfe00785_0
+  subdir: linux-64
+  url: https://conda.anaconda.org/conda-forge/linux-64/ray-core-2.37.0-py310hfe00785_0.conda
+  sha256: ebde6fe6465008692ff245b56d3096ffd3a6b295c2dce52082d1aa9f845d1089
+  md5: 438b1e43e75fdb293b0acde8fec93ca7
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - aiohttp >=3.7,<3.10.6
+  - aiosignal
+  - click >=7.0
+  - colorama
+  - filelock
+  - frozenlist
+  - jsonschema
+  - libgcc >=13
+  - libgrpc >=1.62.2,<1.63.0a0
+  - libstdcxx >=13
+  - msgpack-python >=1.0.0,<2.0.0
+  - packaging
+  - protobuf >=3.15.3,!=3.19.5
+  - psutil
+  - python >=3.10,<3.11.0a0
+  - python_abi 3.10.* *_cp310
+  - pyyaml
+  - requests
+  - setproctitle >=1.2.2,<1.4
+  license: Apache-2.0
+  license_family: Apache
+  purls:
+  - pkg:pypi/ray?source=hash-mapping
+  size: 27746518
+  timestamp: 1727770851873
+- kind: conda
+  name: ray-core
+  version: 2.37.0
   build: py311h938250a_0
   subdir: linux-64
   url: https://conda.anaconda.org/conda-forge/linux-64/ray-core-2.37.0-py311h938250a_0.conda
@@ -9892,42 +9573,6 @@ packages:
   size: 29629649
   timestamp: 1727771361951
 - kind: conda
-  name: ray-core
-  version: 2.38.0
-  build: py310hb8c4c43_2
-  build_number: 2
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/ray-core-2.38.0-py310hb8c4c43_2.conda
-  sha256: 24fd79c79129f9bab96f373814dd094084061e1df499021116633124053cc97c
-  md5: 5e2bc292feae34bae23ac7ddf5488182
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - aiohttp >=3.7,<3.10.6
-  - aiosignal
-  - click >=7.0
-  - colorama
-  - filelock
-  - frozenlist
-  - jsonschema
-  - libgcc >=13
-  - libgrpc >=1.65.5,<1.66.0a0
-  - libstdcxx >=13
-  - msgpack-python >=1.0.0,<2.0.0
-  - packaging
-  - protobuf >=3.15.3,!=3.19.5
-  - psutil
-  - python >=3.10,<3.11.0a0
-  - python_abi 3.10.* *_cp310
-  - pyyaml
-  - requests
-  - setproctitle >=1.2.2,<1.4
-  license: Apache-2.0
-  license_family: Apache
-  purls:
-  - pkg:pypi/ray?source=hash-mapping
-  size: 28179238
-  timestamp: 1730297193579
-- kind: conda
   name: re2
   version: 2023.09.01
   build: h7f4b329_2
@@ -9943,22 +9588,6 @@ packages:
   purls: []
   size: 26617
   timestamp: 1708946796423
-- kind: conda
-  name: re2
-  version: 2024.07.02
-  build: h77b4e00_1
-  build_number: 1
-  subdir: linux-64
-  url: https://conda.anaconda.org/conda-forge/linux-64/re2-2024.07.02-h77b4e00_1.conda
-  sha256: c1721cb80f7201652fc9801f49c214c88aee835d957f2376e301bd40a8415742
-  md5: 01093ff37c1b5e6bf9f17c0116747d11
-  depends:
-  - libre2-11 2024.07.02 hbbce691_1
-  license: BSD-3-Clause
-  license_family: BSD
-  purls: []
-  size: 26665
-  timestamp: 1728778975855
 - kind: conda
   name: readline
   version: '8.2'
@@ -10996,6 +10625,7 @@ packages:
   depends:
   - python >=3.9
   license: MIT
+  license_family: MIT
   purls:
   - pkg:pypi/tomli?source=hash-mapping
   size: 18741
