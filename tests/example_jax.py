@@ -65,17 +65,19 @@ fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
 pconfig_def = {
-    "jax": False,
-    "jax_jit": True,
-    "jax_jac": True,
+    "jax_jit": False,
+    "jax_jac": False,
     "jax_hess": False,
     "parallel": False,
-    "jax_FG": False,
-    "jax_FGH": False,
+    "jax_FG": True,
+    # "jax_FGH": True,
     # "interface": "estimagic",
     # "explicit_hess": "estimagic",
     "interface": "scipy",
     "explicit_hess": False,
+    # "algorithm": "Newton-CG",
+    # "algorithm": "Newton-CG",
+    # "algorithm": "trust-krylov",
 }
 
 cbm, success = pycbm.cbm_lap(
@@ -113,6 +115,8 @@ optimconfig = {
     # "verbose": True,
     # "algorithm": "BFGS",
     # "algorithm": "L-BFGS-B",
+    # "algorithm": "Newton-CG",
+    # "algorithm": "trust-krylov",
     "gradient": "off",
     "hessian": "off",
     "objective_limit": -1e-10,
@@ -127,20 +131,17 @@ optimconfig = {
     # "interface": "estimagic",
     "interface": "scipy",
     "parallel": False,
-    "jax_jit": True,
-    "jax_jac": True,  # if True, we will JIT a jacobian function for each model
+    "jax_jit": False,
+    "jax_jac": False,  # if True, we will JIT a jacobian function for each model
     "jax_hess": False,  # if True, we will JIT a Hessian function for each model
     # separator
-    "jax": False,
-    "jaxopt": False,
     "implicit": False,
-    "jax_FG": False,
+    "jax_FG": True,
     "jax_FGH": False,
 }
 
 
 # "estimagic": True,
-# "jax": False,
 # "jax_jit": True,
 # "jax_jac": False,
 # "parallel": True,

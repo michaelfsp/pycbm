@@ -58,7 +58,6 @@ fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
 pconfig_def = {
-    "jax": False,
     "jax_jit": False,
     "jax_jac": False,
     "jax_hess": False,
@@ -126,8 +125,6 @@ optimconfig = {
     "jax_jac": False,  # if True, we will JIT a jacobian function for each model
     "jax_hess": False,  # if True, we will JIT a Hessian function for each model
     # separator
-    "jax": False,
-    "jaxopt": False,
     "implicit": False,
     "jax_FG": True,
     "jax_FGH": False,
@@ -137,7 +134,6 @@ optimconfig = {
 
 
 # "estimagic": True,
-# "jax": False,
 # "jax_jit": True,
 # "jax_jac": False,
 # "parallel": True,

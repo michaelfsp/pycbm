@@ -121,7 +121,6 @@ def test_hbi():
             optimconfigs={
                 "explicit_hess": "estimagic",
                 "estimagic": True,
-                "jax": False,
                 "jax_jit": True,
                 "jax_jac": False,
                 "parallel": False,
@@ -554,21 +553,18 @@ def test_method():
             fname_RL,
             # 60 secs - possibly less stable
             # pconfig={
-            #     "jax": False,
             #     "jax_jit":True,
             #     "jax_jac": True,
             #     "jax_hess": False,
             #     "parallel": True},
             # 12min
             # pconfig={
-            #     "jax": False,
             #     "jax_jit":True,
             #     "jax_jac": True,
             #     "jax_hess": False,
             #     "parallel": False},
             # 18s
             # pconfig={
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": False,
             #     "jax_hess": False,
@@ -576,7 +572,6 @@ def test_method():
             # },
             # 30s
             # pconfig={
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": False,
             #     "jax_hess": False,
@@ -584,7 +579,6 @@ def test_method():
             # },
             pconfig={
                 "estimagic": True,
-                "jax": False,
                 "jax_jit": False,
                 "jax_jac": False,
                 "parallel": False,
@@ -600,7 +594,6 @@ def test_method():
             fname_dualRL,
             # 45 - possibly less stable
             # pconfig={
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": True,
             #     "jax_hess": False,
@@ -608,14 +601,12 @@ def test_method():
             # },
             # ?
             # pconfig={
-            #     "jax": False,
             #     "jax_jit":True,
             #     "jax_jac": True,
             #     "jax_hess": False,
             #     "parallel": False},
             # 31s
             # pconfig={
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": False,
             #     "jax_hess": False,
@@ -623,7 +614,6 @@ def test_method():
             # },
             # 39s
             pconfig={
-                "jax": False,
                 "jax_jit": False,
                 "jax_jac": False,
                 "jax_hess": False,
@@ -640,11 +630,10 @@ def test_method():
             fname_RL,
             # 106s
             # pconfig={
-            #         "jax": False,
             #         "parallel": False
             #     }
             # 8s
-            pconfig={"jax": False, "parallel": True},
+            pconfig={"parallel": True},
         )
 
     with Timer():
@@ -655,14 +644,13 @@ def test_method():
             fname_dualRL,
             # 106s
             # pconfig={
-            #         "jax": False,
             #         "parallel": False
             #     }
             # 8s
-            pconfig={"jax": False, "parallel": True},
+            pconfig={"parallel": True},
         )
     #     cbm, success = pycbm.cbm_lap(
-    #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
+    #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={}
     #     )
     #
     # fname_RL = os.path.join(example_RL_task_dir, "lap_RL_jax.pickle")
@@ -673,7 +661,7 @@ def test_method():
     #         data,
     #         jax.jit(model_RL_jax),
     #         prior_RL,
-    #         fname_RL,  # , pconfig={"jax": True}
+    #         fname_RL,  # , pconfig={}
     #         pconfig={"estimagic": False},
     #     )
 
@@ -683,7 +671,7 @@ def test_method():
     )
 
     # cbm, success = pycbm.cbm_lap(
-    #     data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
+    #     data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={}
     # )
 
     # TODO: Test loading from the pickle file instead
@@ -703,7 +691,7 @@ def test_method():
         return F, G, H
 
     # out = pycbm.cbm_hbi(
-    #     data, models_jax, fcbm_maps, fname_hbi, optimconfigs={"jax": True}
+    #     data, models_jax, fcbm_maps, fname_hbi, optimconfigs={}
     # )
     with Timer():
         out = pycbm.cbm_hbi(
@@ -713,11 +701,10 @@ def test_method():
             models,
             fcbm_maps,
             fname_hbi,
-            # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+            # optimconfigs={"implicit": False},
             # 611s
             optimconfigs={
                 "estimagic": True,
-                "jax": False,
                 "jax_jit": False,
                 "jax_jac": False,
                 "parallel": True,
@@ -733,7 +720,7 @@ def test_method():
             # models,
             fcbm_maps,
             fname_hbi,
-            # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
+            # optimconfigs={, "implicit": False},
             # 63s
             # 52 s with scipy_lbfgsb
             # 86s with fides
@@ -741,7 +728,6 @@ def test_method():
             # 28s with scipy_lbfgsb post-bugfix
             optimconfigs={
                 "estimagic": True,
-                "jax": False,
                 "jax_jit": True,
                 "jax_jac": False,
                 "parallel": False,
@@ -750,7 +736,6 @@ def test_method():
             # 100s post-bugfix
             # optimconfigs={
             #     "estimagic": True,
-            #     "jax": False,
             #     "jax_jit": False,
             #     "jax_jac": False,
             #     "parallel": True,
@@ -759,7 +744,6 @@ def test_method():
             # 178s
             # optimconfigs={
             #     "estimagic": True,
-            #     "jax": False,
             #     "jax_jit": False,
             #     "jax_jac": False,
             #     "parallel": False,
@@ -768,7 +752,6 @@ def test_method():
             # 184s
             # optimconfigs={
             #     "estimagic": True,
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": True,
             #     "parallel": False,
@@ -776,7 +759,6 @@ def test_method():
             # 155s - 179s
             # optimconfigs={
             #     "estimagic": True,
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": True,
             #     "parallel": True,
@@ -784,7 +766,6 @@ def test_method():
             # 167s
             # optimconfigs={
             #     "estimagic": True,
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": False,
             #     "parallel": False,
@@ -793,7 +774,6 @@ def test_method():
             # 89s post-bugfix
             # optimconfigs={
             #     "estimagic": True,
-            #     "jax": False,
             #     "jax_jit": True,
             #     "jax_jac": False,
             #     "parallel": True,
@@ -806,8 +786,8 @@ def test_method():
     #     models_FGH,
     #     fcbm_maps,
     #     fname_hbi,
-    #     # optimconfigs={"jax": "ScipyBFGS", "implicit": False},
-    #     optimconfigs={"jax": False, "Gconf": "on", "Hconf": "on"},
+    #     # optimconfigs={"implicit": False},
+    #     optimconfigs={"Gconf": "on", "Hconf": "on"},
     # )
     return out
 
@@ -851,10 +831,10 @@ def test_jit():
             model_RL,
             prior_RL,
             fname_RL,
-            pconfig={"jax": False},
+            pconfig={},
         )
     #     cbm, success = pycbm.cbm_lap(
-    #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={"jax": False}
+    #         data, model_dualRL, prior_dualRL, fname_dualRL, pconfig={}
     #     )
     #
     # fname_RL = os.path.join(example_RL_task_dir, "lap_RL_jax.pickle")
@@ -865,7 +845,7 @@ def test_jit():
     #         data,
     #         jax.jit(model_RL_jax),
     #         prior_RL,
-    #         fname_RL,  # , pconfig={"jax": True}
+    #         fname_RL,  # , pconfig={}
     #         pconfig={"estimagic": False},
     #     )
 
