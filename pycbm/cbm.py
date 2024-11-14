@@ -305,6 +305,14 @@ def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
 
 
 def cbm_lap(data, model, prior, fname="", pconfig=None):
+    """
+    data: {list of dicts, dict}
+    """
+    if isinstance(data, (list, tuple)):
+        pass
+    else:
+        data = [data]
+
     logfile = "testlog.txt"
     # Evaluate prior
     mu = prior["mean"]
