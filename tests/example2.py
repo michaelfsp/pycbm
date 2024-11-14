@@ -22,6 +22,8 @@ subj1 = data[0]
 # subj2 = data[1]
 
 print(pycbm.model_hybrid(np.array([1, 1, 1, 1, 1, 1, 1]), subj1))
+print(pycbm.model_mb(np.array([1, 1, 1, 1]), subj1))
+print(pycbm.model_mf(np.array([1, 1, 1, 1, 1, 1]), subj1))
 
 ## %% 27
 # v = 6.25

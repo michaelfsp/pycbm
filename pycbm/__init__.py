@@ -35,4 +35,4 @@ from .hbi import (
 from .plotting import cbm_hbi_plot
 
 from .examples import model_dualRL, model_RL
-from .examples import model_mb, model_hybrid  # , model_mf
+from .examples import model_mb, model_hybrid, model_mf
