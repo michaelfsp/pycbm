@@ -74,7 +74,7 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
                 func = sigmoid
             elif func == "exp":
                 func = np.exp
-            elif func == "none":
+            elif func == "none" or func is None:
                 func = none
 
             tx[i] = func(x[i])
