@@ -31,6 +31,7 @@ from .hbi import (
     hbi_qm,
     hbi_qmutau,
     hbi_sumstats,
+    cbm_hbi_ttest,
 )
 
 from .plotting import cbm_hbi_plot

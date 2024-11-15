@@ -6,6 +6,7 @@ import pickle
 import numpy as np
 import ray
 from scipy.special import gammaln, log1p, psi
+from scipy.stats import t
 
 from .cbm import cbm_loggaussian, cbm_quad_lap, cbm_quad_lap_ray
 from .config import cbm_hbi_config, cbm_optim_config
@@ -1015,5 +1016,53 @@ def cbm_hbi_null(data, fname_cbm):
     return cbm
 
 
-# Additional helper functions would need to be translated as well:
-# cbm_hbi_config, cbm_hbi_init, cbm_hbi_hbi, and cbm_hbi_exceedance
+def cbm_hbi_ttest(cbm, k, m, d=None):
+    """
+    Uses the hierarchical errorbars computed by cbm_hbi to make an inference
+    about a parameter at the population level.
+
+    Parameters:
+    cbm: The fitted cbm object (can also be a filepath to a serialized cbm object).
+    k: Index of the model of interest in the cbm file.
+    m: The null hypothesis value (the test will compare against this value).
+    d: Indices of the parameters of interest (optional).
+
+    Returns:
+    p: p-value of the test.
+    stats: Dictionary containing t-statistics, p-value, and degrees of freedom.
+
+    Adapted to Python by Michael Pereira based on original implementation in MATLAB
+    by Payam Piray.
+    """
+    if isinstance(cbm, str):
+        # Load the cbm object from a file if a string path is provided
+        import pickle
+
+        with open(cbm, "rb") as file:
+            cbm = pickle.load(file)
+
+    qmutau = cbm["math"]["qmutau"][k]
+    a = np.array(qmutau["a"])
+    e = np.array(qmutau["he"])
+    nk = qmutau["nk"]
+    Dk = len(a)
+
+    if not isinstance(m, np.ndarray):
+        m = np.array(m)
+
+    if d is None:
+        d = np.arange(Dk)
+    elif not isinstance(d, np.ndarray):
+        d = np.array(d)
+
+    if m.size != d.size:
+        raise ValueError(
+            "The number of elements in m should match the dimension of the corresponding model"
+        )
+
+    t_stat = (a[d] - m) / e[d]
+    p_val = 2 * t.cdf(-np.abs(t_stat), nk)
+
+    stats = {"tstat": t_stat, "pval": p_val, "df": nk}
+
+    return p_val, stats
