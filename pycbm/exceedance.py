@@ -53,21 +53,40 @@ def compute_exceedance(alpha, L, L0, Nsamp):
 
 
 def dirichlet_exceedance(alpha, Nsamp=1e6):
+    """
+    Compute exceedance probabilities for a Dirichlet distribution.
+
+    Parameters:
+    alpha : array-like
+        Dirichlet parameters.
+    Nsamp : int, optional
+        Number of samples used to compute exceedance probabilities. Default is 1e6.
+
+    Returns:
+    xp : ndarray
+        Exceedance probabilities.
+    """
     Nk = len(alpha)
+
     # Perform sampling in blocks to manage memory usage
-    blk = np.ceil(Nsamp * Nk * 8 / 2**28)
-    blk = [Nsamp // blk] * blk
-    blk[-1] = Nsamp - sum(blk[:-1])
+    blk = int(np.ceil(Nsamp * Nk * 8 / 2**28))
+    blk_sizes = np.full(blk, Nsamp // blk, dtype=int)
+    blk_sizes[-1] += Nsamp % blk  # Adjust the last block size
 
     xp = np.zeros(Nk)
-    for b in blk:
-        # Sample from univariate gamma densities then normalise
-        r = gamma.rvs(alpha, size=(b, Nk))
-        r /= r.sum(axis=1, keepdims=True)
 
-        # Exceedance probabilities
-        j = np.argmax(r, axis=1)
-        xp += np.bincount(j, minlength=Nk)
+    for blk_size in blk_sizes:
+        # Sample from univariate gamma densities then normalize
+        r = np.zeros((blk_size, Nk))
+        for k in range(Nk):
+            r[:, k] = gamma.rvs(alpha[k], scale=1, size=blk_size)
+
+        # Normalize rows to sum to 1
+        r /= np.sum(r, axis=1, keepdims=True)
+
+        # Compute exceedance probabilities
+        max_indices = np.argmax(r, axis=1)
+        xp += np.histogram(max_indices, bins=np.arange(Nk + 1))[0]
 
     xp /= Nsamp
     return xp
