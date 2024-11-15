@@ -96,6 +96,7 @@ def cbm_optim_config(d, optconfig=None):
 
     default_config = {
         "verbose": True,
+        "save_data": False,  # TODO: save_data=True is not yet implemented
         "interface": "scipy",  # can be either estimagic, jaxopt or scipy
         "algorithm": "BFGS",  # BFGS, L-BFGS-B, ScipyBFGS; for interface == "scipy" it should be "BFGS"; L-BFGS-B is not recommended
         "gradient": "off",

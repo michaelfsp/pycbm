@@ -511,9 +511,15 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             # Further calculations as in MATLAB code, adapted to Python
 
     telapsed = time.time() - start_timer
+    if pconfig["save_data"]:
+        sdata = data
+    else:
+        sdata = []
+
     cbm = {
         "method": __file__,
         "input": {
+            "data": sdata,
             "model": model.__name__,
             "prior": prior,
             "config": pconfig,
@@ -690,3 +696,112 @@ def cbm_loop_quad_lap(data, models, priors, allconfigs, fid, mode="LAP"):
                 G_n_l.append(G_n)
                 flag_n_l.append(flag_n)
     pass
+
+
+def cbm_lap_aggregate(fname_subjs, fname_agg=None):
+    if fname_agg is None:
+        save_agg = False
+    else:
+        save_agg = True
+
+    N = len(fname_subjs)
+
+    data = [None] * N
+    flags = np.full(N, np.nan)
+    telapsed = np.full(N, np.nan)
+    loglik = np.full(N, np.nan)
+    theta = [None] * N
+    A = [None] * N
+    lme = np.full(N, np.nan)
+    Ainvdiag = [None] * N
+    logdetA = np.full(N, np.nan)
+    gradient = []
+
+    for n in range(N):
+        with open(fname_subjs[n], "rb") as f:
+            cbm = pickle.load(f)
+
+        # input field
+        if len(cbm["input"]["data"]) > 0:
+            data[n] = cbm["input"]["data"]
+        if n == 0:
+            model = cbm["input"]["model"]
+            prior = cbm["input"]["prior"]
+            config = cbm["input"]["config"]
+            fname = None
+
+        # profile field
+        # we use [] around flags[n] to unpack the single item list in
+        # cbm["profile"]["optim"]["flag"]
+        [flags[n]] = cbm["profile"]["optim"]["flag"]
+        gradient.append(cbm["profile"]["optim"]["gradient"])
+        telapsed[n] = cbm["profile"]["optim"]["telapsed"]
+        if n == 0:
+            numinit = cbm["profile"]["optim"]["numinit"]
+            range_ = cbm["profile"]["optim"]["range"]
+
+        # math field
+        # use [x] = a to unpack single list a to x
+        [loglik[n]] = cbm["math"]["loglik"]
+        [theta[n]] = cbm["math"]["theta"]
+        [A[n]] = cbm["math"]["A"]
+        [lme[n]] = cbm["math"]["lme"]
+        [Ainvdiag[n]] = cbm["math"]["Ainvdiag"]
+        [logdetA[n]] = cbm["math"]["logdetA"]
+
+        # output field
+        lme[n] = cbm["output"]["log_evidence"]
+
+    # Create structured output
+    input_struct = {
+        "data": data,
+        "model": model,
+        "prior": prior,
+        "config": config,
+        "fname": fname,
+    }
+
+    math_struct = {
+        "loglik": loglik,
+        "theta": theta,
+        "A": A,
+        "lme": lme,
+        "Ainvdiag": Ainvdiag,
+        "logdetA": logdetA,
+    }
+
+    optim_struct = {
+        "numinit": numinit,
+        "range": range_,
+        "telapsed": telapsed,
+        "flag": flags,
+        "gradient": np.array(gradient),
+    }
+
+    profile_struct = {
+        "datetime": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "filename": "cbm_lap_aggregate",
+        "optim": optim_struct,
+    }
+
+    output_struct = {
+        "parameters": np.array([theta_i for theta_i in theta if theta_i is not None]).T,
+        "loglik": loglik,
+        "log_evidence": lme,
+    }
+
+    cbm = {
+        "method": "cbm_lap_aggregate",
+        "input": input_struct,
+        "profile": profile_struct,
+        "math": math_struct,
+        "output": output_struct,
+    }
+
+    # Save aggregated cbm if filename is provided
+    if save_agg:
+        with open(fname_agg, "wb") as f:
+            pickle.dump(cbm, f)
+
+    print(f"Aggregation is done over {N} subjects :]")
+    return cbm

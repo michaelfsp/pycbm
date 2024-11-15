@@ -6,6 +6,7 @@ from .cbm import (
     cbm_quad_lap,
     neglogloggaussian,
     quad_map,
+    cbm_lap_aggregate,
 )
 
 from .optim import cbm_optim, OptimResults
