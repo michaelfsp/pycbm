@@ -7,7 +7,7 @@ import numpy as np
 import scipy.io as scio
 
 import pycbm
-from pycbm import model_hybrid  # , model_mb, model_mf
+from pycbm import model_hybrid, model_mb, model_mf
 
 # %% 26
 example_2step_task_dir = "/home/michael/git/pycbm/pycbm/examples/example_2step_task/"
@@ -21,21 +21,21 @@ data = fdata["data"]
 subj1 = data[0]
 # subj2 = data[1]
 
-print(pycbm.model_hybrid(np.array([1, 1, 1, 1, 1, 1, 1]), subj1))
-print(pycbm.model_mb(np.array([1, 1, 1, 1]), subj1))
-print(pycbm.model_mf(np.array([1, 1, 1, 1, 1, 1]), subj1))
+# print(pycbm.model_hybrid(np.array([1, 1, 1, 1, 1, 1, 1]), subj1))
+# print(pycbm.model_mb(np.array([1, 1, 1, 1]), subj1))
+# print(pycbm.model_mf(np.array([1, 1, 1, 1, 1, 1]), subj1))
 
 ## %% 27
-# v = 6.25
-# prior_mb = {"mean": np.zeros(4), "variance": v}
-# fname_mb = os.path.join(example_2step_task_dir, "lap_mb.pickle")
-#
-# pconfig_def = {
-#    "parallel": False,
-#    "explicit_hess": False,
-#    "interface": "scipy",
-# }
-#
+v = 6.25
+prior_mb = {"mean": np.zeros(4), "variance": v}
+fname_mb = os.path.join(example_2step_task_dir, "lap_mb.pickle")
+
+pconfig_def = {
+    "parallel": False,
+    "explicit_hess": False,
+    "interface": "scipy",
+}
+
 # cbm, success = pycbm.cbm_lap(
 #    data,
 #    model_mb,
@@ -43,43 +43,53 @@ print(pycbm.model_mf(np.array([1, 1, 1, 1, 1, 1]), subj1))
 #    fname_mb,
 #    pconfig=copy.deepcopy(pconfig_def),
 # )
-"""
+
 # %% 28
-% create a directory for individual output files:
-mkdir('lap_subjects');
+lap_subjects_dir = (
+    "/home/michael/git/pycbm/pycbm/examples/example_2step_task/lap_subjects/"
+)
 
-% 1st input: data
-% now the input data should be the data of subject 1
-data_subj = data(1);
+# 1st input: data
+# now the input data should be the data of subject 1
+data_subj = data[0]
 
-% 2nd input: function handle of model (i.e. @model_mf)
+# 2nd input: function handle of model (i.e. model_mf)
 
-% 3rd input: a prior struct. The size of mean should 
-% be equal to the number of parameters
-prior_mf = struct('mean',zeros(6,1),'variance',6.25);
+# 3rd input: a prior struct. The size of mean should
+# be equal to the number of parameters
+prior_mf = {"mean": np.zeros(6), "variance": v}
 
-% 4th input: output file
-% note that here the output is associated with subject 1
-% we save all output files in the lap_subjects directory
-fname_mf_subj = fullfile('lap_subjects','lap_mf_1.mat');
+# 4th input: output file
+# note that here the output is associated with subject 1
+# we save all output files in the lap_subjects directory
+fname_mf_subj = os.path.join(lap_subjects_dir, "lap_mf_1.pickle")
 
-cbm_lap(data_subj, @model_mf, prior_mf, fname_mf_subj);
+# cbm, success = pycbm.cbm_lap(
+#    data_subj, model_mf, prior_mf, fname_mf_subj, pconfig=copy.deepcopy(pconfig_def)
+# )
+
+for n in range(1, 21):
+    data_subj = data[n - 1]
+    fname_mf_subj = os.path.join(lap_subjects_dir, "lap_mf_{}.pickle".format(n))
+    cbm, success = pycbm.cbm_lap(
+        data_subj, model_mf, prior_mf, fname_mf_subj, pconfig=copy.deepcopy(pconfig_def)
+    )
+
 
 # %% 29
-% first make a list of lap_mf_* files:
-fname_subjs = cell(20,1);
-for n=1:length(fname_subjs)
-    fname_subjs{n} = fullfile('lap_subjects',['lap_mf_' num2str(n) '.mat']);
-end
-fname_subjs
+# first make a list of lap_mf_* files:
+fname_subjs = []
+for n in range(1, 21):
+    fname_subjs.append(os.path.join(lap_subjects_dir, "lap_mf_{}.pickle".format(n)))
 
 # %% 30
-fname_mf = 'lap_mf.mat';
-cbm_lap_aggregate(fname_subjs,fname_mf);
-% Running this command prints a report on your matlab output
-% (e.g. on the command window)
+fname_mf = "lap_mf.pickle"
+pycbm.cbm_lap_aggregate(fname_subjs, fname_mf)
+# Running this command prints a report on your matlab output
+# (e.g. on the command window)
 
 # %% 31
+"""
 % 1st input: data for all subjects
 fdata = load('all_data.mat');
 data  = fdata.data;
