@@ -4,3 +4,4 @@ pycbm/examples/example_RL_task/__pycache__
 # pixi environments
 .pixi
 *.egg-info
+pycbm/examples/example_2step_task/lap_subjects/*
