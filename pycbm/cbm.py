@@ -13,8 +13,6 @@ from .config import cbm_optim_config
 from .utils import cbm_check_input
 
 
-# TODO: implement cbm_lap_aggregate()
-
 import numba
 
 
