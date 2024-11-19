@@ -119,6 +119,7 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
 
         # Add some spacing between the subplots
         plt.subplots_adjust(wspace=0.3)
+        # plt.tight_layout()
 
         # Parameters plot
         # plt.subplot(1, 2, 2)
@@ -133,8 +134,8 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
                 color="b",
             )
         plt.xticks(range(D), param_names, rotation=45, ha="right")
-        plt.ylabel("Parameter Estimate")
+        plt.ylabel("Group parameters")
         plt.title(f"Parameters of {model_names[k]}")
 
-        plt.tight_layout()
+        # plt.tight_layout()
     plt.show()
