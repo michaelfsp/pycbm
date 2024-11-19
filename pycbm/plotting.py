@@ -1,4 +1,5 @@
 import pickle
+import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -83,43 +84,57 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
             txl[i] = func(x[i] - cbm["output"]["group_hierarchical_errorbar"][k][i])
 
     # Plotting
-    # Bayesian model comparison plot
-    plt.figure(figsize=(10, 5))
-    plt.title("Bayesian Model Comparison")
-    ax1 = plt.subplot(1, 2, 1, frameon=False)
-    plt.bar(
-        model_names,
-        pxp,
-        color="r",
-        alpha=0.6,
-    )
-    plt.ylim(0, 1)
-    plt.ylabel(f"{xplabel}")
-    plt.xticks([])
-    ax2 = plt.subplot(1, 2, 2, frameon=False, sharey=ax1)
-    plt.bar(model_names, freq, color="b", alpha=0.6)
-    plt.ylim(0, 1)
-    plt.ylabel("Model frequency")
-    plt.xticks([])
-
-    # Parameters plot
-    # plt.subplot(1, 2, 2)
-    plt.figure()
-    for i in range(D):
-        plt.errorbar(
-            i,
-            tx[i],
-            yerr=[[tx[i] - txl[i]], [txh[i] - tx[i]]],
-            fmt="o",
-            label=param_names[i],
+    with sns.axes_style("ticks"):
+        sns.set_color_codes("deep")
+        # sns.set_theme()
+        # Bayesian model comparison plot
+        # Exceedance probabilities
+        # f = plt.figure(figsize=(10, 5))
+        # ax1 = plt.subplot(1, 2, 1, frameon=False, sharey=True)
+        f, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5), sharey=False)
+        f.suptitle("Bayesian Model Comparison")
+        # plt.bar(
+        ax1.bar(
+            model_names,
+            pxp,
+            color="r",
+            # alpha=0.8,
         )
-    plt.xticks(range(D), param_names, rotation=45, ha="right")
-    plt.ylabel("Parameter Estimate")
-    plt.title(f"Parameters of {model_names[k]}")
+        ax1.set_ylim(0, 1)
+        ax1.set_ylabel(f"{xplabel}")
+        # plt.xticks([])
 
-    plt.tight_layout()
+        # Model frequencies
+        # ax2 = plt.subplot(1, 2, 2, frameon=False, sharey=ax1)
+        # plt.bar(model_names, freq, color="b", alpha=0.8)
+        ax2.bar(
+            model_names,
+            freq,
+            color="b",
+            # alpha=0.8,
+        )
+        ax2.set_ylim(0, 1)
+        ax2.set_ylabel("Model frequency")
+        # plt.xticks([])
+
+        # Add some spacing between the subplots
+        plt.subplots_adjust(wspace=0.3)
+
+        # Parameters plot
+        # plt.subplot(1, 2, 2)
+        plt.figure()
+        for i in range(D):
+            plt.errorbar(
+                i,
+                tx[i],
+                yerr=[[tx[i] - txl[i]], [txh[i] - tx[i]]],
+                fmt="o",
+                label=param_names[i],
+                color="b",
+            )
+        plt.xticks(range(D), param_names, rotation=45, ha="right")
+        plt.ylabel("Parameter Estimate")
+        plt.title(f"Parameters of {model_names[k]}")
+
+        plt.tight_layout()
     plt.show()
-
-
-# Example usage (assuming `cbm` data structure is ready and appropriately formatted)
-# cbm_hbi_plot(cbm, model_names=['Model 1', 'Model 2'], param_names=['Param 1', 'Param 2'], transform=[none, sigmoid], k=0)
