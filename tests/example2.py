@@ -2,6 +2,9 @@ import copy
 import os
 import pickle
 
+import seaborn as sns
+
+sns.set_theme()
 import matplotlib.pyplot as plt
 import numpy as np
 import scipy.io as scio
@@ -34,6 +37,7 @@ pconfig_def = {
     "parallel": False,
     "explicit_hess": False,
     "interface": "scipy",
+    "algorithm": "L-BFGS-B",
 }
 
 # cbm, success = pycbm.cbm_lap(
@@ -129,7 +133,9 @@ fcbm_maps = [
 # 4th input: a file address for saving the output
 fname_hbi = os.path.join(example_2step_task_dir, "hbi_2step.pickle")
 
-cbm = pycbm.cbm_hbi(data, models, fcbm_maps, fname_hbi)
+cbm = pycbm.cbm_hbi(
+    data, models, fcbm_maps, fname_hbi, optimconfigs=copy.deepcopy(pconfig_def)
+)
 # Running this command prints a report
 
 # %% 32
