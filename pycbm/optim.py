@@ -322,7 +322,7 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
         if not res.success:
             # If the optimization didn't conclude successfully skip this
             # realization of the minimization process
-            print("Failed round of initialization.")
+            print("Initialization {} out of {} failed.".format(k, numrep))
             continue
 
         sumG = np.mean(np.abs(res.jac))
