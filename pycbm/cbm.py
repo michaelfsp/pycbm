@@ -342,7 +342,9 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
         print("=" * 70)
         print(f"Number of samples: {N}\n")
         print(f"Number of parameters: {d}\n")
-        print(f"Number of initializations: {numinit}\n")
+        print(
+            f"Number of initializations: {numinit+1}\n"
+        )  # The prior mean is used as an additional init so we add 1 to numinit
         print("-" * 70)
 
     # Test the model (assuming cbm_check_input is a function you will define)
