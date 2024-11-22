@@ -1,0 +1,13 @@
+[tool.pyright]
+# # venvPath = "/home/michael/miniforge3/envs/"
+# # venv = "m311cuda126"
+venvPath = "/home/michael/git/pycbm/.pixi/envs/"
+venv = "default"
+extraPahts = ["pycbm"]
+pythonVersion = "3.11"
+pythonPlatform = "Linux"
+# # python.pythonPath = "/home/michael/miniforge3/envs/m311cuda126/bin/python"
+
+[tool.pytest.ini_options]
+addopts = "-ra -q"
+testpaths = ["tests", "integration"]
