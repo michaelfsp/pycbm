@@ -3,7 +3,7 @@ import scipy.optimize as sciopt
 from dataclasses import dataclass
 
 from numdifftools.core import Hessian, Jacobian
-import estimagic as em
+import optimagic as om
 
 from .utils import logging
 
@@ -24,67 +24,90 @@ class OptimResults:
 
 
 def optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
-    if optconfig["algorithm"] in (
-        "BFGS",
-        "L-BFGS-B",
-        "trust-ncg",
-        "trust-exact",
-        "trust-krylov",
-    ):
-        options = {
-            "disp": False,
-            "gtol": 1e-6,
-            # "xrtol": 1e-6,
-            "maxiter": 400,
-            # "eps": 1.4901161193847656e-08,
-            # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
-        }
-    elif optconfig["algorithm"] in ("Newton-CG"):
-        options = {
-            "disp": False,
-            # "gtol": 1e-6,
-            "xtol": 1e-6,
-            "maxiter": 400,
-            # "eps": 1.4901161193847656e-08,
-            # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
-        }
+    # if optconfig["algorithm"] in (
+    #     "BFGS",
+    #     "L-BFGS-B",
+    #     "trust-ncg",
+    #     "trust-exact",
+    #     "trust-krylov",
+    # ):
+    #     options = {
+    #         "disp": False,
+    #         "gtol": 1e-6,
+    #         # "xrtol": 1e-6,
+    #         "maxiter": 400,
+    #         # "eps": 1.4901161193847656e-08,
+    #         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    #     }
+    # elif optconfig["algorithm"] in ("Newton-CG"):
+    #     options = {
+    #         "disp": False,
+    #         # "gtol": 1e-6,
+    #         "xtol": 1e-6,
+    #         "maxiter": 400,
+    #         # "eps": 1.4901161193847656e-08,
+    #         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    #     }
+    options = {
+        "disp": optconfig["disp"],
+        # "gtol": 1e-6,
+        # "tol": 1e-6,
+        "maxiter": optconfig["maxiter"],
+        "eps": optconfig["eps"],
+        # "eps": 1.4901161193847656e-08,
+        # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    }
 
     res = sciopt.minimize(
         fun=h,
         x0=init,
         jac=grad,
-        # method="Newton-CG",
-        # options=options_Newton_CG,
-        # method="trust-ncg",
-        # method="trust-krylov",
+        tol=optconfig["tol"],
         hess=hess,
         options=options,
-        # method="trust-exact",  # not stable
-        # hess=hess,
-        # BFGS doesn't take a Hessian
         method=optconfig["algorithm"],
-        # hess=None,
         callback=callback,
     )
 
-    if not res.success:
-        return res, None
+    # if not res.success:
+    #     breakpoint()
+    #     return res, None
+
+    # if False:
+    #     pass
+    #
+    # else:
+    #     if callable(hess):
+    #         H_tmp = hess(res.x)
+    #
+    #     elif not optconfig["explicit_hess"]:
+    #         if isinstance(res.hess_inv, np.ndarray):
+    #             H_tmp = np.linalg.inv(res.hess_inv)
+    #         else:
+    #             H_tmp = np.linalg.inv(res.hess_inv.todense())
+    #     else:
+    #         if optconfig["explicit_hess"] == "optimagic":
+    #             H_tmp = om.second_derivative(
+    #                 func=h, params=res.x, f0=res.fun
+    #             ).derivative
+    #             # breakpoint()
+    #         elif optconfig["explicit_hess"] == "numdifftools":
+    #             H_tmp = Hessian(h)(res.x)
+
+    if optconfig["explicit_hess"]:
+        # save some time by not bothering with the matrix inversions because we are going to
+        # explicitly compute the Hessian later
+        H_tmp = None
 
     else:
-        if callable(hess):
-            H_tmp = hess(res.x)
-
-        elif not optconfig["explicit_hess"]:
-            if isinstance(res.hess_inv, np.ndarray):
-                H_tmp = np.linalg.inv(res.hess_inv)
-            else:
-                H_tmp = np.linalg.inv(res.hess_inv.todense())
+        if isinstance(res.hess_inv, np.ndarray):
+            H_tmp = np.linalg.inv(res.hess_inv)
         else:
-            # FIXME: implement this
-            raise Exception("explicit_hess not implemented yet in optim_scipy")
+            # try:
+            H_tmp = np.linalg.inv(res.hess_inv.todense())
+            # except:
             # H_tmp = None
-
-        return res, H_tmp
+    return res, H_tmp
 
 
 def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
@@ -230,14 +253,14 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
     # Define the optimization options
     # TODO: reconfirm we don't want to set a specific gtol for the optimizer
     # options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
-    options = {
-        "disp": False,
-        "gtol": 1e-6,
-        # "xrtol": 1e-6,
-        "maxiter": 400,
-        # "eps": 1.4901161193847656e-08,
-        # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
-    }
+    # options = {
+    #     "disp": False,
+    #     "gtol": 1e-6,
+    #     # "xrtol": 1e-6,
+    #     "maxiter": 400,
+    #     # "eps": 1.4901161193847656e-08,
+    #     # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    # }
 
     if optconfig["objective_limit"]:
 
@@ -262,6 +285,7 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
     P = []
     NLL = []
     k = 0
+    failed_init_count = 0
 
     while (
         k < numrep
@@ -276,7 +300,9 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
 
         if optconfig["interface"] == "scipy":
             if not grad:
-                grad = "3-point"  # TODO: make this a default for optconfig
+                grad = optconfig[
+                    "numerical_jac_method"
+                ]  # TODO: make this a default for optconfig
 
             try:
                 res, H_tmp = optim_scipy(
@@ -295,7 +321,9 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
 
         elif optconfig["interface"] == "jaxopt":
             if not grad:
-                grad = "3-point"  # TODO: make this a default for optconfig
+                grad = optconfig[
+                    "numerical_jac_method"
+                ]  # TODO: make this a default for optconfig
 
             res, H_tmp = optim_jaxopt(
                 h=h,
@@ -308,7 +336,9 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
 
         elif optconfig["interface"] == "estimagic":
             if not grad:
-                grad = "3-point"  # TODO: make this a default for optconfig
+                grad = optconfig[
+                    "numerical_jac_method"
+                ]  # TODO: make this a default for optconfig
 
             res, H_tmp = optim_optimagic(
                 h=h,
@@ -322,7 +352,11 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
         if not res.success:
             # If the optimization didn't conclude successfully skip this
             # realization of the minimization process
-            print("Initialization {} out of {} failed.".format(k, numrep))
+            # To get the initialization index we have to subtract 1 as 1 is added at the beginning of every loop
+            # print("Initialization with index {} / {} failed.".format(k - 1, numrep))
+            # breakpoint()
+            failed_init_count += 1
+            # print("Failed init!")
             continue
 
         sumG = np.mean(np.abs(res.jac))
@@ -350,16 +384,26 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
                 if optconfig["explicit_hess"] == "numdifftools":
                     # H_tmp = Hessian(h)(res.x)
                     H_tmp = Jacobian(grad)(res.x)
-                elif optconfig["explicit_hess"] == "estimagic":
+                elif optconfig["explicit_hess"] == "optimagic":
                     # H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
-                    H_tmp = em.first_derivative(func=grad, params=res.x)["derivative"]
+                    # TODO: Check if resolution is increased if not using f0
+                    H_tmp = om.first_derivative(
+                        func=grad,
+                        params=res.x,
+                        f0=res.fun,
+                    ).derivative
 
             else:
                 # if we don't have the jacobian then we have to compute the second derivative of the function
                 if optconfig["explicit_hess"] == "numdifftools":
                     H_tmp = Hessian(h)(res.x)
                 elif optconfig["explicit_hess"] == "estimagic":
-                    H_tmp = em.second_derivative(func=h, params=res.x)["derivative"]
+                    # TODO: Check if resolution is increased if not using f0
+                    H_tmp = om.second_derivative(
+                        func=h,
+                        params=res.x,
+                        f0=res.fun,
+                    ).derivative
 
         else:
             # Oterwise we have it from the optimizer. BFGS returns the inverse of the Hessian so we need to invert it
@@ -428,6 +472,9 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
         #         "--- The message of optimization routine is:\n",
         #     )
         #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
+
+    if failed_init_count > 0:
+        print("{} / {} initializations failed.\n".format(failed_init_count, k))
 
     if flag == 0:
         logging(

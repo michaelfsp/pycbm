@@ -101,21 +101,31 @@ def cbm_optim_config(d, optconfig=None):
         "algorithm": "BFGS",  # BFGS, L-BFGS-B, ScipyBFGS; for interface == "scipy" it should be "BFGS"; L-BFGS-B is not recommended
         "gradient": "off",
         "hessian": "off",
+        "numerical_jac_method": "3-point",
         "objective_limit": -1e-10,
+        "maxiter": 400,
+        # "tol": 1e-6,
+        "tol": None,
+        # "eps": np.sqrt(np.finfo(float).eps),
+        "eps": None,
+        "disp": False,  # display optimizer interim results
         "range": np.array(
             [
                 np.full(d, -5.0),
                 np.full(d, 5.0),
             ]
         ),  # Replaces MATLAB's -5*ones(1,d);5*ones(1,d)
-        "tolgrad": 0.001001,
-        "tolgrad_liberal": [0.1],
+        # tolgrad and tolgrad_liberal are not in use either in MATLAB or in this code
+        "tolgrad": 0.001001,  # used as a stopping condition in cbm_optim
+        # it is the value against which the sum of Gradients is compared
+        "tolgrad_liberal": [0.1],  # used as a fallback for the previous
+        # value when optimization isn't successful in the first round
         "inits": [],
         "numinit": min(7 * d, 100),
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
-        "explicit_hess": False,  # False, 'numdifftools' or 'estimagic'
+        "explicit_hess": False,  # False, 'numdifftools' or 'optimagic'
         # TODO: actually implement "fallback_hess" and separate it from explicit_hess
         "fallback_hess": "numdifftools",  # numdifftools or estimagic
         "parallel": False,

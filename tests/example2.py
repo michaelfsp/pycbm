@@ -35,9 +35,11 @@ fname_mb = os.path.join(example_2step_task_dir, "lap_mb.pickle")
 
 pconfig_def = {
     "parallel": False,
-    "explicit_hess": False,
+    # "explicit_hess": False,
     "interface": "scipy",
     "algorithm": "L-BFGS-B",
+    # "explicit_hess": "optimagic",
+    "explicit_hess": "numdifftools",
 }
 
 # cbm, success = pycbm.cbm_lap(
