@@ -807,8 +807,11 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
             # for n in range(N):
             #     for k in range(K):
             if flag[k, n] < 1:
+                # if no good gradient found(i.e. optimization wasn't successful), use the prior values for this subject-model
                 theta_n = priors[k]["mean"]
-                logf[k, n] = cbm_loggaussian(theta_n, models[k], priors[k], data[n])
+                logf[k, n], _, _ = cbm_loggaussian(
+                    theta_n, models[k], priors[k], data[n]
+                )
                 A[k][n] = priors[k]["precision"]
                 # theta[k][:, n] = theta_n
                 theta[k][n] = theta_k_n
