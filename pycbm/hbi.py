@@ -734,7 +734,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
     D = np.nan * np.ones(K)
 
     verbose = np.nan * np.ones(K)
-    allconfigs = [[None for n in range(N)] for k in range(K)]
+    allconfigs = [[None for _ in range(N)] for _ in range(K)]
     for k in range(K):
         D[k] = len(qmutau[k]["a"])
         priors[k] = {"mean": qmutau[k]["a"], "precision": np.diag(qmutau[k]["Etau"])}
@@ -813,8 +813,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
                     theta_n, models[k], priors[k], data[n]
                 )
                 A[k][n] = priors[k]["precision"]
-                # theta[k][:, n] = theta_n
-                theta[k][n] = theta_k_n
+                theta[k][n] = theta_n
             logdetA_kn = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(A[k][n]))))
             Ainvdiag[k][n] = np.diag(np.linalg.inv(A[k][n]))
             logdetA[k, n] = logdetA_kn
