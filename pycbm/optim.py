@@ -2,7 +2,7 @@ import numpy as np
 import scipy.optimize as sciopt
 from dataclasses import dataclass
 
-from numdifftools.core import Hessian, Jacobian
+from numdifftools.core import Hessian, Jacobian, Gradient
 import optimagic as om
 
 from .utils import logging
@@ -20,7 +20,7 @@ class OptimResults:
     njev: int = 0
     nit: int = 0
     H: np.ndarray = np.nan
-    # em_res: None | em.optimization.optimize_result.OptimizeResult = None
+    # om_res: None | om.optimization.optimize_result.OptimizeResult = None
 
 
 def optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
@@ -81,6 +81,9 @@ def optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
     #         H_tmp = np.linalg.inv(res.hess_inv.todense())
     #         # except:
     #         # H_tmp = None
+    if optconfig["algorithm"] == "L-BFGS-B":
+        # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
+        res.hess_inv = res.hess_inv.todense()
     return res
 
 
@@ -185,7 +188,7 @@ def optim_jax(h, init, optconfig):
     return res
 
 
-def optim_optimagic(h, init, optconfig, grad=False, hess=None, callback=None):
+def optim_optimagic(h, init, optconfig, grad=False):
     if callable(grad) or grad is True:
         numdiff_options_dict = {}
 
@@ -193,43 +196,124 @@ def optim_optimagic(h, init, optconfig, grad=False, hess=None, callback=None):
         grad = None
         numdiff_options_dict = {"method": "central"}
 
-    if optconfig["algorithm"].upper() == "BFGS":
-        estimagic_algorithm = "scipy_bfgs"
-    elif optconfig["algorithm"].upper() == "LBFGSB":
-        estimagic_algorithm = "scipy_lbfgsb"
+    if (
+        optconfig["algorithm"].upper() == "BFGS"
+        or optconfig["algorithm"].upper() == "LBFGSB"
+        or optconfig["algorithm"].upper() == "L-BFGS-B"
+    ):
+        if optconfig["algorithm"].upper() == "BFGS":
+            optimagic_algorithm = "scipy_bfgs"
+        elif (
+            optconfig["algorithm"].upper() == "LBFGSB"
+            or optconfig["algorithm"].upper() == "L-BFGS-B"
+        ):
+            optimagic_algorithm = "scipy_lbfgsb"
 
-    # FIXME: this needs to be updated
-    estimagic_res = em.minimize(
-        criterion=h,
+        algo_options_dict = {
+            "stopping.maxiter": optconfig["maxiter"],
+        }
+
+        if optconfig["tol"]:
+            algo_options_dict["convergence.gtol_abs"] = optconfig["tol"]
+
+    else:
+        if optconfig["algorithm"].upper() == "NLOPT_LBFGSB":
+            optimagic_algorithm = "nlopt_lbfgsb"
+
+        elif optconfig["algorithm"].upper() == "FIDES":
+            optimagic_algorithm = "fides"
+
+        algo_options_dict = {}
+
+    # TODO: fix this for when we have fun_and_jac
+    optimagic_res = om.minimize(
+        fun=h,
         params=init,
-        algorithm=estimagic_algorithm,
-        derivative=grad,
+        algorithm=optimagic_algorithm,
+        jac=grad,
         numdiff_options=numdiff_options_dict,
-        algo_options={
-            "convergence.absolute_gradient_tolerance": options["gtol"],
-            "stopping.max_iterations": options["maxiter"],
-        },
+        algo_options=algo_options_dict,
     )
 
     res = OptimResults()
-    res.x = estimagic_res.params
-    res.jac = estimagic_res.algorithm_output["solution_derivative"]
-    if optconfig["explicit_hess"] == "estimagic":
-        res.H = em.second_derivative(func=h, params=res.x, f0=estimagic_res.criterion)[
-            "derivative"
-        ]
+    if isinstance(
+        optimagic_res.jac, np.ndarray
+    ):  # fides returns the jacobian but BFGS algos don't pass along the hess estimate in optimagic
+        res.jac = optimagic_res.jac
+    else:
+        res.jac = Gradient(h)(optimagic_res.x)
+
+    if optconfig["explicit_hess"] == "optimagic":
+        res.H = om.second_derivative(
+            func=h, params=optimagic_res.x, f0=optimagic_res.fun
+        )["derivative"]
     elif optconfig["explicit_hess"] == "numdifftools":
-        res.H = Hessian(h)(res.x)
-    res.fun = estimagic_res.criterion
-    res.njev = estimagic_res.n_derivative_evaluations
-    res.nfev = estimagic_res.n_criterion_evaluations
-    res.nit = estimagic_res.n_iterations
-    # res.em_res = estimagic_res
+        res.H = Hessian(h)(optimagic_res.x)
+    else:
+        if isinstance(optimagic_res.hess, np.ndarray):  # fides returns the Hessian
+            res.H = optimagic_res.hess
+
+    res.x = optimagic_res.params
+    res.fun = optimagic_res.fun
+    res.njev = optimagic_res.n_jac_evals
+    res.nfev = optimagic_res.nfev
+    res.nit = optimagic_res.nit
+    res.success = optimagic_res.success
 
     # TODO: introduce this feature properly
     if False:
-        fig = em.criterion_plot(estimagic_res)
+        fig = om.criterion_plot(optimagic_res)
         fig.show(renderer="browser")
+    return res
+
+
+def optim_pybads(h, init, rng, optconfig):
+    import pybads
+
+    lb = np.full_like(init, -np.inf)
+    ub = np.full_like(init, np.inf)
+    # plb = np.full_like(init, -5.0)
+    # pub = np.full_like(init, 5.0)
+    plb = rng[0, :]
+    pub = rng[1, :]
+
+    options_dict = {
+        "display": "off",
+        "uncertainty_handling": False,
+        # "search_optimize": True,
+        "tol_fun": 0.001 * optconfig["tolgrad"],
+        "tol_mesh": 1e-8,
+    }
+
+    bads = pybads.BADS(
+        fun=h,
+        x0=init,
+        lower_bounds=lb,
+        upper_bounds=ub,
+        plausible_lower_bounds=plb,
+        plausible_upper_bounds=pub,
+        options=options_dict,
+    )
+
+    bads_res = bads.optimize()
+
+    if optconfig["explicit_hess"] == "numdifftools":
+        hess = (Hessian(h)(bads_res["x"]),)
+    elif optconfig["explicit_hess"] == "optimagic":
+        hess = om.second_derivative(
+            func=h,
+            params=bads_res["x"],
+            f0=bads_res["fval"],
+        ).derivative
+
+    res = OptimResults(
+        x=bads_res["x"],
+        jac=Gradient(h)(bads_res["x"]),
+        H=hess,
+        fun=bads_res["fval"],
+        nit=bads_res["iterations"],
+        success=bads_res["success"],
+    )
     return res
 
 
@@ -333,7 +417,7 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
                 optconfig=optconfig,
             )
 
-        elif optconfig["interface"] == "estimagic":
+        elif optconfig["interface"] == "optimagic":
             if not grad:
                 grad = optconfig["numerical_jac_method"]
 
@@ -342,8 +426,13 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
                 init=init,
                 optconfig=optconfig,
                 grad=grad,  # TODO: change all jac variable names to grad
-                hess=hess,
-                callback=callback,
+            )
+        elif optconfig["interface"] == "pybads":
+            res = optim_pybads(
+                h=h,
+                init=init,
+                rng=rng,
+                optconfig=optconfig,
             )
 
         if not res.success:
@@ -382,20 +471,19 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
                 # if we don't have the jacobian then we have to compute the second derivative of the function
                 if optconfig["explicit_hess"] == "numdifftools":
                     H_tmp = Hessian(h)(res.x)
-                elif optconfig["explicit_hess"] == "estimagic":
+                elif optconfig["explicit_hess"] == "optimagic":
                     H_tmp = om.second_derivative(
                         func=h,
                         params=res.x,
                         f0=res.fun,
                     ).derivative
 
+        elif not isinstance(res.H, np.ndarray):
+            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+            H_tmp = np.linalg.inv(res.hess_inv)
         else:
-            # Oterwise we have it from the optimizer. BFGS returns the inverse of the Hessian so we need to invert it
-            if isinstance(res.hess_inv, np.ndarray):
-                H_tmp = np.linalg.inv(res.hess_inv)
-            else:
-                # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
-                H_tmp = np.linalg.inv(res.hess_inv.todense())
+            # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
+            H_tmp = res.H
 
         if np.any(np.isnan(H_tmp)):
             print(
@@ -405,7 +493,7 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
             )
             if optconfig["fallback_hess"] == "numdifftools":
                 H_tmp = Hessian(h)(res.x)
-            elif optconfig["fallback_hess"] == "estimagic":
+            elif optconfig["fallback_hess"] == "optimagic":
                 H_tmp = om.second_derivative(func=h, params=res.x).derivative
 
             if np.any(np.isnan(H_tmp)):
