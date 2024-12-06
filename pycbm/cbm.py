@@ -304,7 +304,68 @@ def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
 
 def cbm_lap(data, model, prior, fname="", pconfig=None):
     """
-    data: {list of dicts, dict}
+    Laplace approximation
+
+    Parameters
+    ----------
+    data : list
+        list with data inputs of length N where N is the number of samples /
+        subjects
+    model : function
+        a function that takes an element of 'data' and outputs the model
+        log-likelihood given some parameters. The model function should be
+        written such that it takes as first argument a numpy array with
+        parameter values and subject data as second argument
+    prior : dictionary
+        a dictionary with two keys: 'mean' and 'variance', as parameters to the
+        gaussian prior.
+        prior['mean'] should be one dimensional numpy array of length d, where
+        d is the number of parameters
+        prior['variance'] should be a scalar, a one dimensional numpy array of
+        length d or a (d,d) dimensional numpy array indicating variance of the
+        prior. If it is scalar, prior variance is diagonal with
+        prior['variance'] as diagonal elements. If it is a vector, prior
+        variance is diag(PRIOR.variance).
+    fname: string, optional
+        pickle filename for saving the output (leave it empty for not saving)
+    pconfig: dictionary, optional
+        a dictionary for configuration (optional), see below for more info
+
+    Returns
+    -------
+    dictionary
+        contains results with the following keys:
+        ["output"] is output field.
+            ["output"]["parameters"] is N-by-d numpy arrary containing fitted
+                parameter values
+            ["output"]["log_evidence"] is N-by-1 vector containing (Laplace
+                approximation) of log-model evidence for each subject
+        ["input"] contains inputs to cbm_lap
+        ["profile"] contains info about optimization
+        ["math"] contains all relevant variables
+
+    Important configurations (see cbm_optim_config)
+    numinit: number of random initialization, default is min(7*d,100)
+    prior_for_bads: a 0 or 1 scaler indicating what cbm_lap does with bad
+    subjects that no good gradient found for them. If it is 1, prior values
+    will be saved as individual parameters; if it is 0, the algorithm stops.
+    default is 1.
+    numinit_med is the (increased) number of random initializations for bad
+    subjects; default is 100.
+    numinit_up is the (maximum) number of random initializations for bad
+    subjects; default is 1000.
+    tolgrad: tolerance of gradient at optimal value (theoretically should be
+    zero, in practice it is usually close to zero), default is 0.001.
+    tolgrad_liberal: is a vector indicating the values of liberal tolerance
+    of gradient for bad subjects; default is 0.1
+    range: a 2-by-d matrix representing the range of parameters. random seeds
+    for initializations will be picked in this range; default [-5*ones(1,d);5*ones(1,d)]
+    verbose: whether to write on screen (or a log-file), default is 1
+
+
+    Implemented by Michael Pereira in 2024 based on the MATLAB version by
+    Payam Piray.
+
     """
     if isinstance(data, (list, tuple)):
         pass
@@ -517,14 +578,13 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
         sdata = []
 
     cbm = {
-        "method": __file__,
+        "method": "cbm_lap",
         "input": {
             "data": sdata,
             "model": model.__name__,
             "prior": prior,
             "config": pconfig,
             "fname": fname,
-            # Include inputs here
         },
         "math": {
             "loglik": loglik,
