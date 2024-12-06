@@ -97,7 +97,7 @@ def cbm_optim_config(d, optconfig=None):
     default_config = {
         "verbose": True,
         "save_data": False,  # TODO: save_data=True is not yet implemented
-        "interface": "scipy",  # can be either estimagic, jaxopt or scipy
+        "interface": "scipy",  # scipy, optimagic, jaxopt, jax, pybads
         "algorithm": "BFGS",  # BFGS, L-BFGS-B, ScipyBFGS; for interface == "scipy" it should be "BFGS"; L-BFGS-B is not recommended
         "gradient": "off",
         "hessian": "off",
@@ -125,14 +125,15 @@ def cbm_optim_config(d, optconfig=None):
         "numinit_med": 70,
         "numinit_up": 100,
         "prior_for_bads": 1,
-        "explicit_hess": False,  # False, 'numdifftools' or 'optimagic'
+        "explicit_hess": "numdifftools",  # False, 'numdifftools' or 'optimagic'
         # TODO: actually implement "fallback_hess" and separate it from explicit_hess
-        "fallback_hess": "numdifftools",  # numdifftools or estimagic
+        "fallback_hess": "numdifftools",  # numdifftools or optimagic
         "parallel": False,
         "jax_fun_mode": None,  # {None, nojit, jit, fun_and_jac, fun_jac_and_hess}
         "jax_jac_mode": None,  # {None, nojit, jit}
         "jax_hess_mode": None,  # {None, nojit, jit}
         # separator
+        # TODO: remove implicit?
         "implicit": False,
     }
 
@@ -148,9 +149,11 @@ def cbm_optim_config(d, optconfig=None):
         "trust-ncg",
         "trust-krylov",
         "trust-exact",
+        "nlopt_lbfgsb",
+        "fides",
     ]:
         raise ValueError(
-            "Algorithm must be 'BFGS', 'L-BFGS-B', 'Newton-CG', 'trust-ncg', 'trust-krylov' or 'trust-exact'"
+            "Algorithm must be 'BFGS', 'L-BFGS-B', 'Newton-CG', 'trust-ncg', 'trust-krylov', 'trust-exact', 'nlopt_lbfgsb' or 'fides'"
         )
     if optconfig["gradient"].lower() not in ["on", "off"]:
         raise ValueError("Gradient must be 'on' or 'off'")
@@ -166,11 +169,13 @@ def cbm_optim_config(d, optconfig=None):
         raise ValueError("For trust-region algorithm, gradient should be on.")
 
     if (
-        optconfig["interface"].lower() == "estimagic"
-        and not optconfig["explicit_hess"].lower()
+        optconfig["interface"].lower() == "optimagic"
+        and not optconfig["explicit_hess"]
+        and optconfig["algorithm"] != "fides"
     ):
+        # TODO: check if this is still true
         raise ValueError(
-            "For interface 'estimagic', 'explicit_hess' must be either 'numdifftools' or 'estimagic' because currently estimagic doesn't yield Hessian approximations..."
+            "For interface 'optimagic' with an algorithm other than 'fides', 'explicit_hess' must be either 'numdifftools' or 'optimagic' because currently optimagic doesn't yield Hessian approximations for other algorithms..."
         )
 
     return optconfig
