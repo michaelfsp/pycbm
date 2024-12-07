@@ -287,9 +287,9 @@ def quad_map(data, model, prior, config, fid):
         G = np.nan * np.ones(d)
 
     loglik = -negloglik
-    x = tx.T
+    x = tx
     A = H
-    G = G.T
+    G = G
 
     return loglik, x, A, G, flag, kopt
 
@@ -548,12 +548,12 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
                     theta_n = mu
                     loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, dat)
                     A_n = np.nan * np.ones((d, d))
-                    G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
+                    G_n = np.nan * np.ones(d)  # Create a 1xd array of NaNs
                 else:
                     cbm = None
                     with open(logfile, "a") as fid:
                         print(f"No minimum found for subject {n:02d}", file=fid)
-                    success = 0
+                    success = False
                     return (cbm, success)
 
             # Update result collections
