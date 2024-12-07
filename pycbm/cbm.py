@@ -329,7 +329,8 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
     fname: string, optional
         pickle filename for saving the output (leave it empty for not saving)
     pconfig: dictionary, optional
-        a dictionary for configuration (optional), see below for more info
+        a dictionary for configuration (optional). See docstrings of
+        cbm_optim_config for more info.
 
     Returns
     -------
@@ -343,24 +344,6 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
         ["input"] contains inputs to cbm_lap
         ["profile"] contains info about optimization
         ["math"] contains all relevant variables
-
-    Important configurations (see cbm_optim_config)
-    numinit: number of random initialization, default is min(7*d,100)
-    prior_for_bads: a 0 or 1 scaler indicating what cbm_lap does with bad
-    subjects that no good gradient found for them. If it is 1, prior values
-    will be saved as individual parameters; if it is 0, the algorithm stops.
-    default is 1.
-    numinit_med is the (increased) number of random initializations for bad
-    subjects; default is 100.
-    numinit_up is the (maximum) number of random initializations for bad
-    subjects; default is 1000.
-    tolgrad: tolerance of gradient at optimal value (theoretically should be
-    zero, in practice it is usually close to zero), default is 0.001.
-    tolgrad_liberal: is a vector indicating the values of liberal tolerance
-    of gradient for bad subjects; default is 0.1
-    range: a 2-by-d matrix representing the range of parameters. random seeds
-    for initializations will be picked in this range; default [-5*ones(1,d);5*ones(1,d)]
-    verbose: whether to write on screen (or a log-file), default is 1
 
 
     Implemented by Michael Pereira in 2024 based on the MATLAB version by

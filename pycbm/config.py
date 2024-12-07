@@ -87,6 +87,103 @@ def cbm_hbi_config(pconfig=None):
 def cbm_optim_config(d, optconfig=None):
     """
     Configures optimization algorithm parameters for cbm_lap and cbm_hbi.
+
+    Parameters
+    ----------
+    d : int
+       Number of model parameters to be estimated
+    optconfig : dictionary, optional
+        A dictionary containing the configuration settings. It can include the
+        following keys:
+        - `numinit` : int
+            Number of random initializations, default is `min(7*d, 100)`.
+        - `prior_for_bads`: bool
+            Indicates what cbm_lap does with bad subjects that no good gradient
+            found for them. If it is `True`, the value of the prior mean will be
+            used as surrogate for individual parameters. If it is `False`, the
+            algorithm halts. Default is `True`.
+        - `numinit_med` : int
+            The (increased) number of random initializations for bad subjects.
+            Default is `70`.
+        - `numinit_up` : int
+            The (maximum) number of random initializations for bad subjects.
+            Default is `100`.
+        - `tolgrad` : float
+            Tolerance of gradient at optimal value (theoretically should be
+            zero, in practice it is usually close to zero), default is
+            `0.001001`
+        - `tolgrad_liberal` : {numpy.ndarray, list}
+            A vector indicating the values of liberal tolerance of gradient for
+            bad subjects to be tried in order as fallback for `tolgrad`.
+            Default is [0.1].
+        - `range` : numpy.ndarray
+            A (2,d) array representing the range of parameters. Random seeds
+            for initializations will be picked in this range. Default is
+            `np.array([np.full(d, -5.0), np.full(d, 5.0)])`.
+        - `verbose` : bool
+            Whether to print on screen (or a log-file). Default is `True`.
+        - `interface` : {'scipy', 'optimagic', 'pybads', 'jaxopt', 'jax'}
+            Which optimizer interface to use. Default is `scipy`.
+        - `algorithm` : {'BFGS', 'L-BFGS-B', 'fides', 'Newton-CG', 'trust-ncg',
+            'trust-krylov', 'trust-exact', 'nlopt_lbfgsb', 'ScipyBFGS'}
+            Which algorithm to use for the optimation problem. Algorithm
+            'ScipyBFGS' is only possible with `interface` 'jaxopt'. Algorithms
+            'fides' and 'nlopt_lbfgsb' are only possible with `interface`
+            'optimagic'.
+        - `numerical_jac_method` : {'3-point', '2-point'}
+            Option for algorithms in the 'scipy' `interface`. Adjusts the
+            method for gradient estimation during optimization '2-point' is
+            faster but less precise and not recommended. Default is '3-point'.
+        - `objective_limit` : float
+            Absolute value stopping criterion. This is only ensured for
+            `interface` 'scipy'. Default is `-1e-10`.
+        - `maxiter` : int
+            Maximum number of iterations for each optimization round. Only used
+            for `interface` 'scipy', 'jaxopt' and 'optimagic' (in the later
+            only for algorithms 'BFGS' and 'L-BFGS-B'. Default is `400`.
+        - `explicit_hess`: {'numdifftools', 'optimagic', False}
+            Which library to use to numerically compute the Hessian.
+            'numdifftools' is the recommended option, unless the model is
+            written using JAX, in which case JAX automatic differentiation is
+            preferred. If `False` the Hessian is not numerically (re-)computed
+            and the Hessian approximation returned by the optimizer is used
+            instead (typically a BFGS approximation). This is faster but
+            usually leads to less accurate results and/or failure to converge.
+            Default is `numdifftools`.
+        - `fallback_hess`: {'numdifftools', 'optimagic'}
+            Which library to use to numerically compute the Hessian when either
+            the approximation, in case `explicit_hess` is `False`, or automatic
+            differentiation have failed. 'optimagic' is not recommended.
+            Default is 'numdifftools'.
+        - `jax_fun_mode` : {None, 'nojit', 'jit', 'fund_and_jac',
+            'fun_jac_and_hess'}
+
+        "tol": None,
+        "eps": None,
+        "disp": False,  # display optimizer interim results
+        "inits": [],
+        # TODO: actually implement "fallback_hess" and separate it from explicit_hess
+        "parallel": False,
+        "jax_fun_mode": None,  # {None, nojit, jit, fun_and_jac, fun_jac_and_hess}
+        "jax_jac_mode": None,  # {None, nojit, jit}
+        "jax_hess_mode": None,  # {None, nojit, jit}
+
+        # TODO: remove implicit?
+        "implicit": False,
+
+        "save_data": False,  # TODO: save_data=True is not yet implemented
+        "gradient": "off",
+        "hessian": "off",
+    Raises
+    ------
+    ValueError
+        When incompatible parameter values are detected.
+
+    Returns
+    -------
+    dictionary
+       Dictionary with merger of specified configuration parameters and default
+       values.
     """
     # Default configuration
     if optconfig is None:
@@ -114,7 +211,7 @@ def cbm_optim_config(d, optconfig=None):
                 np.full(d, -5.0),
                 np.full(d, 5.0),
             ]
-        ),  # Replaces MATLAB's -5*ones(1,d);5*ones(1,d)
+        ),
         # tolgrad and tolgrad_liberal are not in use either in MATLAB or in this code
         "tolgrad": 0.001001,  # used as a stopping condition in cbm_optim
         # it is the value against which the sum of Gradients is compared
@@ -124,7 +221,7 @@ def cbm_optim_config(d, optconfig=None):
         "numinit": min(7 * d, 100),
         "numinit_med": 70,
         "numinit_up": 100,
-        "prior_for_bads": 1,
+        "prior_for_bads": True,
         "explicit_hess": "numdifftools",  # False, 'numdifftools' or 'optimagic'
         # TODO: actually implement "fallback_hess" and separate it from explicit_hess
         "fallback_hess": "numdifftools",  # numdifftools or optimagic
