@@ -9,6 +9,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade furo
       - name: Build HTML
         uses: ammaraskar/sphinx-action@master
       - name: Upload artifacts
