@@ -157,16 +157,47 @@ def cbm_optim_config(d, optconfig=None):
             Default is 'numdifftools'.
         - `jax_fun_mode` : {None, 'nojit', 'jit', 'fund_and_jac',
             'fun_jac_and_hess'}
-
+            Which mode to use for the log-likelihood for JAX compatible models.
+            Default is None.
+                - None: use for non JAX compatible models.
+                - 'nojit': use JAX compatible components of pyCBM but do not
+                jit compile the model
+                - 'jit': use JAX compatible components of pyCBM and jit compile
+                the model
+                - 'fund_and_jac': use JAX compatible components of pyCBM and
+                jit compile a function yielding together the model estimate of
+                the log-likelihood as well as its gradient, harnessing
+                potential efficiencies of computing both together.
+                - 'fund_jac_and_hess': use JAX compatible components of pyCBM
+                and jit compile a function yielding together the model estimate
+                of the log-likelihood as well as its gradient and Hessian,
+                harnessing potential efficiencies of computing the three
+                together. Default is None.
+        - `jax_jac_mode` : {None, 'nojit', 'jit'}
+            Which mode to use for the gradient of the log-likelihood for JAX
+            compatible models. Default is None.
+                - None: use for non JAX compatible models.
+                - 'nojit': use JAX automatic differentiation to compute the
+                gradient but do not jit compile the gradient yielding function.
+                - 'jit': use JAX automatic differentiation to compute the
+                gradient and jit compile the gradient yielding function.
+        - `jax_hess_mode` : {None, 'nojit', 'jit'}
+            Which mode to use for the Hessian of the log-likelihood for JAX
+            compatible models. Default is None.
+                - None: use for non JAX compatible models.
+                - 'nojit': use JAX automatic differentiation to compute the
+                Hessian but do not jit compile the Hessian yielding function.
+                - 'jit': use JAX automatic differentiation to compute the
+                Hessian and jit compile the Hessian yielding function.
+        - `eps` : {None, float}
+            Value of `eps` to pass to scipy.optimize. The absolute step size
+            used for numerical approximation of the gradient via forward
+            differences.
         "tol": None,
-        "eps": None,
         "disp": False,  # display optimizer interim results
         "inits": [],
         # TODO: actually implement "fallback_hess" and separate it from explicit_hess
         "parallel": False,
-        "jax_fun_mode": None,  # {None, nojit, jit, fun_and_jac, fun_jac_and_hess}
-        "jax_jac_mode": None,  # {None, nojit, jit}
-        "jax_hess_mode": None,  # {None, nojit, jit}
 
         # TODO: remove implicit?
         "implicit": False,
