@@ -26,6 +26,8 @@ extensions = [
     "sphinx_copybutton",
 ]
 
+napoleon_numpy_docstring = True
+
 autoapi_dirs = [
     "../../pycbm",
 ]
