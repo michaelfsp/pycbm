@@ -23,6 +23,7 @@ extensions = [
     "autoapi.extension",
     "notfound.extension",
     # "nbsphinx",
+    "sphinx_copybutton",
 ]
 
 autoapi_dirs = [
