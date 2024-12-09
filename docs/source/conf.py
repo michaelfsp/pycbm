@@ -16,9 +16,17 @@ author = "Michael Pereira"
 extensions = [
     "myst_parser",
     # "sphinx.ext.githubpages",
-    "sphinx.ext.autodoc",
+    # "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
+    "sphinx.ext.mathjax",
+    "autoapi.extension",
+    "notfound.extension",
+    # "nbsphinx",
+]
+
+autoapi_dirs = [
+    "../../pycbm",
 ]
 
 templates_path = ["_templates"]

@@ -13,6 +13,6 @@ different_from_matlab
 
 ## Indices and tables
 
-- {ref}`genindex`}
+- {ref}`genindex`
 - {ref}`modindex`
 - {ref}`search`

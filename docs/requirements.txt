@@ -1,2 +1,4 @@
 furo
 myst-parser
+sphinx-autoapi
+sphinx-notfound-page
