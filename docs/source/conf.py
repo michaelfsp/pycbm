@@ -15,7 +15,7 @@ author = "Michael Pereira"
 
 extensions = [
     "myst_parser",
-    "sphinx.ext.githubpages",
+    # "sphinx.ext.githubpages",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
