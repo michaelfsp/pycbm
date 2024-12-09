@@ -212,127 +212,166 @@ Package Contents
 
    Configures optimization algorithm parameters for cbm_lap and cbm_hbi.
 
-   :param d: Number of model parameters to be estimated
+   :param d: Number of model parameters to be estimated.
    :type d: int
    :param optconfig: A dictionary containing the configuration settings. It can include the
                      following keys:
+
                      - `numinit` : int
-                         Number of random initializations, default is `min(7*d, 100)`.
+                       Number of random initializations, default is `min(7*d, 100)`.
+
                      - `prior_for_bads`: bool
-                         Indicates what cbm_lap does with bad subjects that no good gradient
-                         found for them. If it is `True`, the value of the prior mean will be
-                         used as surrogate for individual parameters. If it is `False`, the
-                         algorithm halts. Default is `True`.
+                       Indicates what cbm_lap does with bad subjects that no good gradient
+                       found for them. If it is `True`, the value of the prior mean will be
+                       used as surrogate for individual parameters. If it is `False`, the
+                       algorithm halts. Default is `True`.
+
                      - `numinit_med` : int
-                         The (increased) number of random initializations for bad subjects.
-                         Default is `70`.
+                       The (increased) number of random initializations for bad subjects.
+                       Default is `70`.
+
                      - `numinit_up` : int
-                         The (maximum) number of random initializations for bad subjects.
-                         Default is `100`.
+                       The (maximum) number of random initializations for bad subjects.
+                       Default is `100`.
+
                      - `tolgrad` : float
-                         Tolerance of gradient at optimal value (theoretically should be
-                         zero, in practice it is usually close to zero), default is
-                         `0.001001`
+                       Tolerance of gradient at optimal value (theoretically should be
+                       zero, in practice it is usually close to zero), default is
+                       `0.001001`.
+
                      - `tolgrad_liberal` : {numpy.ndarray, list}
-                         A vector indicating the values of liberal tolerance of gradient for
-                         bad subjects to be tried in order as fallback for `tolgrad`.
-                         Default is [0.1].
+                       A vector indicating the values of liberal tolerance of gradient for
+                       bad subjects to be tried in order as fallback for `tolgrad`.
+                       Default is [0.1].
+
                      - `range` : numpy.ndarray
-                         A (2,d) array representing the range of parameters. Random seeds
-                         for initializations will be picked in this range. Default is
-                         `np.array([np.full(d, -5.0), np.full(d, 5.0)])`.
+                       A (2,d) array representing the range of parameters. Random seeds
+                       for initializations will be picked in this range. Default is
+                       `np.array([np.full(d, -5.0), np.full(d, 5.0)])`.
+
                      - `verbose` : bool
-                         Whether to print on screen (or a log-file). Default is `True`.
+                       Whether to print on screen (or a log-file). Default is `True`.
+
                      - `interface` : {'scipy', 'optimagic', 'pybads', 'jaxopt', 'jax'}
-                         Which optimizer interface to use. Default is `scipy`.
+                       Which optimizer interface to use. Default is `scipy`.
+
                      - `algorithm` : {'BFGS', 'L-BFGS-B', 'fides', 'Newton-CG', 'trust-ncg',
-                         'trust-krylov', 'trust-exact', 'nlopt_lbfgsb', 'ScipyBFGS'}
-                         Which algorithm to use for the optimation problem. Algorithm
-                         'ScipyBFGS' is only possible with `interface` 'jaxopt'. Algorithms
-                         'fides' and 'nlopt_lbfgsb' are only possible with `interface`
-                         'optimagic'.
+                       'trust-krylov', 'trust-exact', 'nlopt_lbfgsb', 'ScipyBFGS'}
+                       Which algorithm to use for the optimization problem. Algorithm
+                       'ScipyBFGS' is only possible with `interface` 'jaxopt'. Algorithms
+                       'fides' and 'nlopt_lbfgsb' are only possible with `interface`
+                       'optimagic'.
+
                      - `numerical_jac_method` : {'3-point', '2-point'}
-                         Option for algorithms in the 'scipy' `interface`. Adjusts the
-                         method for gradient estimation during optimization '2-point' is
-                         faster but less precise and not recommended. Default is '3-point'.
+                       Option for algorithms in the 'scipy' `interface`. Adjusts the
+                       method for gradient estimation during optimization. '2-point' is
+                       faster but less precise and not recommended. Default is '3-point'.
+
                      - `objective_limit` : float
-                         Absolute value stopping criterion. This is only ensured for
-                         `interface` 'scipy'. Default is `-1e-10`.
+                       Absolute value stopping criterion. This is only ensured for
+                       `interface` 'scipy'. Default is `-1e-10`.
+
                      - `maxiter` : int
-                         Maximum number of iterations for each optimization round. Only used
-                         for `interface` 'scipy', 'jaxopt' and 'optimagic' (in the later
-                         only for algorithms 'BFGS' and 'L-BFGS-B'. Default is `400`.
+                       Maximum number of iterations for each optimization round. Only used
+                       for `interface` 'scipy', 'jaxopt' and 'optimagic' (in the later
+                       only for algorithms 'BFGS' and 'L-BFGS-B'). Default is `400`.
+
                      - `explicit_hess`: {'numdifftools', 'optimagic', False}
-                         Which library to use to numerically compute the Hessian.
-                         'numdifftools' is the recommended option, unless the model is
-                         written using JAX, in which case JAX automatic differentiation is
-                         preferred. If `False` the Hessian is not numerically (re-)computed
-                         and the Hessian approximation returned by the optimizer is used
-                         instead (typically a BFGS approximation). This is faster but
-                         usually leads to less accurate results and/or failure to converge.
-                         Default is `numdifftools`.
+                       Which library to use to numerically compute the Hessian.
+                       'numdifftools' is the recommended option unless the model is
+                       written using JAX, in which case JAX automatic differentiation is
+                       preferred. If `False`, the Hessian is not numerically (re-)computed
+                       and the Hessian approximation returned by the optimizer is used
+                       instead (typically a BFGS approximation). This is faster but
+                       usually leads to less accurate results and/or failure to converge.
+                       Default is `numdifftools`.
+
                      - `fallback_hess`: {'numdifftools', 'optimagic'}
-                         Which library to use to numerically compute the Hessian when either
-                         the approximation, in case `explicit_hess` is `False`, or automatic
-                         differentiation have failed. 'optimagic' is not recommended.
-                         Default is 'numdifftools'.
+                       Which library to use to numerically compute the Hessian when either
+                       the approximation, in case `explicit_hess` is `False`, or automatic
+                       differentiation have failed. 'optimagic' is not recommended.
+                       Default is 'numdifftools'.
+
                      - `jax_fun_mode` : {None, 'nojit', 'jit', 'fund_and_jac',
-                         'fun_jac_and_hess'}
-                         Which mode to use for the log-likelihood for JAX compatible models.
-                         Default is None.
-                             - None: use for non JAX compatible models.
-                             - 'nojit': use JAX compatible components of pyCBM but do not
-                             jit compile the model
-                             - 'jit': use JAX compatible components of pyCBM and jit compile
-                             the model
-                             - 'fund_and_jac': use JAX compatible components of pyCBM and
-                             jit compile a function yielding together the model estimate of
-                             the log-likelihood as well as its gradient, harnessing
-                             potential efficiencies of computing both together.
-                             - 'fund_jac_and_hess': use JAX compatible components of pyCBM
-                             and jit compile a function yielding together the model estimate
-                             of the log-likelihood as well as its gradient and Hessian,
-                             harnessing potential efficiencies of computing the three
-                             together. Default is None.
+                       'fun_jac_and_hess'}
+                       Which mode to use for the log-likelihood for JAX compatible models.
+                       Default is None.
+                         - None: use for non JAX compatible models.
+                         - 'nojit': use JAX compatible components of pyCBM but do not
+                           jit compile the model.
+                         - 'jit': use JAX compatible components of pyCBM and jit compile
+                           the model.
+                         - 'fund_and_jac': use JAX compatible components of pyCBM and
+                           jit compile a function yielding together the model estimate of
+                           the log-likelihood as well as its gradient, harnessing
+                           potential efficiencies of computing both together.
+                         - 'fund_jac_and_hess': use JAX compatible components of pyCBM
+                           and jit compile a function yielding together the model estimate
+                           of the log-likelihood as well as its gradient and Hessian,
+                           harnessing potential efficiencies of computing the three
+                           together.
+
                      - `jax_jac_mode` : {None, 'nojit', 'jit'}
-                         Which mode to use for the gradient of the log-likelihood for JAX
-                         compatible models. Default is None.
-                             - None: use for non JAX compatible models.
-                             - 'nojit': use JAX automatic differentiation to compute the
-                             gradient but do not jit compile the gradient yielding function.
-                             - 'jit': use JAX automatic differentiation to compute the
-                             gradient and jit compile the gradient yielding function.
+                       Which mode to use for the gradient of the log-likelihood for JAX
+                       compatible models. Default is None.
+                         - None: use for non JAX compatible models.
+                         - 'nojit': use JAX automatic differentiation to compute the
+                           gradient but do not jit compile the gradient-yielding function.
+                         - 'jit': use JAX automatic differentiation to compute the
+                           gradient and jit compile the gradient-yielding function.
+
                      - `jax_hess_mode` : {None, 'nojit', 'jit'}
-                         Which mode to use for the Hessian of the log-likelihood for JAX
-                         compatible models. Default is None.
-                             - None: use for non JAX compatible models.
-                             - 'nojit': use JAX automatic differentiation to compute the
-                             Hessian but do not jit compile the Hessian yielding function.
-                             - 'jit': use JAX automatic differentiation to compute the
-                             Hessian and jit compile the Hessian yielding function.
+                       Which mode to use for the Hessian of the log-likelihood for JAX
+                       compatible models. Default is None.
+                         - None: use for non JAX compatible models.
+                         - 'nojit': use JAX automatic differentiation to compute the
+                           Hessian but do not jit compile the Hessian-yielding function.
+                         - 'jit': use JAX automatic differentiation to compute the
+                           Hessian and jit compile the Hessian-yielding function.
+
                      - `eps` : {None, float}
-                         Value of `eps` to pass to scipy.optimize. The absolute step size
-                         used for numerical approximation of the gradient via forward
-                         differences.
-                     "tol": None,
-                     "disp": False,  # display optimizer interim results
-                     "inits": [],
-                     # TODO: actually implement "fallback_hess" and separate it from explicit_hess
-                     "parallel": False,
+                       Value of `eps` to pass to scipy.optimize. The absolute step size
+                       used for numerical approximation of the gradient via forward
+                       differences.
 
-                     # TODO: remove implicit?
-                     "implicit": False,
+                     - `disp` : bool
+                       Whether to display optimizer interim results. Default is `False`.
 
-                     "save_data": False,  # TODO: save_data=True is not yet implemented
-                     "gradient": "off",
-                     "hessian": "off",
-   :type optconfig: dictionary, optional
+                     - `tol` : {None, float}
+                       Tolerance stopping condition to pass on to the optimizer. Please
+                       note that the exact interpretation of this value by the optimizer
+                       will depend on the selected algorithm but it typically is the
+                       maximum allowed L-infinity norm of the gradient at the found
+                       optimum. If set to None, the default configuration for the optimizer
+                       interface and algorithm will be used. Default is `None`.
+
+                     - `inits` : list
+                       Initialization points for the optimization algorithm in addition
+                       to the prior mean and the random inits. Default is `[]`.
+
+                     - `gradient` : str
+                       Not yet implemented. Default is "off".
+
+                     - `hessian`: str
+                       Not yet implemented. Default is "off".
+
+                     - `parallel`: bool
+                       Whether to parallelize over subjects. Default is `False`.
+
+                     - `implicit` : bool
+                       Whether to use implicit differentiation with `interface` 'jaxopt'.
+                       Default is `False`.
+
+                     - `save_data`: bool
+                       Whether to save the input data in the output dictionary under
+                       ["input"]["data"]. Default is `False`.
+   :type optconfig: dict, optional
 
    :raises ValueError: When incompatible parameter values are detected.
 
    :returns: Dictionary with merger of specified configuration parameters and default
              values.
-   :rtype: dictionary
+   :rtype: dict
 
 
 .. py:function:: save_cbm_to_file(cbm, fname)
