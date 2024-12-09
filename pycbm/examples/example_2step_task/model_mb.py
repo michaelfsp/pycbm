@@ -1,6 +1,6 @@
 import numpy as np
 
-from .model_hybrid import model_hybrid
+from pycbm.examples.example_2step_task.model_hybrid import model_hybrid
 
 
 def model_mb(params, data):
