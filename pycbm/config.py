@@ -188,7 +188,7 @@ def cbm_optim_config(d, optconfig=None):
               and jit compile a function yielding together the model estimate
               of the log-likelihood as well as its gradient and Hessian,
               harnessing potential efficiencies of computing the three
-              together. 
+              together.
 
         - `jax_jac_mode` : {None, 'nojit', 'jit'}
           Which mode to use for the gradient of the log-likelihood for JAX
@@ -255,7 +255,6 @@ def cbm_optim_config(d, optconfig=None):
     dict
         Dictionary with merger of specified configuration parameters and default
         values.
-    """
     """
     # Default configuration
     if optconfig is None:
