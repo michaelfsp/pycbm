@@ -277,8 +277,13 @@ def optim_pybads(h, init, rng, optconfig):
     plb = rng[0, :]
     pub = rng[1, :]
 
+    disp_mapping_scipy_pybads = {
+        True: "on",
+        False: "off",
+    }
+
     options_dict = {
-        "display": "off",
+        "display": disp_mapping_scipy_pybads[optconfig["disp"]],
         "uncertainty_handling": False,
         # "search_optimize": True,
         "tol_fun": 0.001 * optconfig["tolgrad"],
