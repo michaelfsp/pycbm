@@ -556,10 +556,40 @@ hess: (None or function) function yielding the Hessian of h</p>
 <dd><p>Configure HBI algorithm with default values and validate specific fields.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pconfig</strong> – Dictionary with initial configuration values.</p>
+<dd class="field-odd"><p><strong>pconfig</strong> (<em>dict</em><em>, </em><em>optional</em>) – <p>A dictionary containing the configuration settings. It can include the following keys:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>save_prog<span class="classifier">bool</span></dt><dd><p>Whether to save the results in a pickle file. See ‘fname_prog’. Default is <cite>False</cite>.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Updated and validated configuration dictionary.</p>
+<dt>fname_prog<span class="classifier">str</span></dt><dd><p>Name of pickle file to save the results. If not specified and ‘save_prog’ is <cite>True</cite></p>
+</dd>
+<dt>flog<span class="classifier">{str, False}</span></dt><dd><p>Name of the log file.</p>
+</dd>
+<dt>verbose<span class="classifier">bool</span></dt><dd><p>Print interim results. Default is <cite>True</cite>.</p>
+</dd>
+<dt>initialize<span class="classifier">{‘all_r_1’, ‘cluster_r’}</span></dt><dd><p>Initialization strategy. Default is ‘all_r_1’.</p>
+</dd>
+<dt>tolx<span class="classifier">float</span></dt><dd><p>Tolerance for dx on every iteration. Default is <cite>0.01</cite>.</p>
+</dd>
+<dt>tolL<span class="classifier">float</span></dt><dd><p>Tolerance for dL on every iteration. Default is <cite>-np.log(0.5)</cite>.</p>
+</dd>
+<dt>maxiter<span class="classifier">int</span></dt><dd><p>Maximum number of iterations. Default is 50.</p>
+</dd>
+<dt>parallel<span class="classifier">bool</span></dt><dd><p>Whether to parallelize over ?</p>
+</dd>
+</dl>
+</div></blockquote>
+</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>AssertionError</strong> – When incompatible parameter values are detected.</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dictionary with merger of specified configuration parameters and default
+values.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
 </dd>
 </dl>
 </dd></dl>
@@ -574,145 +604,185 @@ hess: (None or function) function yielding the Hessian of h</p>
 <li><p><strong>d</strong> (<em>int</em>) – Number of model parameters to be estimated.</p></li>
 <li><p><strong>optconfig</strong> (<em>dict</em><em>, </em><em>optional</em>) – <p>A dictionary containing the configuration settings. It can include the
 following keys:</p>
-<ul>
-<li><p><cite>numinit</cite> : int
-Number of random initializations, default is <cite>min(7*d, 100)</cite>.</p></li>
-<li><p><cite>prior_for_bads</cite>: bool
-Indicates what cbm_lap does with bad subjects that no good gradient
+<blockquote>
+<div><dl>
+<dt>numinit<span class="classifier">int</span></dt><dd><p>Number of random initializations, default is <cite>min(7*d, 100)</cite>.</p>
+</dd>
+<dt>prior_for_bads<span class="classifier">bool</span></dt><dd><p>Indicates what cbm_lap does with bad subjects that no good gradient
 found for them. If it is <cite>True</cite>, the value of the prior mean will be
 used as surrogate for individual parameters. If it is <cite>False</cite>, the
-algorithm halts. Default is <cite>True</cite>.</p></li>
-<li><p><cite>numinit_med</cite> : int
-The (increased) number of random initializations for bad subjects.
-Default is <cite>70</cite>.</p></li>
-<li><p><cite>numinit_up</cite> : int
-The (maximum) number of random initializations for bad subjects.
-Default is <cite>100</cite>.</p></li>
-<li><p><cite>tolgrad</cite> : float
-Tolerance of gradient at optimal value (theoretically should be
+algorithm halts. Default is <cite>True</cite>.</p>
+</dd>
+<dt>numinit_med<span class="classifier">int</span></dt><dd><p>The (increased) number of random initializations for bad subjects.
+Default is <cite>70</cite>.</p>
+</dd>
+<dt>numinit_up<span class="classifier">int</span></dt><dd><p>The (maximum) number of random initializations for bad subjects.
+Default is <cite>100</cite>.</p>
+</dd>
+<dt>tolgrad<span class="classifier">float</span></dt><dd><p>Tolerance of gradient at optimal value (theoretically should be
 zero, in practice it is usually close to zero), default is
-<cite>0.001001</cite>.</p></li>
-<li><p><cite>tolgrad_liberal</cite> : {numpy.ndarray, list}
-A vector indicating the values of liberal tolerance of gradient for
+<cite>0.001001</cite>.</p>
+</dd>
+<dt>tolgrad_liberal<span class="classifier">{numpy.ndarray, list}</span></dt><dd><p>A vector indicating the values of liberal tolerance of gradient for
 bad subjects to be tried in order as fallback for <cite>tolgrad</cite>.
-Default is [0.1].</p></li>
-<li><p><cite>range</cite> : numpy.ndarray
-A (2,d) array representing the range of parameters. Random seeds
+Default is [0.1].</p>
+</dd>
+<dt>range<span class="classifier">numpy.ndarray</span></dt><dd><p>A (2,d) array representing the range of parameters. Random seeds
 for initializations will be picked in this range. Default is
-<cite>np.array([np.full(d, -5.0), np.full(d, 5.0)])</cite>.</p></li>
-<li><p><cite>verbose</cite> : bool
-Whether to print on screen (or a log-file). Default is <cite>True</cite>.</p></li>
-<li><p><cite>interface</cite> : {‘scipy’, ‘optimagic’, ‘pybads’, ‘jaxopt’, ‘jax’}
-Which optimizer interface to use. Default is <cite>scipy</cite>.</p></li>
-<li><p><cite>algorithm</cite> : {‘BFGS’, ‘L-BFGS-B’, ‘fides’, ‘Newton-CG’, ‘trust-ncg’,
-‘trust-krylov’, ‘trust-exact’, ‘nlopt_lbfgsb’, ‘ScipyBFGS’}
-Which algorithm to use for the optimization problem. Algorithm
+<cite>np.array([np.full(d, -5.0), np.full(d, 5.0)])</cite>.</p>
+</dd>
+<dt>verbose<span class="classifier">bool</span></dt><dd><p>Whether to print on screen (or a log-file). Default is <cite>True</cite>.</p>
+</dd>
+<dt>interface<span class="classifier">{‘scipy’, ‘optimagic’, ‘pybads’, ‘jaxopt’, ‘jax’}</span></dt><dd><p>Which optimizer interface to use. Default is <cite>scipy</cite>.</p>
+</dd>
+<dt>algorithm<span class="classifier">{‘BFGS’, ‘L-BFGS-B’, ‘fides’, ‘Newton-CG’, ‘trust-ncg’, ‘trust-krylov’, ‘trust-exact’, ‘nlopt_lbfgsb’, ‘ScipyBFGS’}</span></dt><dd><p>Which algorithm to use for the optimization problem. Algorithm
 ‘ScipyBFGS’ is only possible with <cite>interface</cite> ‘jaxopt’. Algorithms
 ‘fides’ and ‘nlopt_lbfgsb’ are only possible with <cite>interface</cite>
-‘optimagic’.</p></li>
-<li><p><cite>numerical_jac_method</cite> : {‘3-point’, ‘2-point’}
-Option for algorithms in the ‘scipy’ <cite>interface</cite>. Adjusts the
+‘optimagic’.</p>
+</dd>
+<dt>numerical_jac_method<span class="classifier">{‘3-point’, ‘2-point’}</span></dt><dd><p>Option for algorithms in the ‘scipy’ <cite>interface</cite>. Adjusts the
 method for gradient estimation during optimization. ‘2-point’ is
-faster but less precise and not recommended. Default is ‘3-point’.</p></li>
-<li><p><cite>objective_limit</cite> : float
-Absolute value stopping criterion. This is only ensured for
-<cite>interface</cite> ‘scipy’. Default is <cite>-1e-10</cite>.</p></li>
-<li><p><cite>maxiter</cite> : int
-Maximum number of iterations for each optimization round. Only used
+faster but less precise and not recommended. Default is ‘3-point’.</p>
+</dd>
+<dt>objective_limit<span class="classifier">float</span></dt><dd><p>Absolute value stopping criterion. This is only ensured for
+<cite>interface</cite> ‘scipy’. Default is <cite>-1e-10</cite>.</p>
+</dd>
+<dt>maxiter<span class="classifier">int</span></dt><dd><p>Maximum number of iterations for each optimization round. Only used
 for <cite>interface</cite> ‘scipy’, ‘jaxopt’ and ‘optimagic’ (in the later
-only for algorithms ‘BFGS’ and ‘L-BFGS-B’). Default is <cite>400</cite>.</p></li>
-<li><p><cite>explicit_hess</cite>: {‘numdifftools’, ‘optimagic’, False}
-Which library to use to numerically compute the Hessian.
+only for algorithms ‘BFGS’ and ‘L-BFGS-B’). Default is <cite>400</cite>.</p>
+</dd>
+<dt>explicit_hess: {‘numdifftools’, ‘optimagic’, False}</dt><dd><p>Which library to use to numerically compute the Hessian.
 ‘numdifftools’ is the recommended option unless the model is
 written using JAX, in which case JAX automatic differentiation is
 preferred. If <cite>False</cite>, the Hessian is not numerically (re-)computed
 and the Hessian approximation returned by the optimizer is used
 instead (typically a BFGS approximation). This is faster but
 usually leads to less accurate results and/or failure to converge.
-Default is <cite>numdifftools</cite>.</p></li>
-<li><p><cite>fallback_hess</cite>: {‘numdifftools’, ‘optimagic’}
-Which library to use to numerically compute the Hessian when either
+Default is <cite>numdifftools</cite>.</p>
+</dd>
+<dt>fallback_hess: {‘numdifftools’, ‘optimagic’}</dt><dd><p>Which library to use to numerically compute the Hessian when either
 the approximation, in case <cite>explicit_hess</cite> is <cite>False</cite>, or automatic
 differentiation have failed. ‘optimagic’ is not recommended.
-Default is ‘numdifftools’.</p></li>
-<li><p><cite>jax_fun_mode</cite> : {None, ‘nojit’, ‘jit’, ‘fund_and_jac’,
-‘fun_jac_and_hess’}
-Which mode to use for the log-likelihood for JAX compatible models.
-Default is None.</p>
+Default is ‘numdifftools’.</p>
+</dd>
+<dt>jax_fun_mode<span class="classifier">{None, ‘nojit’, ‘jit’, ‘fund_and_jac’,’fun_jac_and_hess’}</span></dt><dd><p>Which mode to use for the log-likelihood for JAX compatible models.
+Default is None. Should be one of</p>
 <blockquote>
-<div><ul class="simple">
-<li><p>None: use for non JAX compatible models.</p></li>
-<li><p>’nojit’: use JAX compatible components of pyCBM but do not
-jit compile the model.</p></li>
-<li><p>’jit’: use JAX compatible components of pyCBM and jit compile
-the model.</p></li>
-<li><p>’fund_and_jac’: use JAX compatible components of pyCBM and
+<div><ul>
+<li><dl class="simple">
+<dt>None</dt><dd><p>use for non JAX compatible models.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’nojit’</dt><dd><p>Use JAX compatible components of pyCBM but do not
+jit compile the model.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’jit’</dt><dd><p>Use JAX compatible components of pyCBM and jit compile
+the model.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’fund_and_jac’</dt><dd><p>Use JAX compatible components of pyCBM and
 jit compile a function yielding together the model estimate of
 the log-likelihood as well as its gradient, harnessing
-potential efficiencies of computing both together.</p></li>
-<li><p>’fund_jac_and_hess’: use JAX compatible components of pyCBM
+potential efficiencies of computing both together.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’fun_jac_and_hess’</dt><dd><p>Use JAX compatible components of pyCBM
 and jit compile a function yielding together the model estimate
 of the log-likelihood as well as its gradient and Hessian,
 harnessing potential efficiencies of computing the three
-together.</p></li>
+together.</p>
+</dd>
+</dl>
+</li>
 </ul>
 </div></blockquote>
-</li>
-<li><p><cite>jax_jac_mode</cite> : {None, ‘nojit’, ‘jit’}
-Which mode to use for the gradient of the log-likelihood for JAX
-compatible models. Default is None.</p>
+</dd>
+<dt>jax_jac_mode<span class="classifier">{None, ‘nojit’, ‘jit’}</span></dt><dd><p>Which mode to use for the gradient of the log-likelihood for JAX
+compatible models. Default is None. Should be one of</p>
 <blockquote>
-<div><ul class="simple">
-<li><p>None: use for non JAX compatible models.</p></li>
-<li><p>’nojit’: use JAX automatic differentiation to compute the
-gradient but do not jit compile the gradient-yielding function.</p></li>
-<li><p>’jit’: use JAX automatic differentiation to compute the
-gradient and jit compile the gradient-yielding function.</p></li>
+<div><ul>
+<li><dl class="simple">
+<dt>None</dt><dd><p>Use for non JAX compatible models.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’nojit’</dt><dd><p>Use JAX automatic differentiation to compute the
+gradient but do not jit compile the gradient-yielding function.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’jit’</dt><dd><p>Use JAX automatic differentiation to compute the
+gradient and jit compile the gradient-yielding function.</p>
+</dd>
+</dl>
+</li>
 </ul>
 </div></blockquote>
-</li>
-<li><p><cite>jax_hess_mode</cite> : {None, ‘nojit’, ‘jit’}
-Which mode to use for the Hessian of the log-likelihood for JAX
-compatible models. Default is None.</p>
+</dd>
+<dt>jax_hess_mode<span class="classifier">{None, ‘nojit’, ‘jit’}</span></dt><dd><p>Which mode to use for the Hessian of the log-likelihood for JAX
+compatible models. Default is None. Should be one of</p>
 <blockquote>
-<div><ul class="simple">
-<li><p>None: use for non JAX compatible models.</p></li>
-<li><p>’nojit’: use JAX automatic differentiation to compute the
-Hessian but do not jit compile the Hessian-yielding function.</p></li>
-<li><p>’jit’: use JAX automatic differentiation to compute the
-Hessian and jit compile the Hessian-yielding function.</p></li>
+<div><ul>
+<li><dl class="simple">
+<dt>None</dt><dd><p>Use for non JAX compatible models.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’nojit’</dt><dd><p>Use JAX automatic differentiation to compute the
+Hessian but do not jit compile the Hessian-yielding function.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’jit’: use JAX automatic differentiation to compute the</dt><dd><p>Hessian and jit compile the Hessian-yielding function.</p>
+</dd>
+</dl>
+</li>
 </ul>
 </div></blockquote>
-</li>
-<li><p><cite>eps</cite> : {None, float}
-Value of <cite>eps</cite> to pass to scipy.optimize. The absolute step size
+</dd>
+<dt>eps<span class="classifier">{None, float}</span></dt><dd><p>Value of <cite>eps</cite> to pass to scipy.optimize. The absolute step size
 used for numerical approximation of the gradient via forward
-differences.</p></li>
-<li><p><cite>disp</cite> : bool
-Whether to display optimizer interim results. Default is <cite>False</cite>.</p></li>
-<li><p><cite>tol</cite> : {None, float}
-Tolerance stopping condition to pass on to the optimizer. Please
+differences.</p>
+</dd>
+<dt>disp<span class="classifier">bool</span></dt><dd><p>Whether to display optimizer interim results. Default is <cite>False</cite>.</p>
+</dd>
+<dt>tol<span class="classifier">{None, float}</span></dt><dd><p>Tolerance stopping condition to pass on to the optimizer. Please
 note that the exact interpretation of this value by the optimizer
 will depend on the selected algorithm but it typically is the
 maximum allowed L-infinity norm of the gradient at the found
 optimum. If set to None, the default configuration for the optimizer
-interface and algorithm will be used. Default is <cite>None</cite>.</p></li>
-<li><p><cite>inits</cite> : list
-Initialization points for the optimization algorithm in addition
-to the prior mean and the random inits. Default is <cite>[]</cite>.</p></li>
-<li><p><cite>gradient</cite> : str
-Not yet implemented. Default is “off”.</p></li>
-<li><p><cite>hessian</cite>: str
-Not yet implemented. Default is “off”.</p></li>
-<li><p><cite>parallel</cite>: bool
-Whether to parallelize over subjects. Default is <cite>False</cite>.</p></li>
-<li><p><cite>implicit</cite> : bool
-Whether to use implicit differentiation with <cite>interface</cite> ‘jaxopt’.
-Default is <cite>False</cite>.</p></li>
-<li><p><cite>save_data</cite>: bool
-Whether to save the input data in the output dictionary under
-[“input”][“data”]. Default is <cite>False</cite>.</p></li>
-</ul>
+interface and algorithm will be used. Default is <cite>None</cite>.</p>
+</dd>
+<dt>inits<span class="classifier">list</span></dt><dd><p>Initialization points for the optimization algorithm in addition
+to the prior mean and the random inits. Default is <cite>[]</cite>.</p>
+</dd>
+<dt>gradient<span class="classifier">str</span></dt><dd><p>Not yet implemented. Default is “off”.</p>
+</dd>
+<dt>hessian<span class="classifier">str</span></dt><dd><p>Not yet implemented. Default is “off”.</p>
+</dd>
+<dt>parallel<span class="classifier">bool</span></dt><dd><p>Whether to parallelize over subjects. Default is <cite>False</cite>.</p>
+</dd>
+<dt>implicit<span class="classifier">bool</span></dt><dd><p>Whether to use implicit differentiation with <cite>interface</cite> ‘jaxopt’.
+Default is <cite>False</cite>.</p>
+</dd>
+<dt>save_data<span class="classifier">bool</span></dt><dd><p>Whether to save the input data in the output dictionary under
+[“input”][“data”]. Default is <cite>False</cite>.</p>
+</dd>
+</dl>
+</div></blockquote>
 </p></li>
 </ul>
 </dd>
@@ -787,16 +857,19 @@ values.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> – Data for all subjects.</p></li>
-<li><p><strong>models</strong> – A list containing function handles to models.</p></li>
-<li><p><strong>fcbm_maps</strong> – A list containing file paths to files saved by cbm_lap.</p></li>
-<li><p><strong>fname</strong> – File path for saving the output (optional).</p></li>
-<li><p><strong>config</strong> – Configuration for HBI algorithm (optional).</p></li>
-<li><p><strong>optimconfigs</strong> – Configuration for optimization algorithm (optional).</p></li>
+<li><p><strong>data</strong> (<em>iterable</em>) – Data for all subjects.</p></li>
+<li><p><strong>models</strong> (<em>list</em>) – A list containing models’ functions.</p></li>
+<li><p><strong>fcbm_maps</strong> (<em>list</em>) – A list containing file paths to files saved by cbm_lap.</p></li>
+<li><p><strong>fname</strong> (<em>str</em><em>, </em><em>optional</em>) – File path to pickle file for saving the output.</p></li>
+<li><p><strong>config</strong> (<em>dict</em><em>, </em><em>optional</em>) – Configuration for HBI algorithm.</p></li>
+<li><p><strong>optimconfigs</strong> (<em>dict</em><em>, </em><em>optional</em>) – Configuration for optimization algorithm.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>cbm struct containing the output of HBI.</p>
+<dd class="field-even"><p>Dictionary containing the output of HBI.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
 </dd>
 </dl>
 </dd></dl>

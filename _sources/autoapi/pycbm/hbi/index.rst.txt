@@ -32,12 +32,20 @@ Module Contents
    Implements Hierarchical Bayesian Inference (HBI) for model fitting and comparison.
 
    :param data: Data for all subjects.
-   :param models: A list containing function handles to models.
+   :type data: iterable
+   :param models: A list containing models' functions.
+   :type models: list
    :param fcbm_maps: A list containing file paths to files saved by cbm_lap.
-   :param fname: File path for saving the output (optional).
-   :param config: Configuration for HBI algorithm (optional).
-   :param optimconfigs: Configuration for optimization algorithm (optional).
-   :return: cbm struct containing the output of HBI.
+   :type fcbm_maps: list
+   :param fname: File path to pickle file for saving the output.
+   :type fname: str, optional
+   :param config: Configuration for HBI algorithm.
+   :type config: dict, optional
+   :param optimconfigs: Configuration for optimization algorithm.
+   :type optimconfigs: dict, optional
+
+   :returns: Dictionary containing the output of HBI.
+   :rtype: dict
 
 
 .. py:function:: cbm_hbi_init(flap, hyper, limInf=0.0, initialize_r='all_r_1', families=None)

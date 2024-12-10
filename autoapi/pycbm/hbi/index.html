@@ -330,16 +330,19 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> – Data for all subjects.</p></li>
-<li><p><strong>models</strong> – A list containing function handles to models.</p></li>
-<li><p><strong>fcbm_maps</strong> – A list containing file paths to files saved by cbm_lap.</p></li>
-<li><p><strong>fname</strong> – File path for saving the output (optional).</p></li>
-<li><p><strong>config</strong> – Configuration for HBI algorithm (optional).</p></li>
-<li><p><strong>optimconfigs</strong> – Configuration for optimization algorithm (optional).</p></li>
+<li><p><strong>data</strong> (<em>iterable</em>) – Data for all subjects.</p></li>
+<li><p><strong>models</strong> (<em>list</em>) – A list containing models’ functions.</p></li>
+<li><p><strong>fcbm_maps</strong> (<em>list</em>) – A list containing file paths to files saved by cbm_lap.</p></li>
+<li><p><strong>fname</strong> (<em>str</em><em>, </em><em>optional</em>) – File path to pickle file for saving the output.</p></li>
+<li><p><strong>config</strong> (<em>dict</em><em>, </em><em>optional</em>) – Configuration for HBI algorithm.</p></li>
+<li><p><strong>optimconfigs</strong> (<em>dict</em><em>, </em><em>optional</em>) – Configuration for optimization algorithm.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>cbm struct containing the output of HBI.</p>
+<dd class="field-even"><p>Dictionary containing the output of HBI.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
 </dd>
 </dl>
 </dd></dl>
