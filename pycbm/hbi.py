@@ -18,13 +18,25 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
     """
     Implements Hierarchical Bayesian Inference (HBI) for model fitting and comparison.
 
-    :param data: Data for all subjects.
-    :param models: A list containing function handles to models.
-    :param fcbm_maps: A list containing file paths to files saved by cbm_lap.
-    :param fname: File path for saving the output (optional).
-    :param config: Configuration for HBI algorithm (optional).
-    :param optimconfigs: Configuration for optimization algorithm (optional).
-    :return: cbm struct containing the output of HBI.
+    Parameters
+    ----------
+    data : iterable
+        Data for all subjects.
+    models : list
+        A list containing models' functions.
+    fcbm_maps : list
+        A list containing file paths to files saved by cbm_lap.
+    fname : str, optional
+        File path to pickle file for saving the output.
+    config : dict, optional
+        Configuration for HBI algorithm.
+    optimconfigs : dict, optional
+        Configuration for optimization algorithm.
+
+    Returns
+    -------
+    dict
+        Dictionary containing the output of HBI.
     """
     # Default configurations and hyperparameters
     if config is None:
