@@ -160,8 +160,10 @@ def quad_map(data, model, prior, config, fid):
     else:
         init = prior["mean"].reshape(1, -1)
 
-    grad = False
-    hess = None
+    grad = False  # For most configurations we don't use the gradient
+    # if we do need it we override its value below
+    hess = None  # For most configurations we don't use the Hessian
+    # if we do need it we override its value below
 
     # First we get the right hfunc: jax/nojax/with gradient
     if pconfig["jax_fun_mode"] == "nojit":
