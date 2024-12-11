@@ -79,8 +79,41 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
 
 def cbm_hbi_init(flap, hyper, limInf=0.0, initialize_r="all_r_1", families=None):
     """
-    Initializes HBI algorithm
+    Initializes the HBI algorithm.
+
+    Parameters
+    ----------
+    flap : list
+        List of filepaths containing results saved by cbm_lap.
+    hyper : dict
+        Dictionary containing HBI hyper parameters. See page 31 of paper for
+        additional information. It is recommended to use the default values.
+        Dictionary keys should be:
+
+            b : float
+                Hyperparameter b. Can be interpreted as the effective number
+                of prior samples associated with models. Default is `1`.
+            v : float
+                Hyperparameter v. Can be interpreted as the half of the
+                effective number of prior samples associated with models.
+                Default is `0.5`.
+            s : float
+                Hyperparameter s. A small positive value allows sigma_k to be
+                driven dominantly by the data. Default is `0.01`
+
+    limInf : bool
+        Whether to set all alphas to infinit. Default is `False`.
+    initialize_r : {'all_r_1', 'cluster_r'}
+        Initialization method. 'all_r_1' initializes all r values to 1 for all
+        models and all subjects / samples. 'cluster_r' attempts to pre-estimate
+        the contribution of each model to each subject's data by computing the
+        posterior belief g(i,k)=q(m_i=k|y_i) that model k generated the data
+        for the i-th subject. Default is `'all_r_1`.
+    families : {None, collection}
+
     """
+    # TODO: document limInf better
+
     b = hyper["b"]
     v = hyper["v"]
     s = hyper["s"]

@@ -58,6 +58,8 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
         raise ValueError("Bad config of gradient and Hessian")
 
     # Compute prior log-probability, gradient, and Hessian
+    # TODO: decide on whether or not it is worth it to use numba here
+    # and remove this dummy if clause
     test_numba_jit = True
     if test_numba_jit:
         # breakpoint()
@@ -306,7 +308,8 @@ def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
 
 def cbm_lap(data, model, prior, fname="", pconfig=None):
     """
-    Laplace approximation
+    Compute the Laplace quadratic approximation of model evidence and parameter
+    estimates.
 
     Parameters
     ----------
