@@ -40,10 +40,17 @@ exclude_patterns = []
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 # html_theme = "alabaster"
-html_theme = "furo"
+html_theme = "sphinx_book_theme"
 html_static_path = ["_static"]
 
 html_logo = "pycbm.webp"
+
+# html_theme = "furo"
+# html_theme_options = {
+#     "sidebar_hide_name": True,
+# }
 html_theme_options = {
-    "sidebar_hide_name": True,
+    "repository_url": "https://github.com/michaelfsp/pycbm",
+    "use_repository_button": True,
+    "use_download_button": False,
 }

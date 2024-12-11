@@ -1,5 +1,7 @@
-furo
+# furo
+sphinx-book-theme
 myst-parser
 sphinx-autoapi
 sphinx-notfound-page
 sphinx-copybutton
+sphinx-math-dollar
