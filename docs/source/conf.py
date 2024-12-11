@@ -6,8 +6,10 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+from datetime import date
+
 project = "pyCBM"
-copyright = "2024, Michael Pereira"
+copyright = f"{date.today().year}, Michael Pereira"
 author = "Michael Pereira"
 
 # -- General configuration ---------------------------------------------------
@@ -16,7 +18,7 @@ author = "Michael Pereira"
 extensions = [
     "myst_parser",
     # "sphinx.ext.githubpages",
-    # "sphinx.ext.autodoc",
+    "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
     "sphinx.ext.mathjax",
@@ -24,6 +26,7 @@ extensions = [
     "notfound.extension",
     # "nbsphinx",
     "sphinx_copybutton",
+    "sphinx_math_dollar",
 ]
 
 napoleon_numpy_docstring = True
@@ -31,11 +34,16 @@ napoleon_numpy_docstring = True
 autoapi_dirs = [
     "../../pycbm",
 ]
+autoapi_options = [
+    "show-module-summary",
+]
 
 templates_path = ["_templates"]
 exclude_patterns = []
 
-
+myst_enable_extensions = [
+    "dollarmath",
+]
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
