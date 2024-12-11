@@ -20,19 +20,26 @@ Module Contents
 
    Configure HBI algorithm with default values and validate specific fields.
 
-   :param pconfig:
-                   A dictionary containing the configuration settings. It can include the following keys:
+   :param pconfig: A dictionary containing the configuration settings. It can include the
+                   following keys:
 
                        save_prog : bool
-                           Whether to save the results in a pickle file. See 'fname_prog'. Default is `False`.
+                           Whether to save the results in a pickle file. See 'fname_prog'.
+                           Default is `False`.
                        fname_prog : str
-                           Name of pickle file to save the results. If not specified and 'save_prog' is `True`
+                           Path of pickle file to save the results. If not specified and
+                           'save_prog' is `True` then a filename using the current date
+                           and time will be generated and used:
+                           `datetime.datetime.now().strftime('%Y%m%d_%H%M%S')`
                        flog : {str, False}
-                           Name of the log file.
+                           Path of the log file to use for saving logs. Default is
+                           `False`.
                        verbose : bool
                            Print interim results. Default is `True`.
                        initialize : {'all_r_1', 'cluster_r'}
-                           Initialization strategy. Default is 'all_r_1'.
+                           Initialization strategy for the model responsibility values. If
+                           'all_r_1', then all responsibilities, for all models and all
+                           samples/subjects, are initialized to 1.
                        tolx : float
                            Tolerance for dx on every iteration. Default is `0.01`.
                        tolL : float

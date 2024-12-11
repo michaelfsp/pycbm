@@ -282,7 +282,7 @@
 <td><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and comparison.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_init" title="pycbm.hbi.cbm_hbi_init"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code></a>(flap, hyper[, limInf, initialize_r, families])</p></td>
-<td><p>Initializes HBI algorithm</p></td>
+<td><p>Initializes the HBI algorithm.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.init_cluster_r" title="pycbm.hbi.init_cluster_r"><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_cluster_r</span></code></a>(lme, alpha0)</p></td>
 <td><p></p></td>
@@ -350,7 +350,39 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi_init">
 <span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_init</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyper</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limInf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initialize_r</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'all_r_1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">families</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi_init" title="Link to this definition">¶</a></dt>
-<dd><p>Initializes HBI algorithm</p>
+<dd><p>Initializes the HBI algorithm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flap</strong> (<em>list</em>) – List of filepaths containing results saved by cbm_lap.</p></li>
+<li><p><strong>hyper</strong> (<em>dict</em>) – <p>Dictionary containing HBI hyper parameters. See page 31 of paper for
+additional information. It is recommended to use the default values.
+Dictionary keys should be:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>b<span class="classifier">float</span></dt><dd><p>Hyperparameter b. Can be interpreted as the effective number
+of prior samples associated with models. Default is <cite>1</cite>.</p>
+</dd>
+<dt>v<span class="classifier">float</span></dt><dd><p>Hyperparameter v. Can be interpreted as the half of the
+effective number of prior samples associated with models.
+Default is <cite>0.5</cite>.</p>
+</dd>
+<dt>s<span class="classifier">float</span></dt><dd><p>Hyperparameter s. A small positive value allows sigma_k to be
+driven dominantly by the data. Default is <cite>0.01</cite></p>
+</dd>
+</dl>
+</div></blockquote>
+</p></li>
+<li><p><strong>limInf</strong> (<em>bool</em>) – Whether to set all alphas to infinit. Default is <cite>False</cite>.</p></li>
+<li><p><strong>initialize_r</strong> (<em>{'all_r_1'</em><em>, </em><em>'cluster_r'}</em>) – Initialization method. ‘all_r_1’ initializes all r values to 1 for all
+models and all subjects / samples. ‘cluster_r’ attempts to pre-estimate
+the contribution of each model to each subject’s data by computing the
+posterior belief g(i,k)=q(m_i=k|y_i) that model k generated the data
+for the i-th subject. Default is <cite>‘all_r_1</cite>.</p></li>
+<li><p><strong>families</strong> (<em>{None</em><em>, </em><em>collection}</em>)</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">

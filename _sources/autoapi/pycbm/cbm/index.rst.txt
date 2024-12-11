@@ -70,7 +70,8 @@ Module Contents
 
 .. py:function:: cbm_lap(data, model, prior, fname='', pconfig=None)
 
-   Laplace approximation
+   Compute the Laplace quadratic approximation of model evidence and parameter
+   estimates.
 
    :param data: list with data inputs of length N where N is the number of samples /
                 subjects
