@@ -17,7 +17,8 @@ from .utils import logging, save_cbm_to_file
 
 def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None):
     """
-    Implements Hierarchical Bayesian Inference (HBI) for model fitting and comparison.
+    Implements Hierarchical Bayesian Inference (HBI) for model fitting and
+    comparison.
 
     Parameters
     ----------
@@ -49,7 +50,7 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
     v = 0.5
     s = 0.01
     hyper = {"b": b, "v": v, "s": s}
-    isnull = 0
+    isnull = False
 
     # Load or initialize HBI configuration
     config = cbm_hbi_config(config)
@@ -78,7 +79,7 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
     return cbm
 
 
-def cbm_hbi_init(flap, hyper, limInf=0.0, initialize_r="all_r_1", families=None):
+def cbm_hbi_init(flap, hyper, limInf=False, initialize_r="all_r_1", families=None):
     """
     Initializes the HBI algorithm.
 
@@ -111,9 +112,9 @@ def cbm_hbi_init(flap, hyper, limInf=0.0, initialize_r="all_r_1", families=None)
         posterior belief g(i,k)=q(m_i=k|y_i) that model k generated the data
         for the i-th subject. Default is `'all_r_1`.
     families : {None, collection}
-
+        Not in practical use. Default is `None`.
     """
-    # TODO: document limInf better
+    # TODO: document limInf and families better
 
     b = hyper["b"]
     v = hyper["v"]
@@ -161,7 +162,6 @@ def cbm_hbi_init(flap, hyper, limInf=0.0, initialize_r="all_r_1", families=None)
     logf = [None] * K
     D = np.nan * np.ones(K)
     a0 = [None] * K
-    # N = len(cbm_maps[0]["output"]["parameters"])
     N = cbm_maps[0]["output"]["parameters"].shape[1]
     for k in range(K):
         cbm_map = cbm_maps[k]
@@ -1051,7 +1051,6 @@ def cbm_hbi_null(data, fname_cbm):
     Returns:
     cbm, cbm0: Updated cbm structure and cbm0 result.
     """
-
     inputisfile = False
     if isinstance(fname_cbm, str):
         try:
