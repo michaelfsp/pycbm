@@ -247,11 +247,10 @@ def cbm_hbi_init(flap, hyper, limInf=0.0, initialize_r="all_r_1", families=None)
     pm["Elogm"] = Elogm
     pm["logC"] = logC
 
-    # LME
-    lme = np.vstack(logrho)
     if initialize_r == "all_r_1":
         r = np.ones((K, N))
     elif initialize_r == "cluster_r":
+        lme = np.vstack(logrho).T
         r = init_cluster_r(lme, pm["alpha"])
 
     bound = {"bound": bb, "qHZ": None, "qmutau": None, "qm": None}
