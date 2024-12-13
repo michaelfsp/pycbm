@@ -4,6 +4,7 @@ import os
 import pickle
 import warnings
 
+from jax.numpy import square
 import numpy as np
 import ray
 from scipy.special import gammaln, log1p, psi
@@ -18,7 +19,7 @@ from .utils import logging, save_cbm_to_file
 def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None):
     """
     Implements Hierarchical Bayesian Inference (HBI) for model fitting and
-    comparison.
+    comparison. This is a wrapper around `cbm_hbi_hbi`.
 
     Parameters
     ----------
@@ -113,6 +114,36 @@ def cbm_hbi_init(flap, hyper, limInf=False, initialize_r="all_r_1", families=Non
         for the i-th subject. Default is `'all_r_1`.
     families : {None, collection}
         Not in practical use. Default is `None`.
+
+    Returns
+    -------
+    dict
+        Dictionary containing keys:
+
+            qh : dict
+                Dictionary containing keys:
+
+                    logf : numpy.ndarray
+                        Array of shape (K,N), where K is the number of models
+                        and N is the number of subjects, containing log
+                        Gaussian of joint model and prior.
+                    theta : list
+                        List of parameter value estimates obtained by cbm_lap
+                        of length K, where K is the number of models. Each
+                        element of this list is in turn a numpy.ndarray of
+                        shape (N,D_k) where N is the number of subjects and
+                        D_k is the number of parameters in model K.
+                    Ainvdiag : list
+                        List of parameter value estimates obtained by cbm_lap
+                        of length K, where K is the number of models. Each
+                        element of this list is in turn a numpy.ndarray of
+                        shape (N,D_k) where N is the number of subjects and
+                        D_k is the number of parameters in model K.
+            r : numpy.ndarray
+                Array of shape (K,N), where K is the number of models and N is
+                the number of subjects, containing initialization values for
+                the model subject responsibilities.
+            bound : dict
     """
     # TODO: document limInf and families better
 
@@ -353,6 +384,39 @@ def init_cluster_r(lme, alpha0):
 
 
 def cbm_hbi_hbi(data, user_input, inits, priors):
+    """
+    Implements Hierarchical Bayesian Inference (HBI) for model fitting and
+    comparison.
+
+    Parameters
+    ----------
+    data : iterable
+        Data for all subjects.
+    user_input : dict
+        Dictionary containing keys:
+
+            models : list
+                List of model functions.
+            fcbm_maps : list
+                List containing filepath of pickle file containing outputs of
+                cbm_lap for each subject.
+            fname : str
+                Filepath to pickle file to be used to save the output of HBI.
+            config : dict
+                Dictionary containing configuration settings for HBI. See
+                `cbm_hbi_config.
+            optimconfigs : dict
+                Dictionary containing configuration settings for optimization.
+                See `cbm_optim_config`.
+
+    inits : dict
+    priors :
+
+    Returns
+    -------
+    dict
+        Dictionary containing the output of HBI.
+    """
     models = user_input["models"]
     fcbm_maps = user_input["fcbm_maps"]
     fname = user_input["fname"]
@@ -595,11 +659,32 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
 def hbi_sumstats(r, qh):
     """
-    Calculates summary statistics for HBI.
+    Calculates summary statistics of HBI.
 
-    :param r: Matrix of responsibilities (K x N).
-    :param qh: Dictionary containing 'theta' and 'Ainvdiag', both are lists of (Dk x N) arrays where Dk is the parameter dimension for model k.
-    :return: Tuple of Nbar (array of shape K), thetabar (list of arrays), and Sdiag (list of arrays).
+    Parameters
+    ----------
+    r : numpy.ndarray
+        Matrix of responsibilities (K x N), where K is the number of models and
+        N is the number of subjects.
+    qh : dict
+        Dictionary containing keys 'theta' and 'Ainvdiag', both of which are
+        lists of length K of (N x D_k) arrays where D_k is the parameter
+        dimension for model k.
+
+    Returns
+    -------
+    numpy.ndarray
+        One-dimensional array of length K, where K is number of models, with
+        the estimated number of subjects expressing each model. See eq. 11 in
+        Piray et at 2019.
+    list
+        List of one-dimensional arrays of length D_k, where D_k is the number
+        of parameters in each model, containing population level parameter
+        value estimates. See eq. 12 in Piray et at 2019.
+    list
+        List of one-dimensional arrays of length D_k, where D_k is the number
+        of parameters in each model, containing population level parameter
+        value variances. See eq. 13 in Piray et at 2019.
     """
     theta = qh["theta"]
     Ainvdiag = qh["Ainvdiag"]
@@ -612,14 +697,18 @@ def hbi_sumstats(r, qh):
     for k in range(K):
         Nk = np.sum(r[k, :])
         Nbar[k] = Nk
+
+        # Calculate weighted average
         thetabar[k] = np.sum(theta[k] * r[k, np.newaxis].T, axis=0) / Nk
-        # print(r[k, np.newaxis].T.shape)
-        # NOTE: Discrepancy observed here in Sdiag[k]
+
+        # Calculate weighted variance
         Sdiag[k] = (
             np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis], axis=0) / Nk
             - thetabar[k] ** 2
         )
 
+        # square_plus_diag = (theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis]
+        # Sdiag2[k] = np.sum(square_plus_diag, axis=0) / Nk - thetabar[k] ** 2
     return Nbar, thetabar, Sdiag
 
 
