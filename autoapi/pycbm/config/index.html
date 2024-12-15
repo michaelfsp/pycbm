@@ -1,0 +1,688 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>pycbm.config &#8212; pyCBM  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!-- 
+    this give us a css class that will be invisible only if js is disabled 
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=26a4bc78f4c0ddb94549" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=26a4bc78f4c0ddb94549" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=26a4bc78f4c0ddb94549"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=26a4bc78f4c0ddb94549" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=26a4bc78f4c0ddb94549" />
+
+    <script src="../../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'autoapi/pycbm/config/index';</script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="pycbm.examples" href="../examples/index.html" />
+    <link rel="prev" title="pycbm.cbm" href="../cbm/index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/pycbm.webp" class="logo__image only-light" alt="pyCBM  documentation - Home"/>
+    <img src="../../../_static/pycbm.webp" class="logo__image only-dark pst-js-only" alt="pyCBM  documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../different_from_matlab.html">Differences from original MATLAB CBM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hbi.html">HBI</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../../index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="../index.html">pycbm</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../cbm/index.html">pycbm.cbm</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">pycbm.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/index.html">pycbm.examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../exceedance/index.html">pycbm.exceedance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../hbi/index.html">pycbm.hbi</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../jax/index.html">pycbm.jax</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../jax/cbm_jax/index.html">pycbm.jax.cbm_jax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../jax/examples/index.html">pycbm.jax.examples</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../optim/index.html">pycbm.optim</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../plotting/index.html">pycbm.plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../utils/index.html">pycbm.utils</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_RL/index.html">model_RL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_mf/index.html">model_mf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_mb/index.html">model_mb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_RL_jax/index.html">model_RL_jax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dualRL/index.html">model_dualRL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dualRL_jax/index.html">model_dualRL_jax</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/michaelfsp/pycbm" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>pycbm.config</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.config.cbm_hbi_config"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.config.cbm_optim_config"><code class="docutils literal notranslate"><span class="pre">cbm_optim_config()</span></code></a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-pycbm.config">
+<span id="pycbm-config"></span><h1>pycbm.config<a class="headerlink" href="#module-pycbm.config" title="Link to this heading">#</a></h1>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.config.cbm_hbi_config" title="pycbm.config.cbm_hbi_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code></a>([pconfig])</p></td>
+<td><p>Configure HBI algorithm with default values and validate specific fields.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.config.cbm_optim_config" title="pycbm.config.cbm_optim_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim_config</span></code></a>(d[, optconfig])</p></td>
+<td><p>Configures optimization algorithm parameters for cbm_lap and cbm_hbi.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.config.cbm_hbi_config">
+<span class="sig-prename descclassname"><span class="pre">pycbm.config.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pconfig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.config.cbm_hbi_config" title="Link to this definition">#</a></dt>
+<dd><p>Configure HBI algorithm with default values and validate specific fields.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>pconfig</strong> (<em>dict</em><em>, </em><em>optional</em>) – <p>A dictionary containing the configuration settings. It can include the
+following keys:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>save_prog<span class="classifier">bool</span></dt><dd><p>Whether to save the results in a pickle file. See ‘fname_prog’.
+Default is <cite>False</cite>.</p>
+</dd>
+<dt>fname_prog<span class="classifier">str</span></dt><dd><p>Path of pickle file to save the results. If not specified and
+‘save_prog’ is <cite>True</cite> then a filename using the current date
+and time will be generated and used:
+<cite>datetime.datetime.now().strftime(‘%Y%m%d_%H%M%S’)</cite></p>
+</dd>
+<dt>flog<span class="classifier">{str, False}</span></dt><dd><p>Path of the log file to use for saving logs. Default is
+<cite>False</cite>.</p>
+</dd>
+<dt>verbose<span class="classifier">bool</span></dt><dd><p>Print interim results. Default is <cite>True</cite>.</p>
+</dd>
+<dt>initialize<span class="classifier">{‘all_r_1’, ‘cluster_r’}</span></dt><dd><p>Initialization strategy for the model responsibility values. If
+‘all_r_1’, then all responsibilities, for all models and all
+samples/subjects, are initialized to 1.</p>
+</dd>
+<dt>tolx<span class="classifier">float</span></dt><dd><p>Tolerance for dx on every iteration. Default is <cite>0.01</cite>.</p>
+</dd>
+<dt>tolL<span class="classifier">float</span></dt><dd><p>Tolerance for dL on every iteration. Default is <cite>-np.log(0.5)</cite>.</p>
+</dd>
+<dt>maxiter<span class="classifier">int</span></dt><dd><p>Maximum number of iterations. Default is 50.</p>
+</dd>
+<dt>parallel<span class="classifier">bool</span></dt><dd><p>Whether to parallelize over ?</p>
+</dd>
+</dl>
+</div></blockquote>
+</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>AssertionError</strong> – When incompatible parameter values are detected.</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dictionary with merger of specified configuration parameters and default
+values.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.config.cbm_optim_config">
+<span class="sig-prename descclassname"><span class="pre">pycbm.config.</span></span><span class="sig-name descname"><span class="pre">cbm_optim_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.config.cbm_optim_config" title="Link to this definition">#</a></dt>
+<dd><p>Configures optimization algorithm parameters for cbm_lap and cbm_hbi.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>d</strong> (<em>int</em>) – Number of model parameters to be estimated.</p></li>
+<li><p><strong>optconfig</strong> (<em>dict</em><em>, </em><em>optional</em>) – <p>A dictionary containing the configuration settings. It can include the
+following keys:</p>
+<blockquote>
+<div><dl>
+<dt>numinit<span class="classifier">int</span></dt><dd><p>Number of random initializations, default is <cite>min(7*d, 100)</cite>.</p>
+</dd>
+<dt>prior_for_bads<span class="classifier">bool</span></dt><dd><p>Indicates what cbm_lap does with bad subjects that no good gradient
+found for them. If it is <cite>True</cite>, the value of the prior mean will be
+used as surrogate for individual parameters. If it is <cite>False</cite>, the
+algorithm halts. Default is <cite>True</cite>.</p>
+</dd>
+<dt>numinit_med<span class="classifier">int</span></dt><dd><p>The (increased) number of random initializations for bad subjects.
+Default is <cite>70</cite>.</p>
+</dd>
+<dt>numinit_up<span class="classifier">int</span></dt><dd><p>The (maximum) number of random initializations for bad subjects.
+Default is <cite>100</cite>.</p>
+</dd>
+<dt>tolgrad<span class="classifier">float</span></dt><dd><p>Tolerance of gradient at optimal value (theoretically should be
+zero, in practice it is usually close to zero), default is
+<cite>0.001001</cite>.</p>
+</dd>
+<dt>tolgrad_liberal<span class="classifier">{numpy.ndarray, list}</span></dt><dd><p>A vector indicating the values of liberal tolerance of gradient for
+bad subjects to be tried in order as fallback for <cite>tolgrad</cite>.
+Default is [0.1].</p>
+</dd>
+<dt>range<span class="classifier">numpy.ndarray</span></dt><dd><p>A (2,d) array representing the range of parameters. Random seeds
+for initializations will be picked in this range. Default is
+<cite>np.array([np.full(d, -5.0), np.full(d, 5.0)])</cite>.</p>
+</dd>
+<dt>verbose<span class="classifier">bool</span></dt><dd><p>Whether to print on screen (or a log-file). Default is <cite>True</cite>.</p>
+</dd>
+<dt>interface<span class="classifier">{‘scipy’, ‘optimagic’, ‘pybads’, ‘jaxopt’, ‘jax’}</span></dt><dd><p>Which optimizer interface to use. Default is <cite>scipy</cite>.</p>
+</dd>
+<dt>algorithm<span class="classifier">{‘BFGS’, ‘L-BFGS-B’, ‘fides’, ‘Newton-CG’, ‘trust-ncg’, ‘trust-krylov’, ‘trust-exact’, ‘nlopt_lbfgsb’, ‘ScipyBFGS’}</span></dt><dd><p>Which algorithm to use for the optimization problem. Algorithm
+‘ScipyBFGS’ is only possible with <cite>interface</cite> ‘jaxopt’. Algorithms
+‘fides’ and ‘nlopt_lbfgsb’ are only possible with <cite>interface</cite>
+‘optimagic’.</p>
+</dd>
+<dt>numerical_jac_method<span class="classifier">{‘3-point’, ‘2-point’}</span></dt><dd><p>Option for algorithms in the ‘scipy’ <cite>interface</cite>. Adjusts the
+method for gradient estimation during optimization. ‘2-point’ is
+faster but less precise and not recommended. Default is ‘3-point’.</p>
+</dd>
+<dt>objective_limit<span class="classifier">float</span></dt><dd><p>Absolute value stopping criterion. This is only ensured for
+<cite>interface</cite> ‘scipy’. Default is <cite>-1e-10</cite>.</p>
+</dd>
+<dt>maxiter<span class="classifier">int</span></dt><dd><p>Maximum number of iterations for each optimization round. Only used
+for <cite>interface</cite> ‘scipy’, ‘jaxopt’ and ‘optimagic’ (in the later
+only for algorithms ‘BFGS’ and ‘L-BFGS-B’). Default is <cite>400</cite>.</p>
+</dd>
+<dt>explicit_hess: {‘numdifftools’, ‘optimagic’, False}</dt><dd><p>Which library to use to numerically compute the Hessian.
+‘numdifftools’ is the recommended option unless the model is
+written using JAX, in which case JAX automatic differentiation is
+preferred. If <cite>False</cite>, the Hessian is not numerically (re-)computed
+and the Hessian approximation returned by the optimizer is used
+instead (typically a BFGS approximation). This is faster but
+usually leads to less accurate results and/or failure to converge.
+Default is <cite>numdifftools</cite>.</p>
+</dd>
+<dt>fallback_hess: {‘numdifftools’, ‘optimagic’}</dt><dd><p>Which library to use to numerically compute the Hessian when either
+the approximation, in case <cite>explicit_hess</cite> is <cite>False</cite>, or automatic
+differentiation have failed. ‘optimagic’ is not recommended.
+Default is ‘numdifftools’.</p>
+</dd>
+<dt>jax_fun_mode<span class="classifier">{None, ‘nojit’, ‘jit’, ‘fund_and_jac’,’fun_jac_and_hess’}</span></dt><dd><p>Which mode to use for the log-likelihood for JAX compatible models.
+Default is None. Should be one of</p>
+<blockquote>
+<div><ul>
+<li><dl class="simple">
+<dt>None</dt><dd><p>use for non JAX compatible models.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’nojit’</dt><dd><p>Use JAX compatible components of pyCBM but do not
+jit compile the model.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’jit’</dt><dd><p>Use JAX compatible components of pyCBM and jit compile
+the model.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’fund_and_jac’</dt><dd><p>Use JAX compatible components of pyCBM and
+jit compile a function yielding together the model estimate of
+the log-likelihood as well as its gradient, harnessing
+potential efficiencies of computing both together.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’fun_jac_and_hess’</dt><dd><p>Use JAX compatible components of pyCBM
+and jit compile a function yielding together the model estimate
+of the log-likelihood as well as its gradient and Hessian,
+harnessing potential efficiencies of computing the three
+together.</p>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+</dd>
+<dt>jax_jac_mode<span class="classifier">{None, ‘nojit’, ‘jit’}</span></dt><dd><p>Which mode to use for the gradient of the log-likelihood for JAX
+compatible models. Default is None. Should be one of</p>
+<blockquote>
+<div><ul>
+<li><dl class="simple">
+<dt>None</dt><dd><p>Use for non JAX compatible models.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’nojit’</dt><dd><p>Use JAX automatic differentiation to compute the
+gradient but do not jit compile the gradient-yielding function.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’jit’</dt><dd><p>Use JAX automatic differentiation to compute the
+gradient and jit compile the gradient-yielding function.</p>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+</dd>
+<dt>jax_hess_mode<span class="classifier">{None, ‘nojit’, ‘jit’}</span></dt><dd><p>Which mode to use for the Hessian of the log-likelihood for JAX
+compatible models. Default is None. Should be one of</p>
+<blockquote>
+<div><ul>
+<li><dl class="simple">
+<dt>None</dt><dd><p>Use for non JAX compatible models.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’nojit’</dt><dd><p>Use JAX automatic differentiation to compute the
+Hessian but do not jit compile the Hessian-yielding function.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>’jit’: use JAX automatic differentiation to compute the</dt><dd><p>Hessian and jit compile the Hessian-yielding function.</p>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+</dd>
+<dt>eps<span class="classifier">{None, float}</span></dt><dd><p>Value of <cite>eps</cite> to pass to scipy.optimize. The absolute step size
+used for numerical approximation of the gradient via forward
+differences.</p>
+</dd>
+<dt>disp<span class="classifier">bool</span></dt><dd><p>Whether to display optimizer interim results. Default is <cite>False</cite>.</p>
+</dd>
+<dt>tol<span class="classifier">{None, float}</span></dt><dd><p>Tolerance stopping condition to pass on to the optimizer. Please
+note that the exact interpretation of this value by the optimizer
+will depend on the selected algorithm but it typically is the
+maximum allowed L-infinity norm of the gradient at the found
+optimum. If set to None, the default configuration for the optimizer
+interface and algorithm will be used. Default is <cite>None</cite>.</p>
+</dd>
+<dt>inits<span class="classifier">list</span></dt><dd><p>Initialization points for the optimization algorithm in addition
+to the prior mean and the random inits. Default is <cite>[]</cite>.</p>
+</dd>
+<dt>gradient<span class="classifier">str</span></dt><dd><p>Not yet implemented. Default is “off”.</p>
+</dd>
+<dt>hessian<span class="classifier">str</span></dt><dd><p>Not yet implemented. Default is “off”.</p>
+</dd>
+<dt>parallel<span class="classifier">bool</span></dt><dd><p>Whether to parallelize over subjects. Default is <cite>False</cite>.</p>
+</dd>
+<dt>implicit<span class="classifier">bool</span></dt><dd><p>Whether to use implicit differentiation with <cite>interface</cite> ‘jaxopt’.
+Default is <cite>False</cite>.</p>
+</dd>
+<dt>save_data<span class="classifier">bool</span></dt><dd><p>Whether to save the input data in the output dictionary under
+[“input”][“data”]. Default is <cite>False</cite>.</p>
+</dd>
+</dl>
+</div></blockquote>
+</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – When incompatible parameter values are detected.</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dictionary with merger of specified configuration parameters and default
+values.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../cbm/index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">pycbm.cbm</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../examples/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">pycbm.examples</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.config.cbm_hbi_config"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.config.cbm_optim_config"><code class="docutils literal notranslate"><span class="pre">cbm_optim_config()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Michael Pereira
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2024, Michael Pereira.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=26a4bc78f4c0ddb94549"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=26a4bc78f4c0ddb94549"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

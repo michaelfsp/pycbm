@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>pycbm.hbi &#8212; pyCBM  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!-- 
+    this give us a css class that will be invisible only if js is disabled 
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=26a4bc78f4c0ddb94549" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=26a4bc78f4c0ddb94549" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=26a4bc78f4c0ddb94549"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=26a4bc78f4c0ddb94549" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=26a4bc78f4c0ddb94549" />
+
+    <script src="../../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'autoapi/pycbm/hbi/index';</script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="pycbm.jax" href="../jax/index.html" />
+    <link rel="prev" title="pycbm.exceedance" href="../exceedance/index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/pycbm.webp" class="logo__image only-light" alt="pyCBM  documentation - Home"/>
+    <img src="../../../_static/pycbm.webp" class="logo__image only-dark pst-js-only" alt="pyCBM  documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../different_from_matlab.html">Differences from original MATLAB CBM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hbi.html">HBI</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../../index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="../index.html">pycbm</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../cbm/index.html">pycbm.cbm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../config/index.html">pycbm.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/index.html">pycbm.examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../exceedance/index.html">pycbm.exceedance</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">pycbm.hbi</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../jax/index.html">pycbm.jax</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../jax/cbm_jax/index.html">pycbm.jax.cbm_jax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../jax/examples/index.html">pycbm.jax.examples</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../optim/index.html">pycbm.optim</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../plotting/index.html">pycbm.plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../utils/index.html">pycbm.utils</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_RL/index.html">model_RL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_mf/index.html">model_mf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_mb/index.html">model_mb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_RL_jax/index.html">model_RL_jax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dualRL/index.html">model_dualRL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_dualRL_jax/index.html">model_dualRL_jax</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/michaelfsp/pycbm" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>pycbm.hbi</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.init_cluster_r"><code class="docutils literal notranslate"><span class="pre">init_cluster_r()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_sumstats"><code class="docutils literal notranslate"><span class="pre">hbi_sumstats()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qmutau"><code class="docutils literal notranslate"><span class="pre">hbi_qmutau()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qm"><code class="docutils literal notranslate"><span class="pre">hbi_qm()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qHZ"><code class="docutils literal notranslate"><span class="pre">hbi_qHZ()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qhquad"><code class="docutils literal notranslate"><span class="pre">hbi_qhquad()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_prog"><code class="docutils literal notranslate"><span class="pre">hbi_prog()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-pycbm.hbi">
+<span id="pycbm-hbi"></span><h1>pycbm.hbi<a class="headerlink" href="#module-pycbm.hbi" title="Link to this heading">#</a></h1>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi" title="pycbm.hbi.cbm_hbi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi</span></code></a>(data, models, fcbm_maps[, fname, config, ...])</p></td>
+<td><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_init" title="pycbm.hbi.cbm_hbi_init"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code></a>(flap, hyper[, limInf, initialize_r, families])</p></td>
+<td><p>Initializes the HBI algorithm.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.init_cluster_r" title="pycbm.hbi.init_cluster_r"><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_cluster_r</span></code></a>(lme, alpha0)</p></td>
+<td><p>Init HBI by estimating the contribution of each model to each subject's</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_hbi" title="pycbm.hbi.cbm_hbi_hbi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_hbi</span></code></a>(data, user_input, inits, priors)</p></td>
+<td><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_sumstats" title="pycbm.hbi.hbi_sumstats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_sumstats</span></code></a>(r, qh)</p></td>
+<td><p>Calculates summary statistics of HBI.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qmutau" title="pycbm.hbi.hbi_qmutau"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qmutau</span></code></a>(pmutau, Nbar, thetabar, Sdiag)</p></td>
+<td><p>Update variational parameters for the Gaussian-Gamma distribution over mu</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qm" title="pycbm.hbi.hbi_qm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qm</span></code></a>(pm, Nbar)</p></td>
+<td><p>Updates q(m) for the Dirichlet distribution.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qHZ" title="pycbm.hbi.hbi_qHZ"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qHZ</span></code></a>(qmutau, qm, qh, thetabar, Sdiag)</p></td>
+<td><p>Updates the variational parameters for q(H,Z), which represents the joint posterior</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qhquad" title="pycbm.hbi.hbi_qhquad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qhquad</span></code></a>(models, data, pconfig, qmutau, qh, fid, ...)</p></td>
+<td><p>Updates individual posterior q(H|Z) for each subject and model.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_prog" title="pycbm.hbi.hbi_prog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_prog</span></code></a>(prog, L, alpha, thetabar, Sdiag)</p></td>
+<td><p>Calculates parameters for testing convergence of the HBI algorithm.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_bound" title="pycbm.hbi.hbi_bound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_bound</span></code></a>(bound, lastmodule)</p></td>
+<td><p>Updates the variational lower bound after each step of the HBI algorithm.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_null" title="pycbm.hbi.cbm_hbi_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code></a>(data, fname_cbm)</p></td>
+<td><p>Implements hierarchical Bayesian inference (HBI) under the null hypothesis.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_ttest" title="pycbm.hbi.cbm_hbi_ttest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_ttest</span></code></a>(cbm, k, m[, d])</p></td>
+<td><p>Uses the hierarchical errorbars computed by cbm_hbi to make an inference</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">models</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fcbm_maps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimconfigs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi" title="Link to this definition">#</a></dt>
+<dd><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and
+comparison. This is a wrapper around <cite>cbm_hbi_hbi</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>iterable</em>) – Data for all subjects.</p></li>
+<li><p><strong>models</strong> (<em>list</em>) – A list containing models’ functions.</p></li>
+<li><p><strong>fcbm_maps</strong> (<em>list</em>) – A list containing file paths to files saved by cbm_lap.</p></li>
+<li><p><strong>fname</strong> (<em>str</em><em>, </em><em>optional</em>) – File path to pickle file for saving the output.</p></li>
+<li><p><strong>config</strong> (<em>dict</em><em>, </em><em>optional</em>) – Configuration for HBI algorithm.</p></li>
+<li><p><strong>optimconfigs</strong> (<em>dict</em><em>, </em><em>optional</em>) – Configuration for optimization algorithm.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dictionary containing the output of HBI.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi_init">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_init</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyper</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limInf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initialize_r</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'all_r_1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">families</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi_init" title="Link to this definition">#</a></dt>
+<dd><p>Initializes the HBI algorithm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flap</strong> (<em>list</em>) – List of filepaths containing results saved by cbm_lap.</p></li>
+<li><p><strong>hyper</strong> (<em>dict</em>) – <p>Dictionary containing HBI hyper parameters. See page 31 of paper for
+additional information. It is recommended to use the default values.
+Dictionary keys should be:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>b<span class="classifier">float</span></dt><dd><p>Hyperparameter b. Can be interpreted as the effective number
+of prior samples associated with models. Default is <cite>1</cite>.</p>
+</dd>
+<dt>v<span class="classifier">float</span></dt><dd><p>Hyperparameter v. Can be interpreted as the half of the
+effective number of prior samples associated with models.
+Default is <cite>0.5</cite>.</p>
+</dd>
+<dt>s<span class="classifier">float</span></dt><dd><p>Hyperparameter s. A small positive value allows sigma_k to be
+driven dominantly by the data. Default is <cite>0.01</cite></p>
+</dd>
+</dl>
+</div></blockquote>
+</p></li>
+<li><p><strong>limInf</strong> (<em>bool</em>) – Whether to set all alphas to infinit. Default is <cite>False</cite>.</p></li>
+<li><p><strong>initialize_r</strong> (<em>{'all_r_1'</em><em>, </em><em>'cluster_r'}</em>) – Initialization method. ‘all_r_1’ initializes all r values to 1 for all
+models and all subjects / samples. ‘cluster_r’ attempts to pre-estimate
+the contribution of each model to each subject’s data by computing the
+posterior belief g(i,k)=q(m_i=k|y_i) that model k generated the data
+for the i-th subject. Default is <cite>‘all_r_1</cite>.</p></li>
+<li><p><strong>families</strong> (<em>{None</em><em>, </em><em>collection}</em>) – Not in practical use. Default is <cite>None</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>Dictionary containing keys:</p>
+<blockquote>
+<div><dl>
+<dt>qh<span class="classifier">dict</span></dt><dd><p>Dictionary containing keys:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>logf<span class="classifier">numpy.ndarray</span></dt><dd><p>Array of shape (K,N), where K is the number of models
+and N is the number of subjects, containing log
+Gaussian of joint model and prior.</p>
+</dd>
+<dt>theta<span class="classifier">list</span></dt><dd><p>List of parameter value estimates obtained by cbm_lap
+of length K, where K is the number of models. Each
+element of this list is in turn a numpy.ndarray of
+shape (N,D_k) where N is the number of subjects and
+D_k is the number of parameters in model K.</p>
+</dd>
+<dt>Ainvdiag<span class="classifier">list</span></dt><dd><p>List of parameter value estimates obtained by cbm_lap
+of length K, where K is the number of models. Each
+element of this list is in turn a numpy.ndarray of
+shape (N,D_k) where N is the number of subjects and
+D_k is the number of parameters in model K.</p>
+</dd>
+</dl>
+</div></blockquote>
+</dd>
+<dt>r<span class="classifier">numpy.ndarray</span></dt><dd><p>Array of shape (K,N), where K is the number of models and N is
+the number of subjects, containing initialization values for
+the model subject responsibilities.</p>
+</dd>
+</dl>
+<p>bound : dict</p>
+</div></blockquote>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.init_cluster_r">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">init_cluster_r</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.init_cluster_r" title="Link to this definition">#</a></dt>
+<dd><p>Init HBI by estimating the contribution of each model to each subject’s
+data by computing the posterior belief g(i,k)=q(m_i=k|y_i) that model k
+generated the data for the i-th subject.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lme</strong> (<em>numpy.ndarray</em>) – Numpy array of shape (N,K) with log model evidences estimated by
+cbm_lap, where N is the number of subjects and K is the number of
+models.</p></li>
+<li><p><strong>alpha0</strong> (<em>list</em><em> of </em><em>float</em><em>, </em><em>tuple</em><em> of </em><em>float</em><em>, or </em><em>numpy.ndarray</em>) – A 1-dimensional collection of alpha values for the Dirichlet prior.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Numpy array of shape (N,K) with posterior beliefs as values for
+initialization of model responsibilities, where N is the number of
+subjects and K is the number of models.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi_hbi">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_hbi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_input</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inits</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priors</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi_hbi" title="Link to this definition">#</a></dt>
+<dd><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and
+comparison.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>iterable</em>) – Data for all subjects.</p></li>
+<li><p><strong>user_input</strong> (<em>dict</em>) – <p>Dictionary containing keys:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>models<span class="classifier">list</span></dt><dd><p>List of model functions.</p>
+</dd>
+<dt>fcbm_maps<span class="classifier">list</span></dt><dd><p>List containing filepath of pickle file containing outputs of
+cbm_lap for each subject.</p>
+</dd>
+<dt>fname<span class="classifier">str</span></dt><dd><p>Filepath to pickle file to be used to save the output of HBI.</p>
+</dd>
+<dt>config<span class="classifier">dict</span></dt><dd><p>Dictionary containing configuration settings for HBI. See
+<a href="#id1"><span class="problematic" id="id2">`</span></a>cbm_hbi_config.</p>
+</dd>
+<dt>optimconfigs<span class="classifier">dict</span></dt><dd><p>Dictionary containing configuration settings for optimization.
+See <cite>cbm_optim_config</cite>.</p>
+</dd>
+</dl>
+</div></blockquote>
+</p></li>
+<li><p><strong>inits</strong> (<em>dict</em>)</p></li>
+<li><p><strong>priors</strong></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dictionary containing the output of HBI.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.hbi_sumstats">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">hbi_sumstats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qh</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.hbi_sumstats" title="Link to this definition">#</a></dt>
+<dd><p>Calculates summary statistics of HBI.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> (<em>numpy.ndarray</em>) – Matrix of responsibilities (K x N), where K is the number of models and
+N is the number of subjects.</p></li>
+<li><p><strong>qh</strong> (<em>dict</em>) – Dictionary containing keys ‘theta’ and ‘Ainvdiag’, both of which are
+lists of length K of (N x D_k) arrays where D_k is the parameter
+dimension for model k.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><em>numpy.ndarray</em> – One-dimensional array of length K, where K is number of models, with
+the estimated number of subjects expressing each model. See eq. 11 in
+Piray et at 2019.</p></li>
+<li><p><em>list</em> – List of one-dimensional arrays of length D_k, where D_k is the number
+of parameters in each model, containing population level parameter
+value estimates. See eq. 12 in Piray et at 2019.</p></li>
+<li><p><em>list</em> – List of one-dimensional arrays of length D_k, where D_k is the number
+of parameters in each model, containing population level parameter
+value variances. See eq. 13 in Piray et at 2019.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.hbi_qmutau">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">hbi_qmutau</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pmutau</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nbar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thetabar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Sdiag</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.hbi_qmutau" title="Link to this definition">#</a></dt>
+<dd><p>Update variational parameters for the Gaussian-Gamma distribution over mu
+and tau, q(mu, tau)</p>
+<p>This function performs variational updates for the parameters of the Gaussian-Gamma
+distribution over the group-level mean (mu) and precision (tau) parameters in the
+hierarchical Bayesian inference model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pmutau</strong> (<em>list</em>) – Prior parameters for mu and tau distributions, containing dictionaries with
+keys ‘a’, ‘beta’, ‘nu’, ‘sigma’ for each group.</p></li>
+<li><p><strong>Nbar</strong> (<em>array-like</em>) – Number of observations for each group.</p></li>
+<li><p><strong>thetabar</strong> (<em>array-like</em>) – Mean of subject-level parameters for each group.</p></li>
+<li><p><strong>Sdiag</strong> (<em>array-like</em>) – Diagonal elements of the covariance matrix for each group.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>qmutau</strong> (<em>list</em>) – Updated variational parameters for mu and tau distributions.</p></li>
+<li><p><strong>bound</strong> (<em>dict</em>) – Components of the variational bound related to mu and tau.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.hbi_qm">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">hbi_qm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nbar</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.hbi_qm" title="Link to this definition">#</a></dt>
+<dd><p>Updates q(m) for the Dirichlet distribution.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pm</strong> – A dictionary containing ‘limInf’, ‘logC’, and ‘alpha’ keys for the prior Dirichlet distribution.</p></li>
+<li><p><strong>Nbar</strong> – An array of shape (K,) containing the effective number of samples assigned to each of the K models.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A tuple of (qm, bound) where both are dictionaries representing the updated q(m) and the variational lower bound components, respectively.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.hbi_qHZ">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">hbi_qHZ</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qmutau</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thetabar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Sdiag</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.hbi_qHZ" title="Link to this definition">#</a></dt>
+<dd><p>Updates the variational parameters for q(H,Z), which represents the joint posterior
+distribution over individual parameters (H) and model assignments (Z) in the
+Hierarchical Bayesian Inference framework.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>qmutau</strong> (<em>list</em>) – <p>List of dictionaries containing variational parameters for the group-level
+mean (mu) and precision (tau) parameters for each model. Each dictionary
+contains:
+- a : array-like</p>
+<blockquote>
+<div><p>Group-level mean parameters</p>
+</div></blockquote>
+<ul>
+<li><dl class="simple">
+<dt>Etau<span class="classifier">array-like</span></dt><dd><p>Expected precision parameters</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Elogtau<span class="classifier">array-like</span></dt><dd><p>Expected log precision parameters</p>
+</dd>
+</dl>
+</li>
+</ul>
+</p></li>
+<li><p><strong>qm</strong> (<em>dict</em>) – <p>Dictionary containing variational parameters for model frequencies, including:
+- limInf : bool</p>
+<blockquote>
+<div><p>Whether using infinite alpha values</p>
+</div></blockquote>
+<ul>
+<li><dl class="simple">
+<dt>Elogm<span class="classifier">array-like</span></dt><dd><p>Expected log model probabilities</p>
+</dd>
+</dl>
+</li>
+</ul>
+</p></li>
+<li><p><strong>qh</strong> (<em>dict</em>) – <p>Dictionary containing current individual posterior parameters:
+- logf : array-like</p>
+<blockquote>
+<div><p>Log likelihood values</p>
+</div></blockquote>
+<ul>
+<li><dl class="simple">
+<dt>logdetA<span class="classifier">array-like</span></dt><dd><p>Log determinant of Hessian matrices</p>
+</dd>
+</dl>
+</li>
+</ul>
+</p></li>
+<li><p><strong>thetabar</strong> (<em>list</em>) – List of mean parameter values for each model</p></li>
+<li><p><strong>Sdiag</strong> (<em>list</em>) – List of parameter variances for each model</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul>
+<li><dl class="simple">
+<dt>r<span class="classifier">numpy.ndarray</span></dt><dd><p>Updated responsibilities matrix of shape (K,N) where K is number of models
+and N is number of subjects</p>
+</dd>
+</dl>
+</li>
+<li><dl>
+<dt>bound<span class="classifier">dict</span></dt><dd><p>Dictionary containing bound components:
+- module : str</p>
+<blockquote>
+<div><p>Name of module (“qHZ”)</p>
+</div></blockquote>
+<ul class="simple">
+<li><dl class="simple">
+<dt>ElogpX<span class="classifier">array-like</span></dt><dd><p>Expected log likelihood</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>ElogpH<span class="classifier">array-like</span></dt><dd><p>Expected log prior on parameters</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>ElogpZ<span class="classifier">array-like</span></dt><dd><p>Expected log prior on model assignments</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>ElogqH<span class="classifier">array-like</span></dt><dd><p>Expected log variational distribution on parameters</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>ElogqZ<span class="classifier">array-like</span></dt><dd><p>Expected log variational distribution on model assignments</p>
+</dd>
+</dl>
+</li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.hbi_qhquad">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">hbi_qhquad</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">models</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qmutau</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">opt_parallel</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.hbi_qhquad" title="Link to this definition">#</a></dt>
+<dd><p>Updates individual posterior q(H|Z) for each subject and model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>models</strong> (<em>list</em>) – List of model functions.</p></li>
+<li><p><strong>data</strong> (<em>list</em>) – List of data for each subject.</p></li>
+<li><p><strong>pconfig</strong> (<em>list</em>) – List of configuration dictionaries for each model.</p></li>
+<li><p><strong>qmutau</strong> (<em>list</em>) – List of dictionaries containing variational parameters for mu and tau.</p></li>
+<li><p><strong>qh</strong> (<em>dict</em>) – Dictionary containing current individual posterior parameters.</p></li>
+<li><p><strong>fid</strong> (<em>file object</em><em> or </em><em>None</em>) – File handle for logging output.</p></li>
+<li><p><strong>opt_parallel</strong> (<em>bool</em>) – Whether to run optimization in parallel using Ray.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated individual posterior parameters containing:
+- logf: Log likelihood values
+- theta: Parameter estimates
+- Ainvdiag: Diagonal of inverse Hessian
+- logdetA: Log determinant of Hessian</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.hbi_prog">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">hbi_prog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thetabar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Sdiag</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.hbi_prog" title="Link to this definition">#</a></dt>
+<dd><p>Calculates parameters for testing convergence of the HBI algorithm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>prog</strong> (<em>list</em>) – List of dictionaries containing previous convergence parameters.</p></li>
+<li><p><strong>L</strong> (<em>float</em>) – Current lower bound value.</p></li>
+<li><p><strong>alpha</strong> (<em>numpy.ndarray</em>) – Current alpha values for model frequencies.</p></li>
+<li><p><strong>thetabar</strong> (<em>list</em>) – List of current mean parameter values for each model.</p></li>
+<li><p><strong>Sdiag</strong> (<em>list</em>) – List of current parameter variances for each model.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><em>dict</em> – Dictionary containing convergence metrics (dL, dalpha, dx)</p></li>
+<li><p><em>list</em> – Updated list of parameters</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.hbi_bound">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">hbi_bound</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bound</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lastmodule</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.hbi_bound" title="Link to this definition">#</a></dt>
+<dd><p>Updates the variational lower bound after each step of the HBI algorithm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bound</strong> (<em>dict</em>) – Dictionary containing current bound information including ElogpX, ElogpH, etc.</p></li>
+<li><p><strong>lastmodule</strong> (<em>str</em>) – Name of the last module that was updated (‘qHZ’, ‘qmutau’, or ‘qm’).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>bound</strong> (<em>dict</em>) – Updated bound dictionary</p></li>
+<li><p><strong>dL</strong> (<em>float</em>) – Change in lower bound from previous iteration</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi_null">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_null</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname_cbm</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi_null" title="Link to this definition">#</a></dt>
+<dd><p>Implements hierarchical Bayesian inference (HBI) under the null hypothesis.
+Used to compute protected exceedance probabilities.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>list</em>) – Data for all subjects.</p></li>
+<li><p><strong>fname_cbm</strong> (<em>str</em><em> or </em><em>dict</em>) – Either filepath to saved CBM object or CBM dictionary from cbm_hbi.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated CBM structure with protected exceedance probabilities.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi_ttest">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_ttest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi_ttest" title="Link to this definition">#</a></dt>
+<dd><p>Uses the hierarchical errorbars computed by cbm_hbi to make an inference
+about a parameter at the population level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cbm</strong> (<em>object</em><em> or </em><em>str</em>) – The fitted cbm object or filepath to a serialized cbm object fitted by
+<cite>cbm_hbi</cite></p></li>
+<li><p><strong>k</strong> (<em>int</em>) – Index of the model of interest in the cbm file.</p></li>
+<li><p><strong>m</strong> (<em>float</em>) – The null hypothesis value. The test will compare against this value,
+i.e. this value indicates the null hypothesis.</p></li>
+<li><p><strong>d</strong> (<em>array-like</em><em>, </em><em>optional</em>) – Indices of the parameters of interest.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul>
+<li><p><strong>p</strong> (<em>float</em>) – p-value of the test.</p></li>
+<li><p><strong>stats</strong> (<em>dict</em>) – Dictionary containing:
+- t : float</p>
+<blockquote>
+<div><p>t-statistics</p>
+</div></blockquote>
+<ul class="simple">
+<li><dl class="simple">
+<dt>p<span class="classifier">float</span></dt><dd><p>p-value</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>df<span class="classifier">int</span></dt><dd><p>degrees of freedom</p>
+</dd>
+</dl>
+</li>
+</ul>
+</li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Adapted to Python by Michael Pereira in 2024, based on the original
+implementation in MATLAB by Payam Piray.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../exceedance/index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">pycbm.exceedance</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../jax/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">pycbm.jax</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.init_cluster_r"><code class="docutils literal notranslate"><span class="pre">init_cluster_r()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_sumstats"><code class="docutils literal notranslate"><span class="pre">hbi_sumstats()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qmutau"><code class="docutils literal notranslate"><span class="pre">hbi_qmutau()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qm"><code class="docutils literal notranslate"><span class="pre">hbi_qm()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qHZ"><code class="docutils literal notranslate"><span class="pre">hbi_qHZ()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_qhquad"><code class="docutils literal notranslate"><span class="pre">hbi_qhquad()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_prog"><code class="docutils literal notranslate"><span class="pre">hbi_prog()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Michael Pereira
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2024, Michael Pereira.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=26a4bc78f4c0ddb94549"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=26a4bc78f4c0ddb94549"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
