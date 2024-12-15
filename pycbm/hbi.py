@@ -4,7 +4,6 @@ import os
 import pickle
 import warnings
 
-from jax.numpy import square
 import numpy as np
 import ray
 from scipy.special import gammaln, log1p, psi
@@ -280,6 +279,7 @@ def cbm_hbi_init(flap, hyper, limInf=False, initialize_r="all_r_1", families=Non
     pm["logC"] = logC
 
     if initialize_r == "all_r_1":
+        # initialize with r=1 (i.e. assuming zkn = 1)
         r = np.ones((K, N))
     elif initialize_r == "cluster_r":
         lme = np.vstack(logrho).T
@@ -437,7 +437,9 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
     isnull = pm["limInf"]
 
+    # configuration, see cbm_hbi_config for more information
     config = cbm_hbi_config(config)
+
     # Configuration of the log-file
     flog = config.get("flog", None)
     fname_prog = config["fname_prog"]
@@ -448,18 +450,20 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     opt_parallel = config["parallel"]
 
     if flog is None and fname:
+        # if no log-file address is passed, but fname is not empty, create a
+        # log-file address using fname
         fdir, fn = os.path.split(fname)
         flog = os.path.join(fdir, f"{fn}.log")
 
     # Open log file if needed
-    if flog != -1 and flog:
+    if flog:
         fid = open(flog, "a")
     else:
         fid = None
 
     verbose_multiK = verbose and (K > 1) and not isnull
 
-    # Configuration for optimization
+    # Configuration for optimization. see cbm_optim_config for more info
     if len(optconfigs) == 1:
         optconfigs = [optconfigs[0].copy() for _ in range(K)]
 
@@ -574,7 +578,9 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
 
     math = math[-1]
 
-    # Final steps: Calculating hierarchical errorbars, exceedance probabilities, creating output structure
+    # Final steps: Calculating hierarchical errorbars,
+    # exceedance probabilities, creating output structure
+
     # Calculate hierarchical errorbars
     qmutau = math["qmutau"]
     for k in range(K):  # Assuming K is defined somewhere as the length of qmutau
@@ -713,6 +719,33 @@ def hbi_sumstats(r, qh):
 
 
 def hbi_qmutau(pmutau, Nbar, thetabar, Sdiag):
+    """
+    Update variational parameters for the Gaussian-Gamma distribution over mu
+    and tau, q(mu, tau)
+
+    This function performs variational updates for the parameters of the Gaussian-Gamma
+    distribution over the group-level mean (mu) and precision (tau) parameters in the
+    hierarchical Bayesian inference model.
+
+    Parameters
+    ----------
+    pmutau : list
+        Prior parameters for mu and tau distributions, containing dictionaries with
+        keys 'a', 'beta', 'nu', 'sigma' for each group.
+    Nbar : array-like
+        Number of observations for each group.
+    thetabar : array-like
+        Mean of subject-level parameters for each group.
+    Sdiag : array-like
+        Diagonal elements of the covariance matrix for each group.
+
+    Returns
+    -------
+    qmutau : list
+        Updated variational parameters for mu and tau distributions.
+    bound : dict
+        Components of the variational bound related to mu and tau.
+    """
     K = len(Nbar)
     a, beta, sigma, nu, Etau, Elogtau, logG = ([None] * K for _ in range(7))
     ElogpH, Elogpmu, Elogqmu, Elogptau, Elogqtau = (
@@ -739,6 +772,7 @@ def hbi_qmutau(pmutau, Nbar, thetabar, Sdiag):
         Etau[k] = nu[k] / sigma[k]
         logG[k] = sum(-gammaln(nu[k]) + nu[k] * np.log(sigma[k]))
 
+        # the lower bound
         logG0 = sum(-gammaln(nu0k) + nu0k * np.log(sigma0k))
         Dk = len(a0k)
 
@@ -842,6 +876,65 @@ def hbi_qm(pm, Nbar):
 
 
 def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
+    """
+    Updates the variational parameters for q(H,Z), which represents the joint posterior
+    distribution over individual parameters (H) and model assignments (Z) in the
+    Hierarchical Bayesian Inference framework.
+
+    Parameters
+    ----------
+    qmutau : list
+        List of dictionaries containing variational parameters for the group-level
+        mean (mu) and precision (tau) parameters for each model. Each dictionary
+        contains:
+        - a : array-like
+            Group-level mean parameters
+        - Etau : array-like
+            Expected precision parameters
+        - Elogtau : array-like
+            Expected log precision parameters
+
+    qm : dict
+        Dictionary containing variational parameters for model frequencies, including:
+        - limInf : bool
+            Whether using infinite alpha values
+        - Elogm : array-like
+            Expected log model probabilities
+
+    qh : dict
+        Dictionary containing current individual posterior parameters:
+        - logf : array-like
+            Log likelihood values
+        - logdetA : array-like
+            Log determinant of Hessian matrices
+
+    thetabar : list
+        List of mean parameter values for each model
+
+    Sdiag : list
+        List of parameter variances for each model
+
+    Returns
+    -------
+    tuple
+        - r : numpy.ndarray
+            Updated responsibilities matrix of shape (K,N) where K is number of models
+            and N is number of subjects
+        - bound : dict
+            Dictionary containing bound components:
+            - module : str
+                Name of module ("qHZ")
+            - ElogpX : array-like
+                Expected log likelihood
+            - ElogpH : array-like
+                Expected log prior on parameters
+            - ElogpZ : array-like
+                Expected log prior on model assignments
+            - ElogqH : array-like
+                Expected log variational distribution on parameters
+            - ElogqZ : array-like
+                Expected log variational distribution on model assignments
+    """
     qmlimInf = qm["limInf"]
     logf = qh["logf"]
     logdetA = qh["logdetA"]
@@ -860,6 +953,11 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
     beta = np.array([qmutau[k]["beta"] for k in range(K)])
 
     lambda_ = 0.5 * ElogdetT - 0.5 * logdetET - 0.5 * D / beta
+
+    # This should be equal according to the original MATLAB code
+    # lambda_ = np.zeros(len(D))
+    # for k in range(len(D)):
+    #     lambda_[k] = D[k]/2 * (psi(qmutau[k].nu) - np.log(qmutau[k].nu) - qmutau[k].beta**(-1))
     logrho = (
         logf
         - 0.5 * logdetA
@@ -920,7 +1018,33 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
 
 def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
     """
-    Updates individual posterior q(H|Z)
+    Updates individual posterior q(H|Z) for each subject and model.
+
+    Parameters
+    ----------
+    models : list
+        List of model functions.
+    data : list
+        List of data for each subject.
+    pconfig : list
+        List of configuration dictionaries for each model.
+    qmutau : list
+        List of dictionaries containing variational parameters for mu and tau.
+    qh : dict
+        Dictionary containing current individual posterior parameters.
+    fid : file object or None
+        File handle for logging output.
+    opt_parallel : bool
+        Whether to run optimization in parallel using Ray.
+
+    Returns
+    -------
+    dict
+        Updated individual posterior parameters containing:
+        - logf: Log likelihood values
+        - theta: Parameter estimates
+        - Ainvdiag: Diagonal of inverse Hessian
+        - logdetA: Log determinant of Hessian
     """
     N = len(data)
     K = len(models)
@@ -941,8 +1065,10 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
             allconfigs[k][n]["inits"] = inits.copy()
         verbose[k] = pconfig[k]["verbose"]
 
-    if not np.all(verbose > 0):
-        fid = 0
+    # if verbose is False for optimization, do not write optimization messages
+    # on the log-file too
+    if not np.all(verbose):
+        fid = None
 
     if opt_parallel:
         # try:
@@ -1023,14 +1149,27 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
 
 def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     """
-    Calculates parameters for testing convergence.
+    Calculates parameters for testing convergence of the HBI algorithm.
 
-    :param prog: List of dictionaries containing previous convergence parameters.
-    :param L: Current lower bound value.
-    :param alpha: Current alpha values.
-    :param thetabar: List of current thetabar values for each model.
-    :param Sdiag: List of current Sdiag values for each model.
-    :return: Tuple containing dprog (dictionary of convergence parameters) and updated prog list.
+    Parameters
+    ----------
+    prog : list
+        List of dictionaries containing previous convergence parameters.
+    L : float
+        Current lower bound value.
+    alpha : numpy.ndarray
+        Current alpha values for model frequencies.
+    thetabar : list
+        List of current mean parameter values for each model.
+    Sdiag : list
+        List of current parameter variances for each model.
+
+    Returns
+    -------
+    dict
+        Dictionary containing convergence metrics (dL, dalpha, dx)
+    list
+       Updated list of parameters
     """
     Lpre = prog[-1]["L"]
     alphapre = prog[-1]["alpha"]
@@ -1058,11 +1197,21 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
 
 def hbi_bound(bound, lastmodule):
     """
-    Updates the variational lower bound after each step.
+    Updates the variational lower bound after each step of the HBI algorithm.
 
-    :param bound: Dictionary containing the bound information.
-    :param lastmodule: The last module that was updated ('qHZ', 'qmutau', or 'qm').
-    :return: Updated bound dictionary and the change in lower bound (dL).
+    Parameters
+    ----------
+    bound : dict
+        Dictionary containing current bound information including ElogpX, ElogpH, etc.
+    lastmodule : str
+        Name of the last module that was updated ('qHZ', 'qmutau', or 'qm').
+
+    Returns
+    -------
+    bound : dict
+        Updated bound dictionary
+    dL : float
+        Change in lower bound from previous iteration
     """
     bb = bound["bound"]
     pmlimInf = bb["pmlimInf"]
@@ -1131,14 +1280,20 @@ def hbi_bound(bound, lastmodule):
 
 def cbm_hbi_null(data, fname_cbm):
     """
-    cbm_hbi_null implements hierarchical Bayesian inference (HBI) under the null hypothesis.
+    Implements hierarchical Bayesian inference (HBI) under the null hypothesis.
+    Used to compute protected exceedance probabilities.
 
-    Parameters:
-    data: Data for all subjects.
-    fname_cbm: The fitted cbm (or its file path) by cbm_hbi.
+    Parameters
+    ----------
+    data : list
+        Data for all subjects.
+    fname_cbm : str or dict
+        Either filepath to saved CBM object or CBM dictionary from cbm_hbi.
 
-    Returns:
-    cbm, cbm0: Updated cbm structure and cbm0 result.
+    Returns
+    -------
+    dict
+        Updated CBM structure with protected exceedance probabilities.
     """
     inputisfile = False
     if isinstance(fname_cbm, str):
@@ -1219,18 +1374,36 @@ def cbm_hbi_ttest(cbm, k, m, d=None):
     Uses the hierarchical errorbars computed by cbm_hbi to make an inference
     about a parameter at the population level.
 
-    Parameters:
-    cbm: The fitted cbm object (can also be a filepath to a serialized cbm object).
-    k: Index of the model of interest in the cbm file.
-    m: The null hypothesis value (the test will compare against this value).
-    d: Indices of the parameters of interest (optional).
+    Parameters
+    ----------
+    cbm : object or str
+        The fitted cbm object or filepath to a serialized cbm object fitted by
+        `cbm_hbi`
+    k : int
+        Index of the model of interest in the cbm file.
+    m : float
+        The null hypothesis value. The test will compare against this value,
+        i.e. this value indicates the null hypothesis.
+    d : array-like, optional
+        Indices of the parameters of interest.
 
-    Returns:
-    p: p-value of the test.
-    stats: Dictionary containing t-statistics, p-value, and degrees of freedom.
+    Returns
+    -------
+    p : float
+        p-value of the test.
+    stats : dict
+        Dictionary containing:
+        - t : float
+            t-statistics
+        - p : float
+            p-value
+        - df : int
+            degrees of freedom
 
-    Adapted to Python by Michael Pereira based on original implementation in MATLAB
-    by Payam Piray.
+    Notes
+    -----
+    Adapted to Python by Michael Pereira in 2024, based on the original
+    implementation in MATLAB by Payam Piray.
     """
     if isinstance(cbm, str):
         # Load the cbm object from a file if a string path is provided
