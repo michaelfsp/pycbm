@@ -34,10 +34,16 @@ napoleon_numpy_docstring = True
 autoapi_dirs = [
     "../../pycbm",
 ]
-autoapi_options = [
-    "show-module-summary",
-]
-
+# autoapi_options = {
+#     "members": True,
+#     "undoc-members": True,
+#     "show-module-summary": True,
+#     "private_members": False,
+#     "special-members": True,
+# }
+autoapi_type = "python"
+autoapi_generate_api_docs = True
+autoapi_keep_files = True
 templates_path = ["_templates"]
 exclude_patterns = []
 
