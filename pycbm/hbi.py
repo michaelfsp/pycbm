@@ -761,12 +761,12 @@ def hbi_qmutau(pmutau, Nbar, thetabar, Sdiag):
         )
         Nk = Nbar[k]
 
-        beta[k] = beta0k + Nk
-        a[k] = (beta0k * a0k + Nk * thetabar[k]) / beta[k]
-        nu[k] = nu0k + 0.5 * Nk
+        beta[k] = beta0k + Nk  # eq. 15
+        a[k] = (beta0k * a0k + Nk * thetabar[k]) / beta[k]  # eq. 14
+        nu[k] = nu0k + 0.5 * Nk  # eq. 17
         sigma[k] = sigma0k + 0.5 * (
             Nk * Sdiag[k] + Nk * beta0k / (Nk + beta0k) * (thetabar[k] - a0k) ** 2
-        )
+        )  # eq. 16
 
         Elogtau[k] = psi(nu[k]) - np.log(sigma[k])
         Etau[k] = nu[k] / sigma[k]
@@ -840,8 +840,9 @@ def hbi_qm(pm, Nbar):
     logC0 = pm["logC"]
     alpha0 = pm["alpha"]
 
-    alpha = alpha0 + Nbar
+    alpha = alpha0 + Nbar  # eq. 18
     alpha_star = np.sum(alpha)
+    # TODO: have a second look at this
     # a warnings is raised if inf - inf subtraction is encountered
     # this is expected so we can demote it to a print
     with np.errstate(invalid="print"):
