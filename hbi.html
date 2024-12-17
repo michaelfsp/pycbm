@@ -16,8 +16,8 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
-  <!-- 
-    this give us a css class that will be invisible only if js is disabled 
+  <!--
+    this give us a css class that will be invisible only if js is disabled
   -->
   <noscript>
     <style>
@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=26a4bc78f4c0ddb94549" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=26a4bc78f4c0ddb94549" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=a746c00c" />
     <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=a3416100" />
@@ -36,10 +36,10 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
   
   <!-- So that users can add custom icons -->
-  <script src="_static/scripts/fontawesome.js?digest=26a4bc78f4c0ddb94549"></script>
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=26a4bc78f4c0ddb94549" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=26a4bc78f4c0ddb94549" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="_static/documentation_options.js?v=9eb32ce0"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
@@ -187,9 +187,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -263,7 +268,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -279,6 +286,16 @@
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nhi">NHI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model">Model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -290,7 +307,104 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="hbi">
 <h1>HBI<a class="headerlink" href="#hbi" title="Link to this heading">#</a></h1>
+<section id="nhi">
+<h2>NHI<a class="headerlink" href="#nhi" title="Link to this heading">#</a></h2>
+<p>NHI can be used for comaprison but also to initialize the HBI method (see below). With <span class="math notranslate nohighlight">\(\mu_0\)</span> and <span class="math notranslate nohighlight">\(V_0\)</span> as prior mean and variance:</p>
+<div class="math notranslate nohighlight">
+\[
+l(h) = p(x_n|M_k,h) N(h|\mu_0,V_0)
+\]</div>
+<p>where <span class="math notranslate nohighlight">\(x_n\)</span> is the <span class="math notranslate nohighlight">\(n\)</span>th dataset, <span class="math notranslate nohighlight">\(M_k\)</span> the <span class="math notranslate nohighlight">\(k\)</span>th model and <span class="math notranslate nohighlight">\(h\)</span> the corresponding parameter vector with size <span class="math notranslate nohighlight">\(D_k\)</span>.</p>
+<p>Model evidence of model <span class="math notranslate nohighlight">\(k\)</span> for subject <span class="math notranslate nohighlight">\(n\)</span> can be calculated as:</p>
+<div class="math notranslate nohighlight">
+\[
+L_{NHI}^{kn} = \text{log} f_{kn} + \frac{1}{2} D_k \text{log} 2 \pi - \frac{1}{2} \text{log} \lvert A_{kn} \rvert
+\]</div>
+</section>
+<section id="model">
+<h2>Model<a class="headerlink" href="#model" title="Link to this heading">#</a></h2>
 <p>Starting from an observed dataset <span class="math notranslate nohighlight">\(X = \{ x_1, ..., x_N\}\)</span></p>
+</section>
+<section id="algorithm">
+<h2>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading">#</a></h2>
+<p>Four main steps:</p>
+<ol class="arabic simple">
+<li><p>Summary statistics</p></li>
+<li><p>Update estimates of the posterior over group parameters</p></li>
+<li><p>Update estimates of the posterior over each individual parameter</p></li>
+<li><p>Update estimates of responsibility of each model in generating each individual data.</p></li>
+</ol>
+<p>In detail:</p>
+<ol class="arabic" start="0">
+<li><p>Initialize hyperparameters</p>
+<ol class="arabic">
+<li><p>Initialize <span class="math notranslate nohighlight">\(\theta_{kn}\)</span> and <span class="math notranslate nohighlight">\(A_{kn}\)</span> by fitting all models separately to all subjecs with some initial Gaussian prior.</p></li>
+<li><p>Set <span class="math notranslate nohighlight">\(\vec{\alpha}_0 = \mathbf{1}_k\)</span></p></li>
+<li><p>Set the prior means for each model’s parameters to zero: <span class="math notranslate nohighlight">\(\vec{a}_{0k} = \mathbf{0}_d\)</span>, where <span class="math notranslate nohighlight">\(d\)</span> is the number of parameters, i.e. dimensionality, of model <span class="math notranslate nohighlight">\(k\)</span>.</p></li>
+<li><p>Set parameters <span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(\nu\)</span> to reflect the assumption that priors account for one sample:</p>
+<div class="math notranslate nohighlight">
+\[
+        b = 1
+        \nu = \frac{1}{2}
+        \]</div>
+</li>
+<li><p>Set parameter <span class="math notranslate nohighlight">\(s\)</span> to have a small positive in order to let <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_k\)</span> be driven dominantly by data. The default is <span class="math notranslate nohighlight">\(s = 0.01\)</span>. This ensures that if a model “loses”, i.e. takes no responsibility, then it’s parameters converge with very small variance to the prior parameter means <span class="math notranslate nohighlight">\(\textbf{a}_{0k}\)</span></p></li>
+</ol>
+</li>
+<li><p>Calculate the summary statistics (<code class="docutils literal notranslate"><span class="pre">hbi_sumstats</span></code>).</p>
+<ol class="arabic simple">
+<li><p>number of subjects explained by model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[
+    \bar{N}_k = \sum_{n} r_{kn}
+    \]</div>
+<ol class="arabic simple">
+<li><p>population level parameter mean for model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[
+    \bar{\vec{\theta}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn}\vec{\theta}_{kn}
+    \]</div>
+<ol class="arabic simple">
+<li><p>population level parameter variances for model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[
+    \bar{\vec{V}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn} (\theta_{kn} \theta_{kn}^T - \bar{\theta}_k \bar{\theta}_k^T + A_{kn}^{-1})
+    \]</div>
+</li>
+<li><p>Update parameters of <span class="math notranslate nohighlight">\(q(\vec{\mu}, \vec{\tau}, \vec{m})\)</span> for all models (<code class="docutils literal notranslate"><span class="pre">hbi_qmutau</span></code>; <code class="docutils literal notranslate"><span class="pre">hbi_qm</span></code> for the <span class="math notranslate nohighlight">\(\alpha\)</span> update)</p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[
+\vec{a}_k = \frac{1}{\bar{N}_k+ b} ( \bar{N}_k \bar{\vec{\theta}}_k + b \vec{a}_0)
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\beta_k = b + \bar{N}_k
+\]</div>
+<p>Should it be <span class="math notranslate nohighlight">\(\vec{s}_k\)</span> here instead of <span class="math notranslate nohighlight">\(\vec{s}\)</span>?</p>
+<div class="math notranslate nohighlight">
+\[
+\vec{\sigma}_k = \vec{s} + \frac{1}{2} \text{diag} (\bar{N}_k \bar{\vec{V}}_k + \frac{b \bar{N}_k}{b + \bar{N}_k} (\bar{\vec{\theta}}_k - \vec{a}_0) (\bar{\vec{\theta}}_k - \vec{a}_0^T))
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\nu_k = \nu + \frac{1}{2} \bar{N}_k
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\alpha_k = \alpha_0 + \bar{N}_k
+\]</div>
+<ol class="arabic simple" start="3">
+<li><p>Update the individual posterior parameters <span class="math notranslate nohighlight">\(\boldsymbol{\theta}_{kn}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{A}_{kn}\)</span> and <span class="math notranslate nohighlight">\(f_{kn}\)</span> by obtaining a quadratic approximation of the function <span class="math notranslate nohighlight">\(l_{kn}(\vec{h})\)</span> with respect to <span class="math notranslate nohighlight">\(\vec{h}\)</span>:</p></li>
+</ol>
+<div class="math notranslate nohighlight">
+\[
+l_{kn}(\vec{h}) = p(\textbf{x}_n | \vec{h}, M_k) \mathcal{N}(\vec{h} | \mathbb{E}[\mu_k], \mathbb{E}[T_k]^{-1})
+\]</div>
+</section>
 </section>
 
 
@@ -328,6 +442,24 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nhi">NHI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model">Model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>
@@ -372,8 +504,8 @@ By Michael Pereira
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=26a4bc78f4c0ddb94549"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=26a4bc78f4c0ddb94549"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>
