@@ -27,7 +27,10 @@ extensions = [
     # "nbsphinx",
     "sphinx_copybutton",
     "sphinx_math_dollar",
+    "sphinxcontrib.bibtex",
 ]
+
+bibtex_bibfiles = ["refs.bib"]
 
 napoleon_numpy_docstring = True
 

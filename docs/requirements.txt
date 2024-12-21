@@ -5,3 +5,4 @@ sphinx-autoapi
 sphinx-notfound-page
 sphinx-copybutton
 sphinx-math-dollar
+sphinxcontrib-bibtex
