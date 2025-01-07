@@ -514,6 +514,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         # 5: Check for convergence
         dprog, prog = hbi_prog(prog, bound["bound"]["L"], qm["alpha"], thetabar, Sdiag)
 
+        # TODO: implement tolL; note that it was not implemented in the original MATLAB code
         if dprog["dx"] < tolx:
             terminate = True
 
@@ -1169,8 +1170,11 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     -------
     dict
         Dictionary containing convergence metrics (dL, dalpha, dx)
+
+            dL : float
+
     list
-       Updated list of parameters
+        List with history of convergence metrics for every iteration
     """
     Lpre = prog[-1]["L"]
     alphapre = prog[-1]["alpha"]
