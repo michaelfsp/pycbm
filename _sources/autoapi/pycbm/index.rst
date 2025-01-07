@@ -228,6 +228,7 @@ Package Contents
                        tolx : float
                            Tolerance for dx on every iteration. Default is `0.01`.
                        tolL : float
+                           Currently not implemented!
                            Tolerance for dL on every iteration. Default is `-np.log(0.5)`.
                        maxiter : int
                            Maximum number of iterations. Default is 50.
@@ -589,8 +590,12 @@ Package Contents
    :param Sdiag: List of current parameter variances for each model.
    :type Sdiag: list
 
-   :returns: * *dict* -- Dictionary containing convergence metrics (dL, dalpha, dx)
-             * *list* -- Updated list of parameters
+   :returns: * *dict* --
+
+               Dictionary containing convergence metrics (dL, dalpha, dx)
+
+                   dL : float
+             * *list* -- List with history of convergence metrics for every iteration
 
 
 .. py:function:: hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel)

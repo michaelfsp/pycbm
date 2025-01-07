@@ -315,8 +315,12 @@ Module Contents
    :param Sdiag: List of current parameter variances for each model.
    :type Sdiag: list
 
-   :returns: * *dict* -- Dictionary containing convergence metrics (dL, dalpha, dx)
-             * *list* -- Updated list of parameters
+   :returns: * *dict* --
+
+               Dictionary containing convergence metrics (dL, dalpha, dx)
+
+                   dL : float
+             * *list* -- List with history of convergence metrics for every iteration
 
 
 .. py:function:: hbi_bound(bound, lastmodule)

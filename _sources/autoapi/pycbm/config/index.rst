@@ -43,6 +43,7 @@ Module Contents
                        tolx : float
                            Tolerance for dx on every iteration. Default is `0.01`.
                        tolL : float
+                           Currently not implemented!
                            Tolerance for dL on every iteration. Default is `-np.log(0.5)`.
                        maxiter : int
                            Maximum number of iterations. Default is 50.

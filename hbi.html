@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>HBI &#8212; pyCBM  documentation</title>
+    <title>HBI algorithm &#8212; pyCBM  documentation</title>
   
   
   
@@ -52,8 +52,8 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'hbi';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="API Reference" href="autoapi/index.html" />
-    <link rel="prev" title="Differences from original MATLAB CBM" href="different_from_matlab.html" />
+    <link rel="next" title="Differences from original MATLAB CBM" href="different_from_matlab.html" />
+    <link rel="prev" title="Welcome to pyCBM’s documentation!" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -151,8 +151,8 @@
     <div class="bd-toc-item navbar-nav active">
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">HBI algorithm</a></li>
 <li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">HBI</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/cbm/index.html">pycbm.cbm</a></li>
@@ -173,9 +173,9 @@
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL/index.html">model_RL</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_mf/index.html">model_mf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_mb/index.html">model_mb</a></li>
-<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL_jax/index.html">model_RL_jax</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL/index.html">model_dualRL</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL_jax/index.html">model_RL_jax</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL_jax/index.html">model_dualRL_jax</a></li>
 </ul>
 </details></li>
@@ -281,7 +281,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>HBI</h1>
+    <h1>HBI algorithm</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -291,17 +291,23 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#laplace-approximation">Laplace approximation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#non-hierarchical-inference-nhi">Non-hierarchical inference (NHI)</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-considerations">Practical considerations</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#rescaling-of-parameters">Rescaling of parameters</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#choice-of-priors">Choice of priors</a></li>
-</ul>
-</li>
-</ul>
-</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model">Model</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#steps">Steps</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize">0. Initialize</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize-variables">0.1 Initialize variables</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#set-hyperparameters">0.2 Set hyperparameters</a></li>
+</ul>
+</li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#calculate-population-level-summary-statistics">1. Calculate population level summary statistics</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-estimates-of-the-posterior-over-group-parameters">2. Update estimates of the posterior over group parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters">3. Update parameters of the posterior over each individual’s parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-the-model-responsibilities">4. Update the model responsibilities:</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -313,137 +319,179 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="hbi">
-<h1>HBI<a class="headerlink" href="#hbi" title="Link to this heading">#</a></h1>
-<section id="laplace-approximation">
-<h2>Laplace approximation<a class="headerlink" href="#laplace-approximation" title="Link to this heading">#</a></h2>
-<p>Supposing the distribution <span class="math notranslate nohighlight">\(p(\mathbf{z})\)</span> is a probability density over continuous variables defined by:</p>
-<div class="math notranslate nohighlight">
-\[
-p(\mathbf{z}) = f(\mathbf{z})/Z
-\]</div>
-<p>where <span class="math notranslate nohighlight">\(Z\)</span> is the normalization coefficient. The Laplace approximation aims to find a Gaussian approximation <span class="math notranslate nohighlight">\(q(\mathbf{z})\)</span> to <span class="math notranslate nohighlight">\(p(\mathbf{z})\)</span> <span id="id1">[<a class="reference internal" href="#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
-<div class="math notranslate nohighlight">
-\[
-q(\mathbf{z}) = \frac{\lvert \mathbf{A} \rvert ^ {1/2}}{(2 \pi)^{M/2}} \exp \left\{ - \frac{1}{2}(\mathbf{z} - \mathbf{z}_0)^\top \mathbf{A}(\mathbf{z} - \mathbf{z}_0) \right\} = \mathcal{N}(\mathbf{z} \mid \mathbf{z}_0, \mathbf{A}^{-1})
-\]</div>
-<p>where <span class="math notranslate nohighlight">\(\mathbf{z}_0\)</span> is the mode of <span class="math notranslate nohighlight">\(p(\mathbf{z})\)</span>, thus the maximum of <span class="math notranslate nohighlight">\(f(\mathbf{z})\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[
-\mathbf{z}_0 = \operatorname*{arg\,max}_{\mathbf{z}} f(\mathbf{z})
-\]</div>
-<p>and <span class="math notranslate nohighlight">\(\mathbf{A}\)</span> is the negative of the Hessian matrix of <span class="math notranslate nohighlight">\(\ln f(\mathbf{z})\)</span> evaluated at <span class="math notranslate nohighlight">\(\mathbf{z}_0\)</span></p>
-<div class="math notranslate nohighlight">
-\[
-\mathbf{A} = -\nabla \nabla \ln f(\mathbf{z}) \rvert_{\mathbf{z}=\mathbf{z}_0}
-\]</div>
-<p>Bayesian model comparison involves computing model evidences, which are obtained by integrating the likelihood function over the parameter space. The Laplace approximation is convenient for model comparison because having the form of a Gaussian means the value of the integral is analytically defined and can be quickly computed, as we shall see below (NHI).</p>
-</section>
-<section id="non-hierarchical-inference-nhi">
-<h2>Non-hierarchical inference (NHI)<a class="headerlink" href="#non-hierarchical-inference-nhi" title="Link to this heading">#</a></h2>
-<p>Non-hierarchical inference NHI can be used for model fitting and comparison as an alternative to hierarchical methods like HBI but can also be used to initialize the HBI method (see below) <span id="id2">[<a class="reference internal" href="#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span>. One can use NHI to estimate parameters for each subject independently according to some fixed prior. Assuming a Gaussian prior with <span class="math notranslate nohighlight">\(\mu_0\)</span> and <span class="math notranslate nohighlight">\(V_0\)</span> as prior mean and variance, the joint density of the data and parameters, or unnormalized posterior, is then:</p>
-<div class="math notranslate nohighlight">
-\[
-\ell_{kn}(\mathbf h) = p(x_n \mid M_k,\mathbf h) \mathcal{N}(\mathbf h \mid \mu_0,V_0)
-\]</div>
-<p>where <span class="math notranslate nohighlight">\(x_n\)</span> is the <span class="math notranslate nohighlight">\(n\)</span>th dataset, <span class="math notranslate nohighlight">\(M_k\)</span> the <span class="math notranslate nohighlight">\(k\)</span>th model and <span class="math notranslate nohighlight">\(h\)</span> the corresponding parameter vector with size <span class="math notranslate nohighlight">\(D_k\)</span>.</p>
-<p>Using the Laplace approximation (see above) the evidence of model <span class="math notranslate nohighlight">\(k\)</span> for subject <span class="math notranslate nohighlight">\(n\)</span> can be approximated as:</p>
-<div class="math notranslate nohighlight">
-\[
-L_{NHI}^{kn} = \ln \ell_{kn}(\boldsymbol{\theta}_{kn}) + \frac{1}{2} D_k \ln 2 \pi - \frac{1}{2} \ln \lvert \mathbf A_{kn} \rvert
-\]</div>
-<p>where</p>
-<div class="math notranslate nohighlight">
-\[
-\boldsymbol{\theta}_{kn} = \operatorname*{arg\,max}_{\mathbf{h}} \ell_{kn}(\mathbf{h})
-\]</div>
-<div class="math notranslate nohighlight">
-\[
-\mathbf{A}_{kn} = -\nabla \nabla \ln \ell_{kn}(\mathbf{h}) \rvert_{\mathbf{h}=\boldsymbol{\theta}_{kn}}
-\]</div>
-<section id="practical-considerations">
-<h3>Practical considerations<a class="headerlink" href="#practical-considerations" title="Link to this heading">#</a></h3>
-<section id="rescaling-of-parameters">
-<h4>Rescaling of parameters<a class="headerlink" href="#rescaling-of-parameters" title="Link to this heading">#</a></h4>
-<p>When using a Gaussian prior, parameters that are not normally distributed should be rescaled. For example a learning rate <span class="math notranslate nohighlight">\(\alpha \in \left[0, 1\right]\)</span> one can use the sigmoid function to map a normally distributed <span class="math notranslate nohighlight">\(\bar{\alpha}\)</span> to the apropriate range:</p>
-<div class="math notranslate nohighlight">
-\[
-\alpha = \sigma(\bar{\alpha}) = (1 + \exp(-\bar{\alpha}))^{-1}
-\]</div>
-<p>For strictly positive parameters, such as the softmax inverse temperature <span class="math notranslate nohighlight">\(\beta\)</span>, the exponential function can be used:</p>
-<div class="math notranslate nohighlight">
-\[
-\beta = \exp(\bar{\beta})
-\]</div>
-</section>
-<section id="choice-of-priors">
-<h4>Choice of priors<a class="headerlink" href="#choice-of-priors" title="Link to this heading">#</a></h4>
-<p><span id="id3">[<a class="reference internal" href="#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> offers a reasoning for a choice of weakly informative priors for parameters. Choosing a Gaussian with <span class="math notranslate nohighlight">\(\mu_0=0\)</span> and <span class="math notranslate nohighlight">\(V_0 = 6.25\)</span> means that for parameters constrained in the unit range:</p>
-<ul class="simple">
-<li><p>the prior mean is in the middle of their theoretical range</p></li>
-<li><p>the difference between the maximum and minimum ‘penalty’ caused by the prior is less than one chance-level choice in 90% of the theoretical range of the parameter</p></li>
-</ul>
-</section>
-</section>
-</section>
+  <section class="tex2jax_ignore mathjax_ignore" id="hbi-algorithm">
+<h1>HBI algorithm<a class="headerlink" href="#hbi-algorithm" title="Link to this heading">#</a></h1>
 <section id="model">
 <h2>Model<a class="headerlink" href="#model" title="Link to this heading">#</a></h2>
-<p>Starting from an observed dataset <span class="math notranslate nohighlight">\(X = \{ x_1, ..., x_N\}\)</span></p>
+<p>Starting from an observed dataset <span class="math notranslate nohighlight">\(\mathbf X = \{ \mathbf x_1, ..., \mathbf x_N\}\)</span> composed of <span class="math notranslate nohighlight">\(N\)</span> subject datasets we consider a model space of <span class="math notranslate nohighlight">\(K\)</span> candidate models <span class="math notranslate nohighlight">\(M_1, ..., M_K\)</span>. The prior probability of each model in the population is <span class="math notranslate nohighlight">\(\mathbf m = \{m_1,...,m_K\}\)</span>.</p>
+<p>For each dataset <span class="math notranslate nohighlight">\(\mathbf x_n\)</span> we assume there is a latent variable <span class="math notranslate nohighlight">\(\mathbf z_n\)</span> which is a one-hot vector of length <span class="math notranslate nohighlight">\(K\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+z_{kn} = 
+\begin{cases} 
+1 &amp; \text{if } \mathbf{x}_n \text{ is generated by the } k\text{th model}, \\
+0 &amp; \text{otherwise.}
+\end{cases}
+\end{split}\]</div>
+<p>Therefore, the probability of the latent variable <span class="math notranslate nohighlight">\(\mathbf Z\)</span> across all subjects, <span class="math notranslate nohighlight">\(\mathbf Z = \{ \mathbf z_1, ...,\mathbf z_N \}\)</span> is assumed to have a multinomial distribution:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{Z} | \mathbf{m}) = \prod_n \prod_k m_k^{z_{kn}}
+\]</div>
+<p>Each model <span class="math notranslate nohighlight">\(M_k\)</span> computes the probability of invidual datasets <span class="math notranslate nohighlight">\(\mathbf x_n\)</span> given a parameter vector <span class="math notranslate nohighlight">\(\mathbf h_{kn}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf x_n \mid \mathbf h_{kn}, M_K)
+\]</div>
+<p>.</p>
+<p>Hence the probability of observed dataset <span class="math notranslate nohighlight">\(\mathbf X = \{ \mathbf x_1, ..., \mathbf x_N\}\)</span> is given by:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{X} | \mathbf{H}, \mathbf{Z}) = \prod_k \prod_n p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k)^{z_{kn}}
+\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf H\)</span> denotes all parameters across subjects and models.</p>
+<p>The parameters of the <span class="math notranslate nohighlight">\(k\)</span>th model are assumed to follow a conditionally independent multivariate normal distribution with mean <span class="math notranslate nohighlight">\(\boldsymbol \mu_k\)</span> and positive diagonal precision matrix <span class="math notranslate nohighlight">\(\mathbf T_k\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T}) = \prod_k \prod_n \mathcal{N}(\mathbf{h}_{kn} \mid \boldsymbol{\mu}_k, \mathbf{T}_k^{-1})^{z_{kn}}
+\]</div>
+<p>.</p>
+<p>We use a Dirichlet distribution, the conjugate prior of the multinomial distribution, as the prior over model frequencies <span class="math notranslate nohighlight">\(\mathbf m\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{m}) = \text{Dir}(\mathbf{m} | \boldsymbol{\alpha}) = C(\boldsymbol{\alpha}) \prod_{k=1}^K m_k^{\alpha_{k} - 1}
+\]</div>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol \alpha\)</span> is the vector form of the Dirichlet concentration parameters, subject to the constraint <span class="math notranslate nohighlight">\(\alpha_{k} &gt; 0\)</span>, and <span class="math notranslate nohighlight">\(C(\boldsymbol\alpha)\)</span> is the Dirichlet normalization factor. These are both standard parametrizations of the Dirichlet distribution <span id="id1">[<a class="reference internal" href="#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{gather}
+C(\alpha) = \frac{\Gamma(\hat{\alpha})}{\Gamma(\alpha_1) ... \Gamma(\alpha_K)} \\
+\hat{\alpha} = \sum_{k=1}^{K} \alpha_k
+\end{gather}
+\end{split}\]</div>
+<p>.</p>
+<p>The group parameters <span class="math notranslate nohighlight">\(\boldsymbol\mu\)</span> and <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> are also treated as random variables with corresponding prior. Given that <span class="math notranslate nohighlight">\(p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T})\)</span> has the form of a multivariate normal distribution with diagonal precision matrix, its conjugate prior takes the form of the product of independent Gaussian-Gamma distributions:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{gather}
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \text{diag}(b \boldsymbol\tau_k)^{-1}) \mathcal{G}(\boldsymbol\tau_k \mid v, \mathbf s) \\
+\mathcal{G}(\boldsymbol{\tau}_k \mid v, \mathbf s) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid v, s)
+\end{gather}
+\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathcal{G}(\cdot )\)</span> denoting the Gamma distribution, <span class="math notranslate nohighlight">\(v\)</span> and <span class="math notranslate nohighlight">\(s\)</span> as scalar hyperparameters and <span class="math notranslate nohighlight">\(\mathbf s\)</span> is a vector of length <span class="math notranslate nohighlight">\(D_k\)</span> with all values equal to <span class="math notranslate nohighlight">\(s\)</span>, i.e. <span class="math notranslate nohighlight">\(\mathbf s = s \cdot \mathbf 1_{D_k}\)</span>.</p>
+<p>The full probabilistic model is then:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
+p(\mathbf{X} \mid \mathbf{H}, \mathbf{Z}) 
+p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) 
+p(\mathbf{Z} \mid \mathbf{m}) 
+p(\boldsymbol{\mu} \mid \boldsymbol{\tau}) 
+p(\boldsymbol{\tau}) 
+p(\mathbf{m})
+\]</div>
+<p>.</p>
+<p>We want to compute <span class="math notranslate nohighlight">\(p(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m} \mid \mathbf{X})\)</span>. However, because this is intractable for our probabilistic model, we will employ an approximation to this posterior:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) \approx
+p(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m} \mid \mathbf{X})
+\]</div>
+<p>We use a mean-field approach assuming the posterior can be factorized as:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})
+\]</div>
+<p>The posterior <span class="math notranslate nohighlight">\(q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})\)</span> can be further factorized into terms that only depend on <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> and terms that only depend on <span class="math notranslate nohighlight">\(\boldsymbol \mu\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol \tau\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{m})q(\boldsymbol{\mu}, \boldsymbol{\tau})
+\]</div>
+<p>Hence the approximate posterior can be factorized in three components:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\mathbf{m})q(\boldsymbol{\mu}, \boldsymbol{\tau})
+\]</div>
+<p>which are given by (see <span id="id2">[<a class="reference internal" href="#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> for derivation details):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{align*}
+q(\mathbf H, \mathbf Z) &amp;= \prod_k \prod_n r_{kn}^{z_{kn}} \mathcal{N}(\mathbf h_{kn} | \boldsymbol \theta_{kn}, \mathbf A_{kn}^{-1})^{z_{kn}} \\
+q(\mathbf m) &amp;= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha}) \\
+q(\boldsymbol \mu_k, \boldsymbol \tau_k) &amp;= \mathcal{N}(\boldsymbol \mu_k | \mathbf{a}_k, \text{diag}(\beta_k \boldsymbol \tau_k)^{-1}) \mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k),
+\end{align*}
+\end{split}\]</div>
 </section>
 <section id="algorithm">
 <h2>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading">#</a></h2>
-<p>Four main steps:</p>
+<p>After initialization, the HBI algorithm iterates over four main steps until convergence:</p>
 <ol class="arabic simple">
-<li><p>Summary statistics</p></li>
+<li><p>Compute population level summary statistics</p></li>
 <li><p>Update estimates of the posterior over group parameters</p></li>
-<li><p>Update estimates of the posterior over each individual parameter</p></li>
+<li><p>Update estimates of the posterior over each individual’s parameters</p></li>
 <li><p>Update estimates of responsibility of each model in generating each individual data.</p></li>
 </ol>
-<p>In detail:</p>
-<ol class="arabic" start="0">
-<li><p>Initialize hyperparameters</p>
-<ol class="arabic">
-<li><p>Initialize <span class="math notranslate nohighlight">\(\theta_{kn}\)</span> and <span class="math notranslate nohighlight">\(A_{kn}\)</span> by fitting all models separately to all subjecs with some initial prior (see NHI; <code class="docutils literal notranslate"><span class="pre">cbm_lap</span></code>).</p></li>
-<li><p>Set <span class="math notranslate nohighlight">\(\boldsymbol{\alpha}_0 = \mathbf{1}_k\)</span> (<code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code>)</p></li>
-<li><p>Set the prior means for each model’s parameters to zero: <span class="math notranslate nohighlight">\(\mathbf{a}_{0k} = \mathbf{0}_{D_k}\)</span>, where <span class="math notranslate nohighlight">\(D_k\)</span> is the number of parameters, i.e. dimensionality, of model <span class="math notranslate nohighlight">\(k\)</span>. (<code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code>)</p></li>
-<li><p>Set parameters <span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(\nu\)</span> to reflect the assumption that priors account for one sample (<code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code>):</p>
+<section id="steps">
+<h3>Steps<a class="headerlink" href="#steps" title="Link to this heading">#</a></h3>
+<section id="initialize">
+<h4>0. Initialize<a class="headerlink" href="#initialize" title="Link to this heading">#</a></h4>
+<section id="initialize-variables">
+<h5>0.1 Initialize variables<a class="headerlink" href="#initialize-variables" title="Link to this heading">#</a></h5>
+<ul class="simple">
+<li><p>Initialize <span class="math notranslate nohighlight">\(\theta_{kn}\)</span> and <span class="math notranslate nohighlight">\(A_{kn}\)</span> by fitting all models separately to all subjecs with some initial prior (see NHI; <code class="docutils literal notranslate"><span class="pre">cbm_lap</span></code> for implementation details).</p></li>
+<li><p>Initilialize responsibilities <span class="math notranslate nohighlight">\(r_{kn}\)</span> for all subjects and models (see <code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code> for implementation details). The default procedure is to set all <span class="math notranslate nohighlight">\(r_{kn} = 1\)</span>, i.e. as if <span class="math notranslate nohighlight">\(z_{kn} = 1\)</span> for all <span class="math notranslate nohighlight">\(z_{kn}\)</span>. Alternatively, it is also possible to use a variational approach to estimating the posterior belief <span class="math notranslate nohighlight">\(q(m_i = k \mid y_i)\)</span> that model <span class="math notranslate nohighlight">\(k\)</span> generated the data for the <span class="math notranslate nohighlight">\(i\)</span>th subject (see option <code class="docutils literal notranslate"><span class="pre">'cluster_r'</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code> and <code class="docutils literal notranslate"><span class="pre">init_cluster_r</span></code> for implementation details).</p></li>
+</ul>
+</section>
+<section id="set-hyperparameters">
+<h5>0.2 Set hyperparameters<a class="headerlink" href="#set-hyperparameters" title="Link to this heading">#</a></h5>
+<p>(See <code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code> for implementation details)</p>
+<ul>
+<li><p>Set <span class="math notranslate nohighlight">\(\boldsymbol{\alpha}_0 = \mathbf{1}_k\)</span></p></li>
+<li><p>Set the prior means for each model’s parameters to zero: <span class="math notranslate nohighlight">\(\mathbf{a}_{0k} = \mathbf{0}_{D_k}\)</span>, where <span class="math notranslate nohighlight">\(D_k\)</span> is the number of parameters, i.e. dimensionality, of model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+<li><p>Set parameters <span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(v\)</span> to reflect the assumption that priors account for one sample:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
-        b = 1\\
-        \nu = \frac{1}{2}
-        \end{split}\]</div>
+    b = 1\\
+    v = \frac{1}{2}
+    \end{split}\]</div>
 </li>
-<li><p>Set parameter <span class="math notranslate nohighlight">\(s\)</span> to have a small positive value in order to let <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_k\)</span> be driven dominantly by data. The default is <span class="math notranslate nohighlight">\(s = 0.01\)</span>. This ensures that if a model “loses”, i.e. takes no responsibility, then it’s parameters converge with very small variance to the prior parameter means <span class="math notranslate nohighlight">\(\textbf{a}_{0k}\)</span> (<code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code>).</p></li>
-</ol>
-</li>
-<li><p>Calculate the summary statistics (<code class="docutils literal notranslate"><span class="pre">hbi_sumstats</span></code>).</p>
-<ol class="arabic simple">
+<li><p>Set parameter <span class="math notranslate nohighlight">\(s\)</span> to have a small positive value in order to let <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_k\)</span> be driven dominantly by data. The default is <span class="math notranslate nohighlight">\(s = 0.01\)</span>. This ensures that if a model “loses”, i.e. takes no responsibility, then it’s parameters converge with very small variance to the prior parameter means <span class="math notranslate nohighlight">\(\textbf{a}_{0k}\)</span></p></li>
+</ul>
+</section>
+</section>
+<section id="calculate-population-level-summary-statistics">
+<h4>1. Calculate population level summary statistics<a class="headerlink" href="#calculate-population-level-summary-statistics" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_sumstats</span></code> for implementation details.)</p>
+<p>Compute:</p>
+<ul class="simple">
 <li><p>number of subjects explained by model <span class="math notranslate nohighlight">\(k\)</span></p></li>
-</ol>
+</ul>
 <div class="math notranslate nohighlight">
 \[
-    \bar{N}_k = \sum_{n} r_{kn}
-    \]</div>
-<ol class="arabic simple">
+\bar{N}_k = \sum_{n} r_{kn}
+\]</div>
+<ul class="simple">
 <li><p>population level parameter mean for model <span class="math notranslate nohighlight">\(k\)</span></p></li>
-</ol>
+</ul>
 <div class="math notranslate nohighlight">
 \[
-    \bar{\boldsymbol{\theta}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn}\boldsymbol{\theta}_{kn}
-    \]</div>
-<ol class="arabic simple">
+\bar{\boldsymbol{\theta}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn}\boldsymbol{\theta}_{kn}
+\]</div>
+<ul class="simple">
 <li><p>population level parameter variances for model <span class="math notranslate nohighlight">\(k\)</span></p></li>
-</ol>
+</ul>
 <div class="math notranslate nohighlight">
 \[
-    \bar{\mathbf{V}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn} (\boldsymbol\theta_{kn} \boldsymbol\theta_{kn}^\top - \bar{\boldsymbol\theta}_k \bar{\boldsymbol\theta}_k^\top + \mathbf A_{kn}^{-1})
-    \]</div>
-</li>
-<li><p>Update parameters of <span class="math notranslate nohighlight">\(q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})\)</span> for all models (<code class="docutils literal notranslate"><span class="pre">hbi_qmutau</span></code>; <code class="docutils literal notranslate"><span class="pre">hbi_qm</span></code> for the <span class="math notranslate nohighlight">\(\alpha\)</span> update)</p></li>
-</ol>
+\bar{\mathbf{V}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn} (\boldsymbol\theta_{kn} \boldsymbol\theta_{kn}^\top - \bar{\boldsymbol\theta}_k \bar{\boldsymbol\theta}_k^\top + \mathbf A_{kn}^{-1})
+\]</div>
+</section>
+<section id="update-estimates-of-the-posterior-over-group-parameters">
+<h4>2. Update estimates of the posterior over group parameters<a class="headerlink" href="#update-estimates-of-the-posterior-over-group-parameters" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_qmutau</span></code> for implementation details and <code class="docutils literal notranslate"><span class="pre">hbi_qm</span></code> for the implementation details of the <span class="math notranslate nohighlight">\(\alpha\)</span> update.)</p>
+<p>Update the parameters of <span class="math notranslate nohighlight">\(q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})\)</span> for all models:</p>
 <div class="math notranslate nohighlight">
 \[
-\mathbf{a}_k = \frac{1}{\bar{N}_k+ b} ( \bar{N}_k \bar{\boldsymbol{\theta}}_k + b \mathbf{a}_0)
+\mathbf{a}_k = \frac{1}{\bar{N}_k+ b} ( \bar{N}_k \bar{\boldsymbol{\theta}}_k + b \mathbf{a}_{0k})
 \]</div>
 <div class="math notranslate nohighlight">
 \[
@@ -455,25 +503,27 @@ L_{NHI}^{kn} = \ln \ell_{kn}(\boldsymbol{\theta}_{kn}) + \frac{1}{2} D_k \ln 2 \
 \]</div>
 <div class="math notranslate nohighlight">
 \[
-\nu_k = \nu + \frac{1}{2} \bar{N}_k
+\nu_k = v + \frac{1}{2} \bar{N}_k
 \]</div>
 <div class="math notranslate nohighlight">
 \[
 \alpha_k = \alpha_0 + \bar{N}_k
 \]</div>
-<ol class="arabic simple" start="3">
-<li><p>Update the individual posterior parameters <span class="math notranslate nohighlight">\(\boldsymbol{\theta}_{kn}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{A}_{kn}\)</span> and <span class="math notranslate nohighlight">\(f_{kn}\)</span> by obtaining a quadratic approximation of the joint density of the data and parameters <span class="math notranslate nohighlight">\(\ell_{kn}(\mathbf{h})\)</span>:</p></li>
-</ol>
+</section>
+<section id="update-parameters-of-the-posterior-over-each-individual-s-parameters">
+<h4>3. Update parameters of the posterior over each individual’s parameters<a class="headerlink" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_qhquad</span></code> for implementation details.)</p>
+<p>Update the individual posterior parameters <span class="math notranslate nohighlight">\(\boldsymbol{\theta}_{kn}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{A}_{kn}\)</span> and <span class="math notranslate nohighlight">\(f_{kn}\)</span> by obtaining a quadratic approximation of the joint density of the data and parameters <span class="math notranslate nohighlight">\(\ell_{kn}(\mathbf{h})\)</span>:</p>
 <div class="math notranslate nohighlight">
 \[
-\ell_{kn}(\mathbf{h}) = p(\textbf{x}_n \mid \mathbf{h}, M_k) \mathcal{N}(\mathbf{h} \mid \mathbb{E}[\boldsymbol\mu_k], \mathbb{E}[\mathbf T_k]^{-1})
+\ell_{kn}(\mathbf{h}) = p(\mathbf{x}_n \mid \mathbf{h}, M_k) \mathcal{N}(\mathbf{h} \mid \mathbb{E}[\boldsymbol\mu_k], \mathbb{E}[\mathbf T_k]^{-1})
 \]</div>
-<p>where <span class="math notranslate nohighlight">\(\mathbb{E}[\boldsymbol\mu_k] = \mathbf a_k\)</span> and <span class="math notranslate nohighlight">\(\mathbb E[\mathbf T]^{-1} = \frac{1}{\nu_k} \operatorname*{diag} (\boldsymbol \sigma_k)\)</span>.</p>
+<p>where <span class="math notranslate nohighlight">\(\mathbb{E}[\boldsymbol\mu_k] = \mathbf a_k\)</span> and <span class="math notranslate nohighlight">\(\mathbb E[\mathbf T_k]^{-1} = \frac{1}{\nu_k} \operatorname*{diag} (\boldsymbol \sigma_k)\)</span>.</p>
 <div class="math notranslate nohighlight">
 \[
-\ell_{kn}(\mathbf{h}) \approx \ell_{kn}(\boldsymbol \theta_{kn}) \exp\left(-\frac{1}{2} (\mathbf{h}_{kn} - \boldsymbol{\theta}_{kn})^\top \mathbf{A}_{kn} (\mathbf{h}_{kn} - \boldsymbol{\theta}_{kn}) \right)
+\ell_{kn}(\mathbf{h}) \approx f_{kn} \exp\left(-\frac{1}{2} (\mathbf{h}_{kn} - \boldsymbol{\theta}_{kn})^\top \mathbf{A}_{kn} (\mathbf{h}_{kn} - \boldsymbol{\theta}_{kn}) \right)
 \]</div>
-<p>Using the Laplace approximation (see above) we can compute the parameters of the that approximation as in NHI:</p>
+<p>Using the Laplace approximation (see above) we can compute the parameters of the approximation as in NHI:</p>
 <div class="math notranslate nohighlight">
 \[
 \boldsymbol{\theta}_{kn} = \operatorname*{arg\,max}_{\mathbf{h}} \ell_{kn}(\mathbf{h})
@@ -482,9 +532,13 @@ L_{NHI}^{kn} = \ln \ell_{kn}(\boldsymbol{\theta}_{kn}) + \frac{1}{2} D_k \ln 2 \
 \[
 \mathbf{A}_{kn} = -\nabla \nabla \ln \ell_{kn}(\mathbf{h}) \rvert_{\mathbf{h}=\boldsymbol{\theta}_{kn}}
 \]</div>
-<ol class="arabic simple" start="4">
-<li><p>Update the model responsibilities:</p></li>
-</ol>
+<div class="math notranslate nohighlight">
+\[
+f_{kn} = \ell_{kn}(\boldsymbol \theta_{kn})
+\]</div>
+</section>
+<section id="update-the-model-responsibilities">
+<h4>4. Update the model responsibilities:<a class="headerlink" href="#update-the-model-responsibilities" title="Link to this heading">#</a></h4>
 <div class="math notranslate nohighlight">
 \[
 r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
@@ -508,19 +562,21 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 \[
 \Psi(a) = \frac{\mathrm{d}}{\mathrm{d}a} \ln \Gamma(a) = \frac{\Gamma'(a)}{\Gamma(a)}.
 \]</div>
-<ol class="arabic simple" start="5">
-<li><p>Compute the change in normalized value of parameters between two consecutive iterations, <span class="math notranslate nohighlight">\(j-1\)</span> and <span class="math notranslate nohighlight">\(j\)</span>, as a convergence measure (<code class="docutils literal notranslate"><span class="pre">hbi_prog</span></code>):</p></li>
-</ol>
+</section>
+<section id="check-for-convergence">
+<h4>5. Check for convergence<a class="headerlink" href="#check-for-convergence" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_prog</span></code> for implementation details.)</p>
+<p>Compute the change in normalized value of parameters between two consecutive iterations, <span class="math notranslate nohighlight">\(j-1\)</span> and <span class="math notranslate nohighlight">\(j\)</span>, as a convergence measure:</p>
 <div class="math notranslate nohighlight">
 \[
-\hat{d} = \sqrt{\frac{1}{K} \sum_k \frac{1}{D_k} \sum_i \left(\hat{\theta}_{ki}^j - \hat{\theta}_{ki}^{j-1}\right)^2}
+\hat{d} = \sqrt{\frac{1}{K} \sum_k \frac{1}{D_k} \sum_i^{D_k} \left(\hat{\theta}_{ki}^j - \hat{\theta}_{ki}^{j-1}\right)^2}
 \]</div>
-<p>where <span class="math notranslate nohighlight">\(\hat\theta^j_{ki}\)</span> is defined according to summary statistics (see step 1) on the <span class="math notranslate nohighlight">\(j\)</span>th iteration:</p>
+<p>where <span class="math notranslate nohighlight">\(\hat\theta^j_{ki}\)</span> and <span class="math notranslate nohighlight">\(\bar V_{ki}\)</span> are the <span class="math notranslate nohighlight">\(i\)</span>th element of the population parameter vectors <span class="math notranslate nohighlight">\(\bar{\boldsymbol{\theta}}_k\)</span> and <span class="math notranslate nohighlight">\(\bar{\mathbf{V}}_k\)</span> on the <span class="math notranslate nohighlight">\(j\)</span>th iteration (see step 1: calculate population level summary statistics):</p>
 <div class="math notranslate nohighlight">
 \[
 \hat{\theta}_{ki}^j = \frac{\overline{\theta}_{ki}}{\sqrt{\overline{V}_{ki}}}
 \]</div>
-<p>If <span class="math notranslate nohighlight">\(\hat d &lt; \text{tolx}\)</span> stop iteration, otherwise go to 1. Default value of covergence criterium is <span class="math notranslate nohighlight">\(\text{tolx}=0.01\)</span>.</p>
+<p>If <span class="math notranslate nohighlight">\(\hat d &lt; \text{tolx}\)</span> stop iteration, otherwise go to 1. Default value of covergence criterium is <span class="math notranslate nohighlight">\(\text{tolx}=0.01\)</span>. See <code class="docutils literal notranslate"><span class="pre">tolx</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to <code class="docutils literal notranslate"><span class="pre">50</span></code> iterations (see <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>).</p>
 <p><strong>References</strong></p>
 <div class="docutils container" id="id1">
 <div role="list" class="citation-list">
@@ -529,12 +585,13 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 <p>Christopher M. Bishop. <em>Pattern Recognition and Machine Learning</em>. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.</p>
 </div>
 <div class="citation" id="id2" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span>PDH+19<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">PDH+19</a><span class="fn-bracket">]</span></span>
 <p>Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. <em>PLOS Computational Biology</em>, 15(6):e1007043, June 2019. <a class="reference external" href="https://doi.org/10.1371/journal.pcbi.1007043">doi:10.1371/journal.pcbi.1007043</a>.</p>
 </div>
 </div>
 </div>
+</section>
+</section>
 </section>
 </section>
 
@@ -550,20 +607,20 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="different_from_matlab.html"
+       href="index.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Differences from original MATLAB CBM</p>
+        <p class="prev-next-title">Welcome to pyCBM’s documentation!</p>
       </div>
     </a>
     <a class="right-next"
-       href="autoapi/index.html"
+       href="different_from_matlab.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">API Reference</p>
+        <p class="prev-next-title">Differences from original MATLAB CBM</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -584,17 +641,23 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#laplace-approximation">Laplace approximation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#non-hierarchical-inference-nhi">Non-hierarchical inference (NHI)</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-considerations">Practical considerations</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#rescaling-of-parameters">Rescaling of parameters</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#choice-of-priors">Choice of priors</a></li>
-</ul>
-</li>
-</ul>
-</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model">Model</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#steps">Steps</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize">0. Initialize</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize-variables">0.1 Initialize variables</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#set-hyperparameters">0.2 Set hyperparameters</a></li>
+</ul>
+</li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#calculate-population-level-summary-statistics">1. Calculate population level summary statistics</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-estimates-of-the-posterior-over-group-parameters">2. Update estimates of the posterior over group parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters">3. Update parameters of the posterior over each individual’s parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-the-model-responsibilities">4. Update the model responsibilities:</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
@@ -619,7 +682,7 @@ By Michael Pereira
 
   <p class="copyright">
     
-      © Copyright 2024, Michael Pereira.
+      © Copyright 2025, Michael Pereira.
       <br/>
     
   </p>
