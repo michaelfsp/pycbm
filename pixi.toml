@@ -88,5 +88,22 @@ cuda-nvcc = "*"
 jaxlib = { version = "0.4.28", build = "*cuda12*" }
 cudnn = "<9"
 
+[feature.docs.dependencies]
+sphinx = ">=8.1.3,<9"
+
+[feature.docs.pypi-dependencies]
+# furo = "*"
+sphinx-book-theme = "*"
+myst-parser = "*"
+sphinx-autoapi = "*"
+sphinx-notfound-page = "*"
+sphinx-copybutton = "*"
+sphinx-autobuild = "*"
+sphinx-math-dollar = "*"
+sphinxcontrib-bibtex = "*"
+sphinxcontrib-mermaid = "*"
+
+
 [environments]
 cuda = ["cuda"]
+docs = ["docs"]

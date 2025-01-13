@@ -28,6 +28,7 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_math_dollar",
     "sphinxcontrib.bibtex",
+    "sphinxcontrib.mermaid",
 ]
 
 bibtex_bibfiles = ["refs.bib"]
@@ -53,6 +54,7 @@ exclude_patterns = []
 myst_enable_extensions = [
     "dollarmath",
 ]
+myst_fence_as_directive = ["mermaid"]
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
