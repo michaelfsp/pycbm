@@ -1,6 +1,6 @@
 # HBI algorithm
 
-## Model
+## The probabilistic model
 Starting from an observed dataset $\mathbf X = \{ \mathbf x_1, ..., \mathbf x_N\}$ composed of $N$ subject datasets we consider a model space of $K$ candidate models $M_1, ..., M_K$. The prior probability of each model in the population is $\mathbf m = \{m_1,...,m_K\}$.
 
 For each dataset $\mathbf x_n$ we assume there is a latent variable $\mathbf z_n$ which is a one-hot vector of length $K$:
@@ -44,24 +44,25 @@ $$
 We use a Dirichlet distribution, the conjugate prior of the multinomial distribution, as the prior over model frequencies $\mathbf m$:
 
 $$
-p(\mathbf{m}) = \text{Dir}(\mathbf{m} | \boldsymbol{\alpha}) = C(\boldsymbol{\alpha}) \prod_{k=1}^K m_k^{\alpha_{k} - 1}
+p(\mathbf{m}) = \text{Dir}(\mathbf{m} | \boldsymbol{\alpha_0}) = C(\boldsymbol{\alpha_0}) \prod_{k=1}^K m_k^{\alpha_{0k} - 1}
 $$
 
-where $\boldsymbol \alpha$ is the vector form of the Dirichlet concentration parameters, subject to the constraint $\alpha_{k} > 0$, and $C(\boldsymbol\alpha)$ is the Dirichlet normalization factor. These are both standard parametrizations of the Dirichlet distribution {cite}`Bishop2006`:
+where $\boldsymbol \alpha_0$ is the vector form of the Dirichlet concentration parameters, subject to the constraint $\alpha_{0k} > 0$, and $C(\cdot)$ is the function yielding the Dirichlet normalization factor. These are both standard parametrizations of the Dirichlet distribution {cite}`Bishop2006`:
 
 $$
 \begin{gather}
-C(\alpha) = \frac{\Gamma(\hat{\alpha})}{\Gamma(\alpha_1) ... \Gamma(\alpha_K)} \\
+C(\boldsymbol \alpha) = \frac{\Gamma(\hat{\alpha})}{\Gamma(\alpha_1) ... \Gamma(\alpha_K)} \\
 \hat{\alpha} = \sum_{k=1}^{K} \alpha_k
 \end{gather}
 $$
-.
 
-The group parameters $\boldsymbol\mu$ and $\mathbf{T}$ are also treated as random variables with corresponding prior. Given that $p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T})$ has the form of a multivariate normal distribution with diagonal precision matrix, its conjugate prior takes the form of the product of independent Gaussian-Gamma distributions:
+where $\Gamma(\cdot)$ is the gamma function.
+
+The group parameters $\boldsymbol\mu$ and $\mathbf{T}$ are also treated as random variables with corresponding prior. Given that $p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T})$ has the form of a multivariate normal distribution with diagonal precision matrix, its conjugate prior takes the form of the product of independent Gaussian-Gamma distributions. By defining $\mathbf T_k = \operatorname{diag}(\boldsymbol \tau_k)$ we can write this prior as:
 
 $$
 \begin{gather}
-p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \text{diag}(b \boldsymbol\tau_k)^{-1}) \mathcal{G}(\boldsymbol\tau_k \mid v, \mathbf s) \\
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \operatorname{diag}(b \boldsymbol\tau_k)^{-1}) \mathcal{G}(\boldsymbol\tau_k \mid v, \mathbf s) \\
 \mathcal{G}(\boldsymbol{\tau}_k \mid v, \mathbf s) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid v, s)
 \end{gather}
 $$
@@ -81,6 +82,9 @@ p(\mathbf{m})
 $$
 .
 
+
+## Inference
+
 We want to compute $p(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m} \mid \mathbf{X})$. However, because this is intractable for our probabilistic model, we will employ an approximation to this posterior:
 
 $$
@@ -94,16 +98,16 @@ $$
 q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})
 $$
 
-The posterior $q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})$ can be further factorized into terms that only depend on $\mathbf{m}$ and terms that only depend on $\boldsymbol \mu$ and $\boldsymbol \tau$:
+The posterior $q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})$ can be further factorized into terms that only depend that only depend on $\boldsymbol \mu$ and $\boldsymbol \tau$ and terms that only depend on $\mathbf{m}$:
 
 $$
-q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{m})q(\boldsymbol{\mu}, \boldsymbol{\tau})
+q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\boldsymbol{\mu}, \boldsymbol{\tau})q(\mathbf{m})
 $$
 
 Hence the approximate posterior can be factorized in three components:
 
 $$
-q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\mathbf{m})q(\boldsymbol{\mu}, \boldsymbol{\tau})
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau})q(\mathbf{m})
 $$
 
 which are given by (see {cite}`Piray2019` for derivation details):
@@ -111,10 +115,17 @@ which are given by (see {cite}`Piray2019` for derivation details):
 $$
 \begin{align*}
 q(\mathbf H, \mathbf Z) &= \prod_k \prod_n r_{kn}^{z_{kn}} \mathcal{N}(\mathbf h_{kn} | \boldsymbol \theta_{kn}, \mathbf A_{kn}^{-1})^{z_{kn}} \\
-q(\mathbf m) &= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha}) \\
-q(\boldsymbol \mu_k, \boldsymbol \tau_k) &= \mathcal{N}(\boldsymbol \mu_k | \mathbf{a}_k, \text{diag}(\beta_k \boldsymbol \tau_k)^{-1}) \mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k),
+q(\boldsymbol \mu, \boldsymbol \tau) &= \prod_k \mathcal{N}(\boldsymbol \mu_k | \mathbf{a}_k, \text{diag}(\beta_k \boldsymbol \tau_k)^{-1}) \mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k) \\
+q(\mathbf m) &= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha})
 \end{align*}
 $$
+
+where:
+- $0 \leq r_{kn} \leq 1$ is the responsibility of model $k$ for subject $n$
+- $\boldsymbol \theta_{kn}$ is the mean and $\mathbf A_{kn}$ the precision, respectively, of subject level Gaussian distribution of parameter value estimates
+- $\nu_k$ and $\beta_k$ are scalars
+- $\boldsymbol \tau_k$ and $\boldsymbol \sigma_k$ are vectors of length $D_k$
+- $\mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid \nu_{k}, \sigma_{ki})$
 
 ## Algorithm
 After initialization, the HBI algorithm iterates over four main steps until convergence:
@@ -129,7 +140,7 @@ After initialization, the HBI algorithm iterates over four main steps until conv
 
 ##### 0.1 Initialize variables
 - Initialize $\theta_{kn}$ and $A_{kn}$ by fitting all models separately to all subjecs with some initial prior (see NHI; `cbm_lap` for implementation details).
-- Initilialize responsibilities $r_{kn}$ for all subjects and models (see `cbm_hbi_init` for implementation details). The default procedure is to set all $r_{kn} = 1$, i.e. as if $z_{kn} = 1$ for all $z_{kn}$. Alternatively, it is also possible to use a variational approach to estimating the posterior belief $q(m_i = k \mid y_i)$ that model $k$ generated the data for the $i$th subject (see option `'cluster_r'` in `cbm_hbi_config` and `init_cluster_r` for implementation details).
+- Initilialize responsibilities $r_{kn}$ for all subjects and models (see `cbm_hbi_init` for implementation details). The default procedure is to set all $r_{kn} = 1$, i.e. as if $z_{kn} = 1$ for all $z_{kn}$. Alternatively, it is also possible to use a variational approach to estimating the posterior belief $q(m_i = k \mid \mathbf x_i)$ that model $k$ generated the data for the $i$th subject (see option `'cluster_r'` in `cbm_hbi_config` and `init_cluster_r` for implementation details).
 
 ##### 0.2 Set hyperparameters
 (See `cbm_hbi_init` for implementation details)
@@ -181,7 +192,7 @@ $$
 $$
 
 $$
-\boldsymbol{\sigma}_k = \mathbf{s} + \frac{1}{2} \operatorname*{diag} \left(\bar{N}_k \bar{\mathbf{V}}_k + \frac{b \bar{N}_k}{b + \bar{N}_k} (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_0) (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_0^\top)\right)
+\boldsymbol{\sigma}_k = \mathbf{s} + \frac{1}{2} \operatorname{diag} \left(\bar{N}_k \bar{\mathbf{V}}_k + \frac{b \bar{N}_k}{b + \bar{N}_k} (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_{0k}) (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_{0k}^\top)\right)
 $$
 
 $$
@@ -190,7 +201,7 @@ $$
 
 
 $$
-\alpha_k = \alpha_0 + \bar{N}_k
+\alpha_k = \alpha_{0k} + \bar{N}_k
 $$
 
 #### 3. Update parameters of the posterior over each individual's parameters
@@ -212,7 +223,7 @@ $$
 Using the Laplace approximation (see above) we can compute the parameters of the approximation as in NHI:
 
 $$
-\boldsymbol{\theta}_{kn} = \operatorname*{arg\,max}_{\mathbf{h}} \ell_{kn}(\mathbf{h})
+\boldsymbol{\theta}_{kn} = \operatorname*{arg\,max}_{\mathbf{h}} \ln \ell_{kn}(\mathbf{h})
 $$
 
 $$
@@ -232,16 +243,16 @@ $$
 with
 
 $$
-\ln \rho_{kn} = \ln \ell_{kn} + \frac{1}{2} D_k \ln 2\pi - \frac{1}{2} \ln |\mathbf{A}_{kn}| + \lambda_k + \mathbb{E}[\ln m_k]
+\ln \rho_{kn} = \ln f_{kn} + \frac{1}{2} D_k \ln 2\pi - \frac{1}{2} \ln |\mathbf{A}_{kn}| + \lambda_k + \mathbb{E}[\ln m_k]
 $$
 $$
-\lambda_k = \frac{D_k}{2} \left( \Psi(\nu_k) - \log \nu_k - \frac{1}{\beta_k} \right)
+\lambda_k = \frac{D_k}{2} \left( \Psi(\nu_k) - \ln \nu_k - \frac{1}{\beta_k} \right)
 $$
 
-(by the properties of the Dirichlet distribution)
+By the properties of the Dirichlet distribution:
 
 $$
-\mathbb{E}[\log m_k] = \Psi(\alpha_k) - \Psi\left(\sum_{k=1}^K \alpha_k \right)
+\mathbb{E}[\ln m_k] = \Psi(\alpha_k) - \Psi\left(\sum_{k=1}^K \alpha_k \right)
 $$
 
 where $\Psi$ is the digamma function, the logarithmic derivative of the gamma function:
@@ -266,6 +277,105 @@ $$
 $$
 
 If $\hat d < \text{tolx}$ stop iteration, otherwise go to 1. Default value of covergence criterium is $\text{tolx}=0.01$. See `tolx` in `cbm_hbi_config`. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to `50` iterations (see `maxiter` in `cbm_hbi_config`).
+
+### Dependency graph
+
+```mermaid
+graph TD
+    qHZmutaum("$$q(H,Z,\mu,\tau,m)$$")
+    qmutau("$$q(\mu,\tau)$$")
+    qm("$$q(m)$$")
+    qHZ("$$q(H,Z)$$")
+
+    qm --> qHZmutaum
+    qmutau --> qHZmutaum
+    qHZ --> qHZmutaum
+
+    thetabark("$$\vec{\bar{\theta}_k}$$")
+    Vbark("$$\bar{V}_k$$")
+    Nbark("$$\bar{N}_k$$")
+    rkn("$$r_{kn}$$")
+    thetakn("$$\vec{\theta_{kn}}$$")
+    Akn("$$A_{kn}$$")
+
+    thetakn --> thetabark
+    rkn --> thetabark
+    Nbark --> thetabark
+
+    rkn --> Nbark
+
+    Akn --> Vbark
+    thetakn --> Vbark
+    thetabark --> Vbark
+    rkn --> Vbark
+    Nbark --> Vbark
+
+    ak("$$\vec{a_k}$$")
+    a0k(["$$\vec{a_{0k}}$$"])
+    b([$$b$$])
+    v([$$v$$])
+    betak($$\beta_k$$)
+    sigmak("$$\vec{\sigma_k}$$")
+    s(["$$\vec{s}$$"])
+    nuk("$$\nu_k$$")
+    alphak("$$\alpha_k$$")
+
+    Nbark --> ak
+    b --> ak
+    thetabark --> ak
+    a0k --> ak
+
+    b --> betak
+    Nbark --> betak
+
+    a0k --> sigmak
+    thetabark --> sigmak
+    b --> sigmak
+    Nbark --> sigmak
+    Vbark --> sigmak
+    s --> sigmak
+
+    v --> nuk
+    Nbark --> nuk
+
+    alpha0(["$$\vec{\alpha_0}$$"]) --> alphak
+    Nbark --> alphak
+
+    lknh("$$\ell_{kn}(\vec{h})$$")
+
+    ak --> lknh
+    sigmak --> lknh
+    nuk --> lknh
+    
+    lknh --> thetakn
+
+    thetakn --> Akn
+    lknh --> Akn
+
+    rhokn("$$\rho_{kn}$$")
+
+    rhokn --> rkn
+
+    lknh --> rhokn
+    thetakn --> rhokn
+    Akn --> rhokn
+
+    nuk --> rhokn
+    betak --> rhokn
+    alphak --> rhokn
+
+    alphak --> qm
+    
+    nuk --> qmutau
+    sigmak --> qmutau
+    ak --> qmutau
+    betak --> qmutau
+
+    thetakn --> qHZ
+    Akn --> qHZ
+    rkn --> qHZ
+```
+
 
 **References**
 ```{eval-rst}

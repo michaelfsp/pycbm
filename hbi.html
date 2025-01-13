@@ -49,11 +49,19 @@
     <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
     <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs";
+window.addEventListener("load", () => mermaid.run());
+</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'hbi';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Differences from original MATLAB CBM" href="different_from_matlab.html" />
-    <link rel="prev" title="Welcome to pyCBM’s documentation!" href="index.html" />
+    <link rel="prev" title="Background" href="background.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -151,6 +159,7 @@
     <div class="bd-toc-item navbar-nav active">
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">HBI algorithm</a></li>
 <li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -291,7 +300,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model">Model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-probabilistic-model">The probabilistic model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference">Inference</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#steps">Steps</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize">0. Initialize</a><ul class="nav section-nav flex-column">
@@ -306,6 +316,7 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-graph">Dependency graph</a></li>
 </ul>
 </li>
 </ul>
@@ -321,8 +332,8 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="hbi-algorithm">
 <h1>HBI algorithm<a class="headerlink" href="#hbi-algorithm" title="Link to this heading">#</a></h1>
-<section id="model">
-<h2>Model<a class="headerlink" href="#model" title="Link to this heading">#</a></h2>
+<section id="the-probabilistic-model">
+<h2>The probabilistic model<a class="headerlink" href="#the-probabilistic-model" title="Link to this heading">#</a></h2>
 <p>Starting from an observed dataset <span class="math notranslate nohighlight">\(\mathbf X = \{ \mathbf x_1, ..., \mathbf x_N\}\)</span> composed of <span class="math notranslate nohighlight">\(N\)</span> subject datasets we consider a model space of <span class="math notranslate nohighlight">\(K\)</span> candidate models <span class="math notranslate nohighlight">\(M_1, ..., M_K\)</span>. The prior probability of each model in the population is <span class="math notranslate nohighlight">\(\mathbf m = \{m_1,...,m_K\}\)</span>.</p>
 <p>For each dataset <span class="math notranslate nohighlight">\(\mathbf x_n\)</span> we assume there is a latent variable <span class="math notranslate nohighlight">\(\mathbf z_n\)</span> which is a one-hot vector of length <span class="math notranslate nohighlight">\(K\)</span>:</p>
 <div class="math notranslate nohighlight">
@@ -359,22 +370,22 @@ p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T}) = \prod_k \prod_n \m
 <p>We use a Dirichlet distribution, the conjugate prior of the multinomial distribution, as the prior over model frequencies <span class="math notranslate nohighlight">\(\mathbf m\)</span>:</p>
 <div class="math notranslate nohighlight">
 \[
-p(\mathbf{m}) = \text{Dir}(\mathbf{m} | \boldsymbol{\alpha}) = C(\boldsymbol{\alpha}) \prod_{k=1}^K m_k^{\alpha_{k} - 1}
+p(\mathbf{m}) = \text{Dir}(\mathbf{m} | \boldsymbol{\alpha_0}) = C(\boldsymbol{\alpha_0}) \prod_{k=1}^K m_k^{\alpha_{0k} - 1}
 \]</div>
-<p>where <span class="math notranslate nohighlight">\(\boldsymbol \alpha\)</span> is the vector form of the Dirichlet concentration parameters, subject to the constraint <span class="math notranslate nohighlight">\(\alpha_{k} &gt; 0\)</span>, and <span class="math notranslate nohighlight">\(C(\boldsymbol\alpha)\)</span> is the Dirichlet normalization factor. These are both standard parametrizations of the Dirichlet distribution <span id="id1">[<a class="reference internal" href="#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol \alpha_0\)</span> is the vector form of the Dirichlet concentration parameters, subject to the constraint <span class="math notranslate nohighlight">\(\alpha_{0k} &gt; 0\)</span>, and <span class="math notranslate nohighlight">\(C(\cdot)\)</span> is the function yielding the Dirichlet normalization factor. These are both standard parametrizations of the Dirichlet distribution <span id="id1">[<a class="reference internal" href="#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{gather}
-C(\alpha) = \frac{\Gamma(\hat{\alpha})}{\Gamma(\alpha_1) ... \Gamma(\alpha_K)} \\
+C(\boldsymbol \alpha) = \frac{\Gamma(\hat{\alpha})}{\Gamma(\alpha_1) ... \Gamma(\alpha_K)} \\
 \hat{\alpha} = \sum_{k=1}^{K} \alpha_k
 \end{gather}
 \end{split}\]</div>
-<p>.</p>
-<p>The group parameters <span class="math notranslate nohighlight">\(\boldsymbol\mu\)</span> and <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> are also treated as random variables with corresponding prior. Given that <span class="math notranslate nohighlight">\(p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T})\)</span> has the form of a multivariate normal distribution with diagonal precision matrix, its conjugate prior takes the form of the product of independent Gaussian-Gamma distributions:</p>
+<p>where <span class="math notranslate nohighlight">\(\Gamma(\cdot)\)</span> is the gamma function.</p>
+<p>The group parameters <span class="math notranslate nohighlight">\(\boldsymbol\mu\)</span> and <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> are also treated as random variables with corresponding prior. Given that <span class="math notranslate nohighlight">\(p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T})\)</span> has the form of a multivariate normal distribution with diagonal precision matrix, its conjugate prior takes the form of the product of independent Gaussian-Gamma distributions. By defining <span class="math notranslate nohighlight">\(\mathbf T_k = \operatorname{diag}(\boldsymbol \tau_k)\)</span> we can write this prior as:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{gather}
-p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \text{diag}(b \boldsymbol\tau_k)^{-1}) \mathcal{G}(\boldsymbol\tau_k \mid v, \mathbf s) \\
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \operatorname{diag}(b \boldsymbol\tau_k)^{-1}) \mathcal{G}(\boldsymbol\tau_k \mid v, \mathbf s) \\
 \mathcal{G}(\boldsymbol{\tau}_k \mid v, \mathbf s) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid v, s)
 \end{gather}
 \end{split}\]</div>
@@ -391,6 +402,9 @@ p(\boldsymbol{\tau})
 p(\mathbf{m})
 \]</div>
 <p>.</p>
+</section>
+<section id="inference">
+<h2>Inference<a class="headerlink" href="#inference" title="Link to this heading">#</a></h2>
 <p>We want to compute <span class="math notranslate nohighlight">\(p(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m} \mid \mathbf{X})\)</span>. However, because this is intractable for our probabilistic model, we will employ an approximation to this posterior:</p>
 <div class="math notranslate nohighlight">
 \[
@@ -402,25 +416,33 @@ p(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m} \mid \
 \[
 q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})
 \]</div>
-<p>The posterior <span class="math notranslate nohighlight">\(q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})\)</span> can be further factorized into terms that only depend on <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> and terms that only depend on <span class="math notranslate nohighlight">\(\boldsymbol \mu\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol \tau\)</span>:</p>
+<p>The posterior <span class="math notranslate nohighlight">\(q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})\)</span> can be further factorized into terms that only depend that only depend on <span class="math notranslate nohighlight">\(\boldsymbol \mu\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol \tau\)</span> and terms that only depend on <span class="math notranslate nohighlight">\(\mathbf{m}\)</span>:</p>
 <div class="math notranslate nohighlight">
 \[
-q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{m})q(\boldsymbol{\mu}, \boldsymbol{\tau})
+q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\boldsymbol{\mu}, \boldsymbol{\tau})q(\mathbf{m})
 \]</div>
 <p>Hence the approximate posterior can be factorized in three components:</p>
 <div class="math notranslate nohighlight">
 \[
-q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\mathbf{m})q(\boldsymbol{\mu}, \boldsymbol{\tau})
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau})q(\mathbf{m})
 \]</div>
 <p>which are given by (see <span id="id2">[<a class="reference internal" href="#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> for derivation details):</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{align*}
 q(\mathbf H, \mathbf Z) &amp;= \prod_k \prod_n r_{kn}^{z_{kn}} \mathcal{N}(\mathbf h_{kn} | \boldsymbol \theta_{kn}, \mathbf A_{kn}^{-1})^{z_{kn}} \\
-q(\mathbf m) &amp;= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha}) \\
-q(\boldsymbol \mu_k, \boldsymbol \tau_k) &amp;= \mathcal{N}(\boldsymbol \mu_k | \mathbf{a}_k, \text{diag}(\beta_k \boldsymbol \tau_k)^{-1}) \mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k),
+q(\boldsymbol \mu, \boldsymbol \tau) &amp;= \prod_k \mathcal{N}(\boldsymbol \mu_k | \mathbf{a}_k, \text{diag}(\beta_k \boldsymbol \tau_k)^{-1}) \mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k) \\
+q(\mathbf m) &amp;= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha})
 \end{align*}
 \end{split}\]</div>
+<p>where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(0 \leq r_{kn} \leq 1\)</span> is the responsibility of model <span class="math notranslate nohighlight">\(k\)</span> for subject <span class="math notranslate nohighlight">\(n\)</span></p></li>
+<li><p><span class="math notranslate nohighlight">\(\boldsymbol \theta_{kn}\)</span> is the mean and <span class="math notranslate nohighlight">\(\mathbf A_{kn}\)</span> the precision, respectively, of subject level Gaussian distribution of parameter value estimates</p></li>
+<li><p><span class="math notranslate nohighlight">\(\nu_k\)</span> and <span class="math notranslate nohighlight">\(\beta_k\)</span> are scalars</p></li>
+<li><p><span class="math notranslate nohighlight">\(\boldsymbol \tau_k\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol \sigma_k\)</span> are vectors of length <span class="math notranslate nohighlight">\(D_k\)</span></p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid \nu_{k}, \sigma_{ki})\)</span></p></li>
+</ul>
 </section>
 <section id="algorithm">
 <h2>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading">#</a></h2>
@@ -439,7 +461,7 @@ q(\boldsymbol \mu_k, \boldsymbol \tau_k) &amp;= \mathcal{N}(\boldsymbol \mu_k | 
 <h5>0.1 Initialize variables<a class="headerlink" href="#initialize-variables" title="Link to this heading">#</a></h5>
 <ul class="simple">
 <li><p>Initialize <span class="math notranslate nohighlight">\(\theta_{kn}\)</span> and <span class="math notranslate nohighlight">\(A_{kn}\)</span> by fitting all models separately to all subjecs with some initial prior (see NHI; <code class="docutils literal notranslate"><span class="pre">cbm_lap</span></code> for implementation details).</p></li>
-<li><p>Initilialize responsibilities <span class="math notranslate nohighlight">\(r_{kn}\)</span> for all subjects and models (see <code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code> for implementation details). The default procedure is to set all <span class="math notranslate nohighlight">\(r_{kn} = 1\)</span>, i.e. as if <span class="math notranslate nohighlight">\(z_{kn} = 1\)</span> for all <span class="math notranslate nohighlight">\(z_{kn}\)</span>. Alternatively, it is also possible to use a variational approach to estimating the posterior belief <span class="math notranslate nohighlight">\(q(m_i = k \mid y_i)\)</span> that model <span class="math notranslate nohighlight">\(k\)</span> generated the data for the <span class="math notranslate nohighlight">\(i\)</span>th subject (see option <code class="docutils literal notranslate"><span class="pre">'cluster_r'</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code> and <code class="docutils literal notranslate"><span class="pre">init_cluster_r</span></code> for implementation details).</p></li>
+<li><p>Initilialize responsibilities <span class="math notranslate nohighlight">\(r_{kn}\)</span> for all subjects and models (see <code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code> for implementation details). The default procedure is to set all <span class="math notranslate nohighlight">\(r_{kn} = 1\)</span>, i.e. as if <span class="math notranslate nohighlight">\(z_{kn} = 1\)</span> for all <span class="math notranslate nohighlight">\(z_{kn}\)</span>. Alternatively, it is also possible to use a variational approach to estimating the posterior belief <span class="math notranslate nohighlight">\(q(m_i = k \mid \mathbf x_i)\)</span> that model <span class="math notranslate nohighlight">\(k\)</span> generated the data for the <span class="math notranslate nohighlight">\(i\)</span>th subject (see option <code class="docutils literal notranslate"><span class="pre">'cluster_r'</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code> and <code class="docutils literal notranslate"><span class="pre">init_cluster_r</span></code> for implementation details).</p></li>
 </ul>
 </section>
 <section id="set-hyperparameters">
@@ -499,7 +521,7 @@ q(\boldsymbol \mu_k, \boldsymbol \tau_k) &amp;= \mathcal{N}(\boldsymbol \mu_k | 
 \]</div>
 <div class="math notranslate nohighlight">
 \[
-\boldsymbol{\sigma}_k = \mathbf{s} + \frac{1}{2} \operatorname*{diag} \left(\bar{N}_k \bar{\mathbf{V}}_k + \frac{b \bar{N}_k}{b + \bar{N}_k} (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_0) (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_0^\top)\right)
+\boldsymbol{\sigma}_k = \mathbf{s} + \frac{1}{2} \operatorname{diag} \left(\bar{N}_k \bar{\mathbf{V}}_k + \frac{b \bar{N}_k}{b + \bar{N}_k} (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_{0k}) (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_{0k}^\top)\right)
 \]</div>
 <div class="math notranslate nohighlight">
 \[
@@ -507,7 +529,7 @@ q(\boldsymbol \mu_k, \boldsymbol \tau_k) &amp;= \mathcal{N}(\boldsymbol \mu_k | 
 \]</div>
 <div class="math notranslate nohighlight">
 \[
-\alpha_k = \alpha_0 + \bar{N}_k
+\alpha_k = \alpha_{0k} + \bar{N}_k
 \]</div>
 </section>
 <section id="update-parameters-of-the-posterior-over-each-individual-s-parameters">
@@ -526,7 +548,7 @@ q(\boldsymbol \mu_k, \boldsymbol \tau_k) &amp;= \mathcal{N}(\boldsymbol \mu_k | 
 <p>Using the Laplace approximation (see above) we can compute the parameters of the approximation as in NHI:</p>
 <div class="math notranslate nohighlight">
 \[
-\boldsymbol{\theta}_{kn} = \operatorname*{arg\,max}_{\mathbf{h}} \ell_{kn}(\mathbf{h})
+\boldsymbol{\theta}_{kn} = \operatorname*{arg\,max}_{\mathbf{h}} \ln \ell_{kn}(\mathbf{h})
 \]</div>
 <div class="math notranslate nohighlight">
 \[
@@ -546,16 +568,16 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 <p>with</p>
 <div class="math notranslate nohighlight">
 \[
-\ln \rho_{kn} = \ln \ell_{kn} + \frac{1}{2} D_k \ln 2\pi - \frac{1}{2} \ln |\mathbf{A}_{kn}| + \lambda_k + \mathbb{E}[\ln m_k]
+\ln \rho_{kn} = \ln f_{kn} + \frac{1}{2} D_k \ln 2\pi - \frac{1}{2} \ln |\mathbf{A}_{kn}| + \lambda_k + \mathbb{E}[\ln m_k]
 \]</div>
 <div class="math notranslate nohighlight">
 \[
-\lambda_k = \frac{D_k}{2} \left( \Psi(\nu_k) - \log \nu_k - \frac{1}{\beta_k} \right)
+\lambda_k = \frac{D_k}{2} \left( \Psi(\nu_k) - \ln \nu_k - \frac{1}{\beta_k} \right)
 \]</div>
-<p>(by the properties of the Dirichlet distribution)</p>
+<p>By the properties of the Dirichlet distribution:</p>
 <div class="math notranslate nohighlight">
 \[
-\mathbb{E}[\log m_k] = \Psi(\alpha_k) - \Psi\left(\sum_{k=1}^K \alpha_k \right)
+\mathbb{E}[\ln m_k] = \Psi(\alpha_k) - \Psi\left(\sum_{k=1}^K \alpha_k \right)
 \]</div>
 <p>where <span class="math notranslate nohighlight">\(\Psi\)</span> is the digamma function, the logarithmic derivative of the gamma function:</p>
 <div class="math notranslate nohighlight">
@@ -577,7 +599,105 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 \hat{\theta}_{ki}^j = \frac{\overline{\theta}_{ki}}{\sqrt{\overline{V}_{ki}}}
 \]</div>
 <p>If <span class="math notranslate nohighlight">\(\hat d &lt; \text{tolx}\)</span> stop iteration, otherwise go to 1. Default value of covergence criterium is <span class="math notranslate nohighlight">\(\text{tolx}=0.01\)</span>. See <code class="docutils literal notranslate"><span class="pre">tolx</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to <code class="docutils literal notranslate"><span class="pre">50</span></code> iterations (see <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>).</p>
-<p><strong>References</strong></p>
+</section>
+</section>
+<section id="dependency-graph">
+<h3>Dependency graph<a class="headerlink" href="#dependency-graph" title="Link to this heading">#</a></h3>
+<pre  class="mermaid">
+        graph TD
+    qHZmutaum(&quot;$$q(H,Z,\mu,\tau,m)$$&quot;)
+    qmutau(&quot;$$q(\mu,\tau)$$&quot;)
+    qm(&quot;$$q(m)$$&quot;)
+    qHZ(&quot;$$q(H,Z)$$&quot;)
+
+    qm --&gt; qHZmutaum
+    qmutau --&gt; qHZmutaum
+    qHZ --&gt; qHZmutaum
+
+    thetabark(&quot;$$\vec{\bar{\theta}_k}$$&quot;)
+    Vbark(&quot;$$\bar{V}_k$$&quot;)
+    Nbark(&quot;$$\bar{N}_k$$&quot;)
+    rkn(&quot;$$r_{kn}$$&quot;)
+    thetakn(&quot;$$\vec{\theta_{kn}}$$&quot;)
+    Akn(&quot;$$A_{kn}$$&quot;)
+
+    thetakn --&gt; thetabark
+    rkn --&gt; thetabark
+    Nbark --&gt; thetabark
+
+    rkn --&gt; Nbark
+
+    Akn --&gt; Vbark
+    thetakn --&gt; Vbark
+    thetabark --&gt; Vbark
+    rkn --&gt; Vbark
+    Nbark --&gt; Vbark
+
+    ak(&quot;$$\vec{a_k}$$&quot;)
+    a0k([&quot;$$\vec{a_{0k}}$$&quot;])
+    b([$$b$$])
+    v([$$v$$])
+    betak($$\beta_k$$)
+    sigmak(&quot;$$\vec{\sigma_k}$$&quot;)
+    s([&quot;$$\vec{s}$$&quot;])
+    nuk(&quot;$$\nu_k$$&quot;)
+    alphak(&quot;$$\alpha_k$$&quot;)
+
+    Nbark --&gt; ak
+    b --&gt; ak
+    thetabark --&gt; ak
+    a0k --&gt; ak
+
+    b --&gt; betak
+    Nbark --&gt; betak
+
+    a0k --&gt; sigmak
+    thetabark --&gt; sigmak
+    b --&gt; sigmak
+    Nbark --&gt; sigmak
+    Vbark --&gt; sigmak
+    s --&gt; sigmak
+
+    v --&gt; nuk
+    Nbark --&gt; nuk
+
+    alpha0([&quot;$$\vec{\alpha_0}$$&quot;]) --&gt; alphak
+    Nbark --&gt; alphak
+
+    lknh(&quot;$$\ell_{kn}(\vec{h})$$&quot;)
+
+    ak --&gt; lknh
+    sigmak --&gt; lknh
+    nuk --&gt; lknh
+    
+    lknh --&gt; thetakn
+
+    thetakn --&gt; Akn
+    lknh --&gt; Akn
+
+    rhokn(&quot;$$\rho_{kn}$$&quot;)
+
+    rhokn --&gt; rkn
+
+    lknh --&gt; rhokn
+    thetakn --&gt; rhokn
+    Akn --&gt; rhokn
+
+    nuk --&gt; rhokn
+    betak --&gt; rhokn
+    alphak --&gt; rhokn
+
+    alphak --&gt; qm
+    
+    nuk --&gt; qmutau
+    sigmak --&gt; qmutau
+    ak --&gt; qmutau
+    betak --&gt; qmutau
+
+    thetakn --&gt; qHZ
+    Akn --&gt; qHZ
+    rkn --&gt; qHZ
+    </pre><p><strong>References</strong></p>
 <div class="docutils container" id="id1">
 <div role="list" class="citation-list">
 <div class="citation" id="id3" role="doc-biblioentry">
@@ -590,7 +710,6 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 </div>
 </div>
 </div>
-</section>
 </section>
 </section>
 </section>
@@ -607,12 +726,12 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="index.html"
+       href="background.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Welcome to pyCBM’s documentation!</p>
+        <p class="prev-next-title">Background</p>
       </div>
     </a>
     <a class="right-next"
@@ -641,7 +760,8 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model">Model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-probabilistic-model">The probabilistic model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference">Inference</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#steps">Steps</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize">0. Initialize</a><ul class="nav section-nav flex-column">
@@ -656,6 +776,7 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-graph">Dependency graph</a></li>
 </ul>
 </li>
 </ul>
