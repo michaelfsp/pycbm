@@ -47,21 +47,20 @@
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script type="text/x-mathjax-config">MathJax.Hub.Config({"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]]}})</script>
     <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"></script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs"></script>
-    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
     <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
     <script type="module">
-import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs";
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
 window.addEventListener("load", () => mermaid.run());
 </script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'hbi';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Differences from original MATLAB CBM" href="different_from_matlab.html" />
-    <link rel="prev" title="Background" href="background.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -113,6 +112,8 @@ window.addEventListener("load", () => mermaid.run());
       
       
       
+        
+      
       <dialog id="pst-primary-sidebar-modal"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
@@ -158,9 +159,10 @@ window.addEventListener("load", () => mermaid.run());
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
-<ul class="current nav bd-sidenav">
+<ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">HBI algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_algorithm.html">HBI algorithm</a></li>
 <li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -344,7 +346,7 @@ z_{kn} =
 0 &amp; \text{otherwise.}
 \end{cases}
 \end{split}\]</div>
-<p>Therefore, the probability of the latent variable <span class="math notranslate nohighlight">\(\mathbf Z\)</span> across all subjects, <span class="math notranslate nohighlight">\(\mathbf Z = \{ \mathbf z_1, ...,\mathbf z_N \}\)</span> is assumed to have a multinomial distribution:</p>
+<p>Therefore, the probability of the latent variable <span class="math notranslate nohighlight">\(\mathbf Z\)</span> across all subjects, <span class="math notranslate nohighlight">\(\mathbf Z = \{ \mathbf z_1, ...,\mathbf z_N \}\)</span> is assumed to have a multinomial distribution for single observations, also known as a categorical distribution or multinoulli distribution:</p>
 <div class="math notranslate nohighlight">
 \[
 p(\mathbf{Z} | \mathbf{m}) = \prod_n \prod_k m_k^{z_{kn}}
@@ -372,7 +374,7 @@ p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T}) = \prod_k \prod_n \m
 \[
 p(\mathbf{m}) = \text{Dir}(\mathbf{m} | \boldsymbol{\alpha_0}) = C(\boldsymbol{\alpha_0}) \prod_{k=1}^K m_k^{\alpha_{0k} - 1}
 \]</div>
-<p>where <span class="math notranslate nohighlight">\(\boldsymbol \alpha_0\)</span> is the vector form of the Dirichlet concentration parameters, subject to the constraint <span class="math notranslate nohighlight">\(\alpha_{0k} &gt; 0\)</span>, and <span class="math notranslate nohighlight">\(C(\cdot)\)</span> is the function yielding the Dirichlet normalization factor. These are both standard parametrizations of the Dirichlet distribution <span id="id1">[<a class="reference internal" href="#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
+<p>where <span class="math notranslate nohighlight">\(\boldsymbol \alpha_0\)</span> is the vector form of the Dirichlet concentration parameters, subject to the constraint <span class="math notranslate nohighlight">\(\alpha_{0k} &gt; 0\)</span>, and <span class="math notranslate nohighlight">\(C(\cdot)\)</span> is the function yielding the Dirichlet normalization factor. These are both standard parametrizations of the Dirichlet distribution <span id="id1">[<a class="reference internal" href="hbi_model.html#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{gather}
@@ -426,7 +428,7 @@ q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\boldsymbol{\mu}, \boldsy
 \[
 q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau})q(\mathbf{m})
 \]</div>
-<p>which are given by (see <span id="id2">[<a class="reference internal" href="#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> for derivation details):</p>
+<p>which are given by (see <span id="id2">[<a class="reference internal" href="hbi_algorithm.html#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> for derivation details):</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{align*}
@@ -605,6 +607,8 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 <h3>Dependency graph<a class="headerlink" href="#dependency-graph" title="Link to this heading">#</a></h3>
 <pre  class="mermaid">
         graph TD
+
+    %%{init: {&quot;flowchart&quot;: {&quot;defaultRenderer&quot;: &quot;elk&quot;}, &quot;themeVariables&quot;: {&quot;fontSize&quot;: &quot;20px&quot;}} }%%
     qHZmutaum(&quot;$$q(H,Z,\mu,\tau,m)$$&quot;)
     qmutau(&quot;$$q(\mu,\tau)$$&quot;)
     qm(&quot;$$q(m)$$&quot;)
@@ -725,24 +729,6 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
                 <footer class="prev-next-footer d-print-none">
                   
 <div class="prev-next-area">
-    <a class="left-prev"
-       href="background.html"
-       title="previous page">
-      <i class="fa-solid fa-angle-left"></i>
-      <div class="prev-next-info">
-        <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Background</p>
-      </div>
-    </a>
-    <a class="right-next"
-       href="different_from_matlab.html"
-       title="next page">
-      <div class="prev-next-info">
-        <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Differences from original MATLAB CBM</p>
-      </div>
-      <i class="fa-solid fa-angle-right"></i>
-    </a>
 </div>
                 </footer>
               

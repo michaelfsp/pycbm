@@ -51,7 +51,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="API Reference" href="autoapi/index.html" />
-    <link rel="prev" title="HBI algorithm" href="hbi.html" />
+    <link rel="prev" title="HBI algorithm" href="hbi_algorithm.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -150,7 +150,8 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hbi.html">HBI algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_algorithm.html">HBI algorithm</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Differences from original MATLAB CBM</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -312,8 +313,7 @@
 <h2>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h2>
 <p>Some subtle differences exist between the original MATLAB implementation of HBI <a class="reference external" href="https://github.com/payampiray/cbm"></a> and pyCBM:</p>
 <ul class="simple">
-<li><p>number of inits displayed is the total number of inits?</p></li>
-<li></li>
+<li><p>number of inits printed on the interpreter during <code class="docutils literal notranslate"><span class="pre">cbm_lap</span></code> is the total number of inits and not just the number of random initializations. Because cbm_lap always runs on initialization with $x_0 = \bar\boldsymbol\theta_k</p></li>
 </ul>
 </section>
 </section>
@@ -330,7 +330,7 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="hbi.html"
+       href="hbi_algorithm.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">

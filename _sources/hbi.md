@@ -13,7 +13,7 @@ z_{kn} =
 \end{cases}
 $$
 
-Therefore, the probability of the latent variable $\mathbf Z$ across all subjects, $\mathbf Z = \{ \mathbf z_1, ...,\mathbf z_N \}$ is assumed to have a multinomial distribution:
+Therefore, the probability of the latent variable $\mathbf Z$ across all subjects, $\mathbf Z = \{ \mathbf z_1, ...,\mathbf z_N \}$ is assumed to have a multinomial distribution for single observations, also known as a categorical distribution or multinoulli distribution:
 
 $$
 p(\mathbf{Z} | \mathbf{m}) = \prod_n \prod_k m_k^{z_{kn}}
@@ -282,6 +282,8 @@ If $\hat d < \text{tolx}$ stop iteration, otherwise go to 1. Default value of co
 
 ```mermaid
 graph TD
+
+    %%{init: {"flowchart": {"defaultRenderer": "elk"}, "themeVariables": {"fontSize": "20px"}} }%%
     qHZmutaum("$$q(H,Z,\mu,\tau,m)$$")
     qmutau("$$q(\mu,\tau)$$")
     qm("$$q(m)$$")

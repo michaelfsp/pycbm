@@ -47,12 +47,13 @@
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script type="text/x-mathjax-config">MathJax.Hub.Config({"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]]}})</script>
     <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'background';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="HBI algorithm" href="hbi.html" />
+    <link rel="next" title="HBI probabilistic model" href="hbi_model.html" />
     <link rel="prev" title="Welcome to pyCBM’s documentation!" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -152,7 +153,8 @@
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Background</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hbi.html">HBI algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_algorithm.html">HBI algorithm</a></li>
 <li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -321,7 +323,7 @@
 \[
 p(\mathbf{z}) = f(\mathbf{z})/Z
 \]</div>
-<p>where <span class="math notranslate nohighlight">\(Z\)</span> is the normalization coefficient. The Laplace approximation aims to find a Gaussian approximation <span class="math notranslate nohighlight">\(q(\mathbf{z})\)</span> to <span class="math notranslate nohighlight">\(p(\mathbf{z})\)</span> <span id="id1">[<a class="reference internal" href="hbi.html#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
+<p>where <span class="math notranslate nohighlight">\(Z\)</span> is the normalization coefficient. The Laplace approximation aims to find a Gaussian approximation <span class="math notranslate nohighlight">\(q(\mathbf{z})\)</span> to <span class="math notranslate nohighlight">\(p(\mathbf{z})\)</span> <span id="id1">[<a class="reference internal" href="hbi_model.html#id3" title="Christopher M. Bishop. Pattern Recognition and Machine Learning. Information Science and Statistics. Springer, New York, 2006. ISBN 978-0-387-31073-2.">Bis06</a>]</span>:</p>
 <div class="math notranslate nohighlight">
 \[
 q(\mathbf{z}) = \frac{\lvert \mathbf{A} \rvert ^ {1/2}}{(2 \pi)^{M/2}} \exp \left\{ - \frac{1}{2}(\mathbf{z} - \mathbf{z}_0)^\top \mathbf{A}(\mathbf{z} - \mathbf{z}_0) \right\} = \mathcal{N}(\mathbf{z} \mid \mathbf{z}_0, \mathbf{A}^{-1})
@@ -340,7 +342,7 @@ q(\mathbf{z}) = \frac{\lvert \mathbf{A} \rvert ^ {1/2}}{(2 \pi)^{M/2}} \exp \lef
 </section>
 <section id="non-hierarchical-inference-nhi">
 <h2>Non-hierarchical inference (NHI)<a class="headerlink" href="#non-hierarchical-inference-nhi" title="Link to this heading">#</a></h2>
-<p>Non-hierarchical inference NHI can be used for model fitting and comparison as an alternative to hierarchical methods like HBI but can also be used to initialize the HBI method (see below) <span id="id2">[<a class="reference internal" href="hbi.html#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span>. One can use NHI to estimate parameters for each subject independently according to some fixed prior. Assuming a Gaussian prior with <span class="math notranslate nohighlight">\(\mu_0\)</span> and <span class="math notranslate nohighlight">\(V_0\)</span> as prior mean and variance, the joint density of the data and parameters, or unnormalized posterior, is then:</p>
+<p>Non-hierarchical inference NHI can be used for model fitting and comparison as an alternative to hierarchical methods like HBI but can also be used to initialize the HBI method (see below) <span id="id2">[<a class="reference internal" href="hbi_algorithm.html#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span>. One can use NHI to estimate parameters for each subject independently according to some fixed prior. Assuming a Gaussian prior with <span class="math notranslate nohighlight">\(\mu_0\)</span> and <span class="math notranslate nohighlight">\(V_0\)</span> as prior mean and variance, the joint density of the data and parameters, or unnormalized posterior, is then:</p>
 <div class="math notranslate nohighlight">
 \[
 \ell_{kn}(\mathbf h) = p(x_n \mid M_k,\mathbf h) \mathcal{N}(\mathbf h \mid \mu_0,V_0)
@@ -377,7 +379,7 @@ L_{NHI}^{kn} = \ln \ell_{kn}(\boldsymbol{\theta}_{kn}) + \frac{1}{2} D_k \ln 2 \
 </section>
 <section id="choice-of-priors">
 <h4>Choice of priors<a class="headerlink" href="#choice-of-priors" title="Link to this heading">#</a></h4>
-<p><span id="id3">[<a class="reference internal" href="hbi.html#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> offers a reasoning for a choice of weakly informative priors for parameters. Choosing a Gaussian with <span class="math notranslate nohighlight">\(\mu_0=0\)</span> and <span class="math notranslate nohighlight">\(V_0 = 6.25\)</span> means that for parameters constrained in the unit range:</p>
+<p><span id="id3">[<a class="reference internal" href="hbi_algorithm.html#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> offers a reasoning for a choice of weakly informative priors for parameters. Choosing a Gaussian with <span class="math notranslate nohighlight">\(\mu_0=0\)</span> and <span class="math notranslate nohighlight">\(V_0 = 6.25\)</span> means that for parameters constrained in the unit range:</p>
 <ul class="simple">
 <li><p>the prior mean is in the middle of their theoretical range</p></li>
 <li><p>the difference between the maximum and minimum ‘penalty’ caused by the prior is less than one chance-level choice in 90% of the theoretical range of the parameter</p></li>
@@ -408,11 +410,11 @@ L_{NHI}^{kn} = \ln \ell_{kn}(\boldsymbol{\theta}_{kn}) + \frac{1}{2} D_k \ln 2 \
       </div>
     </a>
     <a class="right-next"
-       href="hbi.html"
+       href="hbi_model.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">HBI algorithm</p>
+        <p class="prev-next-title">HBI probabilistic model</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

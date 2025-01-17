@@ -1,0 +1,780 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>HBI algorithm &#8212; pyCBM  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script type="text/x-mathjax-config">MathJax.Hub.Config({"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]]}})</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+window.addEventListener("load", () => mermaid.run());
+</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'hbi_algorithm';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Differences from original MATLAB CBM" href="different_from_matlab.html" />
+    <link rel="prev" title="HBI probabilistic model" href="hbi_model.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/pycbm.webp" class="logo__image only-light" alt="pyCBM  documentation - Home"/>
+    <img src="_static/pycbm.webp" class="logo__image only-dark pst-js-only" alt="pyCBM  documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">HBI algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/cbm/index.html">pycbm.cbm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/config/index.html">pycbm.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/examples/index.html">pycbm.examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/exceedance/index.html">pycbm.exceedance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/hbi/index.html">pycbm.hbi</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="autoapi/pycbm/jax/index.html">pycbm.jax</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="autoapi/pycbm/jax/cbm_jax/index.html">pycbm.jax.cbm_jax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="autoapi/pycbm/jax/examples/index.html">pycbm.jax.examples</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/optim/index.html">pycbm.optim</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/plotting/index.html">pycbm.plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/utils/index.html">pycbm.utils</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL/index.html">model_RL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_mf/index.html">model_mf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_mb/index.html">model_mb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL/index.html">model_dualRL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL_jax/index.html">model_RL_jax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL_jax/index.html">model_dualRL_jax</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/michaelfsp/pycbm" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>HBI algorithm</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference">Inference</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#steps">Steps</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize">0. Initialize</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize-variables">0.1 Initialize variables</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#set-hyperparameters">0.2 Set hyperparameters</a></li>
+</ul>
+</li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#calculate-population-level-summary-statistics">1. Calculate population level summary statistics</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-estimates-of-the-posterior-over-group-parameters">2. Update estimates of the posterior over group parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters">3. Update parameters of the posterior over each individual’s parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-the-model-responsibilities">4. Update the model responsibilities:</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-graph">Dependency graph</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="hbi-algorithm">
+<h1>HBI algorithm<a class="headerlink" href="#hbi-algorithm" title="Link to this heading">#</a></h1>
+<section id="inference">
+<h2>Inference<a class="headerlink" href="#inference" title="Link to this heading">#</a></h2>
+<p>We want to compute <span class="math notranslate nohighlight">\(p(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m} \mid \mathbf{X})\)</span>. However, because this is intractable for our probabilistic model, we will employ an approximation to this posterior:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) \approx
+p(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m} \mid \mathbf{X})
+\]</div>
+<p>We use a mean-field approach assuming the posterior can be factorized as:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})
+\]</div>
+<p>The posterior <span class="math notranslate nohighlight">\(q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})\)</span> can be further factorized into terms that only depend that only depend on <span class="math notranslate nohighlight">\(\boldsymbol \mu\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol \tau\)</span> and terms that only depend on <span class="math notranslate nohighlight">\(\mathbf{m}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\boldsymbol{\mu}, \boldsymbol{\tau})q(\mathbf{m})
+\]</div>
+<p>Hence the approximate posterior can be factorized in three components:</p>
+<div class="math notranslate nohighlight">
+\[
+q(\mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = q(\mathbf{H}, \mathbf{Z})q(\boldsymbol{\mu}, \boldsymbol{\tau})q(\mathbf{m})
+\]</div>
+<p>which are given by (see <span id="id1">[<a class="reference internal" href="#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span> for derivation details):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{align*}
+q(\mathbf H, \mathbf Z) &amp;= \prod_k \prod_n r_{kn}^{z_{kn}} \mathcal{N}(\mathbf h_{kn} | \boldsymbol \theta_{kn}, \mathbf A_{kn}^{-1})^{z_{kn}} \\
+q(\boldsymbol \mu, \boldsymbol \tau) &amp;= \prod_k \mathcal{N}(\boldsymbol \mu_k | \mathbf{a}_k, \text{diag}(\beta_k \boldsymbol \tau_k)^{-1}) \mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k) \\
+q(\mathbf m) &amp;= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha})
+\end{align*}
+\end{split}\]</div>
+<p>where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(0 \leq r_{kn} \leq 1\)</span> is the responsibility of model <span class="math notranslate nohighlight">\(k\)</span> for subject <span class="math notranslate nohighlight">\(n\)</span></p></li>
+<li><p><span class="math notranslate nohighlight">\(\boldsymbol \theta_{kn}\)</span> is the mean and <span class="math notranslate nohighlight">\(\mathbf A_{kn}\)</span> the precision, respectively, of subject level Gaussian distribution of parameter value estimates</p></li>
+<li><p><span class="math notranslate nohighlight">\(\nu_k\)</span> and <span class="math notranslate nohighlight">\(\beta_k\)</span> are scalars</p></li>
+<li><p><span class="math notranslate nohighlight">\(\boldsymbol \tau_k\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol \sigma_k\)</span> are vectors of length <span class="math notranslate nohighlight">\(D_k\)</span></p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid \nu_{k}, \sigma_{ki})\)</span></p></li>
+</ul>
+</section>
+<section id="algorithm">
+<h2>Algorithm<a class="headerlink" href="#algorithm" title="Link to this heading">#</a></h2>
+<p>After initialization, the HBI algorithm iterates over four main steps until convergence:</p>
+<ol class="arabic simple">
+<li><p>Compute population level summary statistics</p></li>
+<li><p>Update estimates of the posterior over group parameters</p></li>
+<li><p>Update estimates of the posterior over each individual’s parameters</p></li>
+<li><p>Update estimates of responsibility of each model in generating each individual data.</p></li>
+</ol>
+<section id="steps">
+<h3>Steps<a class="headerlink" href="#steps" title="Link to this heading">#</a></h3>
+<section id="initialize">
+<h4>0. Initialize<a class="headerlink" href="#initialize" title="Link to this heading">#</a></h4>
+<section id="initialize-variables">
+<h5>0.1 Initialize variables<a class="headerlink" href="#initialize-variables" title="Link to this heading">#</a></h5>
+<ul class="simple">
+<li><p>Initialize <span class="math notranslate nohighlight">\(\theta_{kn}\)</span> and <span class="math notranslate nohighlight">\(A_{kn}\)</span> by fitting all models separately to all subjecs with some initial prior (see NHI; <code class="docutils literal notranslate"><span class="pre">cbm_lap</span></code> for implementation details).</p></li>
+<li><p>Initilialize responsibilities <span class="math notranslate nohighlight">\(r_{kn}\)</span> for all subjects and models (see <code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code> for implementation details). The default procedure is to set all <span class="math notranslate nohighlight">\(r_{kn} = 1\)</span>, i.e. as if <span class="math notranslate nohighlight">\(z_{kn} = 1\)</span> for all <span class="math notranslate nohighlight">\(z_{kn}\)</span>. Alternatively, it is also possible to use a variational approach to estimating the posterior belief <span class="math notranslate nohighlight">\(q(m_i = k \mid \mathbf x_i)\)</span> that model <span class="math notranslate nohighlight">\(k\)</span> generated the data for the <span class="math notranslate nohighlight">\(i\)</span>th subject (see option <code class="docutils literal notranslate"><span class="pre">'cluster_r'</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code> and <code class="docutils literal notranslate"><span class="pre">init_cluster_r</span></code> for implementation details).</p></li>
+</ul>
+</section>
+<section id="set-hyperparameters">
+<h5>0.2 Set hyperparameters<a class="headerlink" href="#set-hyperparameters" title="Link to this heading">#</a></h5>
+<p>(See <code class="docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code> for implementation details)</p>
+<ul>
+<li><p>Set <span class="math notranslate nohighlight">\(\boldsymbol{\alpha}_0 = \mathbf{1}_k\)</span></p></li>
+<li><p>Set the prior means for each model’s parameters to zero: <span class="math notranslate nohighlight">\(\mathbf{a}_{0k} = \mathbf{0}_{D_k}\)</span>, where <span class="math notranslate nohighlight">\(D_k\)</span> is the number of parameters, i.e. dimensionality, of model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+<li><p>Set parameters <span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(v\)</span> to reflect the assumption that priors account for one sample:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+    b = 1\\
+    v = \frac{1}{2}
+    \end{split}\]</div>
+</li>
+<li><p>Set parameter <span class="math notranslate nohighlight">\(s\)</span> to have a small positive value in order to let <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}_k\)</span> be driven dominantly by data. The default is <span class="math notranslate nohighlight">\(s = 0.01\)</span>. This ensures that if a model “loses”, i.e. takes no responsibility, then it’s parameters converge with very small variance to the prior parameter means <span class="math notranslate nohighlight">\(\textbf{a}_{0k}\)</span></p></li>
+</ul>
+</section>
+</section>
+<section id="calculate-population-level-summary-statistics">
+<h4>1. Calculate population level summary statistics<a class="headerlink" href="#calculate-population-level-summary-statistics" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_sumstats</span></code> for implementation details.)</p>
+<p>Compute:</p>
+<ul class="simple">
+<li><p>number of subjects explained by model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[
+\bar{N}_k = \sum_{n} r_{kn}
+\]</div>
+<ul class="simple">
+<li><p>population level parameter mean for model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[
+\bar{\boldsymbol{\theta}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn}\boldsymbol{\theta}_{kn}
+\]</div>
+<ul class="simple">
+<li><p>population level parameter variances for model <span class="math notranslate nohighlight">\(k\)</span></p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[
+\bar{\mathbf{V}}_k = \frac{1}{\bar{N}_k} \sum_n r_{kn} (\boldsymbol\theta_{kn} \boldsymbol\theta_{kn}^\top - \bar{\boldsymbol\theta}_k \bar{\boldsymbol\theta}_k^\top + \mathbf A_{kn}^{-1})
+\]</div>
+</section>
+<section id="update-estimates-of-the-posterior-over-group-parameters">
+<h4>2. Update estimates of the posterior over group parameters<a class="headerlink" href="#update-estimates-of-the-posterior-over-group-parameters" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_qmutau</span></code> for implementation details and <code class="docutils literal notranslate"><span class="pre">hbi_qm</span></code> for the implementation details of the <span class="math notranslate nohighlight">\(\alpha\)</span> update.)</p>
+<p>Update the parameters of <span class="math notranslate nohighlight">\(q(\boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m})\)</span> for all models:</p>
+<div class="math notranslate nohighlight">
+\[
+\mathbf{a}_k = \frac{1}{\bar{N}_k+ b} ( \bar{N}_k \bar{\boldsymbol{\theta}}_k + b \mathbf{a}_{0k})
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\beta_k = b + \bar{N}_k
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\boldsymbol{\sigma}_k = \mathbf{s} + \frac{1}{2} \operatorname{diag} \left(\bar{N}_k \bar{\mathbf{V}}_k + \frac{b \bar{N}_k}{b + \bar{N}_k} (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_{0k}) (\bar{\boldsymbol{\theta}}_k - \mathbf{a}_{0k}^\top)\right)
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\nu_k = v + \frac{1}{2} \bar{N}_k
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\alpha_k = \alpha_{0k} + \bar{N}_k
+\]</div>
+</section>
+<section id="update-parameters-of-the-posterior-over-each-individual-s-parameters">
+<h4>3. Update parameters of the posterior over each individual’s parameters<a class="headerlink" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_qhquad</span></code> for implementation details.)</p>
+<p>Update the individual posterior parameters <span class="math notranslate nohighlight">\(\boldsymbol{\theta}_{kn}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{A}_{kn}\)</span> and <span class="math notranslate nohighlight">\(f_{kn}\)</span> by obtaining a quadratic approximation of the joint density of the data and parameters <span class="math notranslate nohighlight">\(\ell_{kn}(\mathbf{h})\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+\ell_{kn}(\mathbf{h}) = p(\mathbf{x}_n \mid \mathbf{h}, M_k) \mathcal{N}(\mathbf{h} \mid \mathbb{E}[\boldsymbol\mu_k], \mathbb{E}[\mathbf T_k]^{-1})
+\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbb{E}[\boldsymbol\mu_k] = \mathbf a_k\)</span> and <span class="math notranslate nohighlight">\(\mathbb E[\mathbf T_k]^{-1} = \frac{1}{\nu_k} \operatorname*{diag} (\boldsymbol \sigma_k)\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[
+\ell_{kn}(\mathbf{h}) \approx f_{kn} \exp\left(-\frac{1}{2} (\mathbf{h}_{kn} - \boldsymbol{\theta}_{kn})^\top \mathbf{A}_{kn} (\mathbf{h}_{kn} - \boldsymbol{\theta}_{kn}) \right)
+\]</div>
+<p>Using the Laplace approximation (see above) we can compute the parameters of the approximation as in NHI:</p>
+<div class="math notranslate nohighlight">
+\[
+\boldsymbol{\theta}_{kn} = \operatorname*{arg\,max}_{\mathbf{h}} \ln \ell_{kn}(\mathbf{h})
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\mathbf{A}_{kn} = -\nabla \nabla \ln \ell_{kn}(\mathbf{h}) \rvert_{\mathbf{h}=\boldsymbol{\theta}_{kn}}
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+f_{kn} = \ell_{kn}(\boldsymbol \theta_{kn})
+\]</div>
+</section>
+<section id="update-the-model-responsibilities">
+<h4>4. Update the model responsibilities:<a class="headerlink" href="#update-the-model-responsibilities" title="Link to this heading">#</a></h4>
+<div class="math notranslate nohighlight">
+\[
+r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
+\]</div>
+<p>with</p>
+<div class="math notranslate nohighlight">
+\[
+\ln \rho_{kn} = \ln f_{kn} + \frac{1}{2} D_k \ln 2\pi - \frac{1}{2} \ln |\mathbf{A}_{kn}| + \lambda_k + \mathbb{E}[\ln m_k]
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+\lambda_k = \frac{D_k}{2} \left( \Psi(\nu_k) - \ln \nu_k - \frac{1}{\beta_k} \right)
+\]</div>
+<p>By the properties of the Dirichlet distribution:</p>
+<div class="math notranslate nohighlight">
+\[
+\mathbb{E}[\ln m_k] = \Psi(\alpha_k) - \Psi\left(\sum_{k=1}^K \alpha_k \right)
+\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Psi\)</span> is the digamma function, the logarithmic derivative of the gamma function:</p>
+<div class="math notranslate nohighlight">
+\[
+\Psi(a) = \frac{\mathrm{d}}{\mathrm{d}a} \ln \Gamma(a) = \frac{\Gamma'(a)}{\Gamma(a)}.
+\]</div>
+</section>
+<section id="check-for-convergence">
+<h4>5. Check for convergence<a class="headerlink" href="#check-for-convergence" title="Link to this heading">#</a></h4>
+<p>(See <code class="docutils literal notranslate"><span class="pre">hbi_prog</span></code> for implementation details.)</p>
+<p>Compute the change in normalized value of parameters between two consecutive iterations, <span class="math notranslate nohighlight">\(j-1\)</span> and <span class="math notranslate nohighlight">\(j\)</span>, as a convergence measure:</p>
+<div class="math notranslate nohighlight">
+\[
+\hat{d} = \sqrt{\frac{1}{K} \sum_k \frac{1}{D_k} \sum_i^{D_k} \left(\hat{\theta}_{ki}^j - \hat{\theta}_{ki}^{j-1}\right)^2}
+\]</div>
+<p>where <span class="math notranslate nohighlight">\(\hat\theta^j_{ki}\)</span> and <span class="math notranslate nohighlight">\(\bar V_{ki}\)</span> are the <span class="math notranslate nohighlight">\(i\)</span>th element of the population parameter vectors <span class="math notranslate nohighlight">\(\bar{\boldsymbol{\theta}}_k\)</span> and <span class="math notranslate nohighlight">\(\bar{\mathbf{V}}_k\)</span> on the <span class="math notranslate nohighlight">\(j\)</span>th iteration (see step 1: calculate population level summary statistics):</p>
+<div class="math notranslate nohighlight">
+\[
+\hat{\theta}_{ki}^j = \frac{\overline{\theta}_{ki}}{\sqrt{\overline{V}_{ki}}}
+\]</div>
+<p>If <span class="math notranslate nohighlight">\(\hat d &lt; \text{tolx}\)</span> stop iteration, otherwise go to 1. Default value of covergence criterium is <span class="math notranslate nohighlight">\(\text{tolx}=0.01\)</span>. See <code class="docutils literal notranslate"><span class="pre">tolx</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to <code class="docutils literal notranslate"><span class="pre">50</span></code> iterations (see <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>).</p>
+</section>
+</section>
+<section id="dependency-graph">
+<h3>Dependency graph<a class="headerlink" href="#dependency-graph" title="Link to this heading">#</a></h3>
+<pre  class="mermaid">
+        graph TD
+
+    %%{init: {&quot;flowchart&quot;: {&quot;defaultRenderer&quot;: &quot;elk&quot;}, &quot;themeVariables&quot;: {&quot;fontSize&quot;: &quot;20px&quot;}} }%%
+    classDef hyperparam fill:#ffecec
+    classDef q fill:#f9ffec
+
+    %%&quot;secondaryColor&quot;: &quot;#FFCC00&quot;,
+    %%&quot;tertiaryColor&quot;: &quot;#AA55EE&quot;
+    %%#ffffde #ECECFF #fff4dd#f96ECE
+
+    subgraph hyperparameters
+        a0k([&quot;$$\vec{a_{0k}}$$&quot;]):::hyperparam
+        b([$$b$$]):::hyperparam
+        v([$$v$$]):::hyperparam
+        s([&quot;$$\vec{s}$$&quot;]):::hyperparam
+        alpha0([&quot;$$\vec{\alpha_0}$$&quot;]):::hyperparam
+    end
+
+    thetabark(&quot;$$\vec{\bar{\theta}_k}$$&quot;)
+    Vbark(&quot;$$\bar{V}_k$$&quot;)
+    Nbark(&quot;$$\bar{N}_k$$&quot;)
+    rkn(&quot;$$r_{kn}$$&quot;)
+    thetakn(&quot;$$\vec{\theta_{kn}}$$&quot;)
+    Akn(&quot;$$A_{kn}$$&quot;)
+
+    thetakn --&gt; thetabark
+    rkn --&gt; thetabark
+    Nbark --&gt; thetabark
+
+    rkn --&gt; Nbark
+
+    Akn --&gt; Vbark
+    thetakn --&gt; Vbark
+    thetabark --&gt; Vbark
+    rkn --&gt; Vbark
+    Nbark --&gt; Vbark
+
+    ak(&quot;$$\vec{a_k}$$&quot;)
+    betak($$\beta_k$$)
+    sigmak(&quot;$$\vec{\sigma_k}$$&quot;)
+    nuk(&quot;$$\nu_k$$&quot;)
+    alphak(&quot;$$\alpha_k$$&quot;)
+
+    Nbark --&gt; ak
+    b --&gt; ak
+    thetabark --&gt; ak
+    a0k --&gt; ak
+
+    b --&gt; betak
+    Nbark --&gt; betak
+
+    a0k --&gt; sigmak
+    thetabark --&gt; sigmak
+    b --&gt; sigmak
+    Nbark --&gt; sigmak
+    Vbark --&gt; sigmak
+    s --&gt; sigmak
+
+    v --&gt; nuk
+    Nbark --&gt; nuk
+
+    alpha0 --&gt; alphak
+    Nbark --&gt; alphak
+
+    lknh(&quot;$$\ell_{kn}(\vec{h})$$&quot;)
+
+    ak --&gt; lknh
+    sigmak --&gt; lknh
+    nuk --&gt; lknh
+    
+    lknh --&gt; thetakn
+
+    thetakn --&gt; Akn
+    lknh --&gt; Akn
+
+    rhokn(&quot;$$\rho_{kn}$$&quot;)
+
+    rhokn --&gt; rkn
+
+    lknh --&gt; rhokn
+    thetakn --&gt; rhokn
+    Akn --&gt; rhokn
+
+    nuk --&gt; rhokn
+    betak --&gt; rhokn
+    alphak --&gt; rhokn
+
+    alphak --&gt; qm
+    
+    nuk --&gt; qmutau
+    sigmak --&gt; qmutau
+    ak --&gt; qmutau
+    betak --&gt; qmutau
+
+    thetakn --&gt; qHZ
+    Akn --&gt; qHZ
+    rkn --&gt; qHZ
+
+    subgraph factors
+        qmutau(&quot;$$q(\mu,\tau)$$&quot;):::q
+        qm(&quot;$$q(m)$$&quot;):::q
+        qHZ(&quot;$$q(H,Z)$$&quot;):::q
+    end
+    qHZmutaum(&quot;$$q(H,Z,\mu,\tau,m)$$&quot;):::q
+
+    qm --&gt; qHZmutaum
+    qmutau --&gt; qHZmutaum
+    qHZ --&gt; qHZmutaum
+
+    classDef factors fill:#eee,stroke:#000,stroke-width:1px,color:#000
+    class factors factors
+    class hyperparameters factors
+    </pre><p><strong>References</strong></p>
+<div class="docutils container" id="id1">
+<div role="list" class="citation-list">
+<div class="citation" id="id2" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">PDH+19</a><span class="fn-bracket">]</span></span>
+<p>Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. <em>PLOS Computational Biology</em>, 15(6):e1007043, June 2019. <a class="reference external" href="https://doi.org/10.1371/journal.pcbi.1007043">doi:10.1371/journal.pcbi.1007043</a>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="hbi_model.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">HBI probabilistic model</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="different_from_matlab.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Differences from original MATLAB CBM</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference">Inference</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#algorithm">Algorithm</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#steps">Steps</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize">0. Initialize</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#initialize-variables">0.1 Initialize variables</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#set-hyperparameters">0.2 Set hyperparameters</a></li>
+</ul>
+</li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#calculate-population-level-summary-statistics">1. Calculate population level summary statistics</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-estimates-of-the-posterior-over-group-parameters">2. Update estimates of the posterior over group parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters">3. Update parameters of the posterior over each individual’s parameters</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-the-model-responsibilities">4. Update the model responsibilities:</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-graph">Dependency graph</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Michael Pereira
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025, Michael Pereira.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

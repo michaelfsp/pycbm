@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>&lt;no title&gt; &#8212; pyCBM  documentation</title>
+    <title>The probabilistic model &#8212; pyCBM  documentation</title>
   
   
   
@@ -47,14 +47,9 @@
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs"></script>
-    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-    <script type="module">
-import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.2.0/dist/mermaid.esm.min.mjs";
-window.addEventListener("load", () => mermaid.run());
-</script>
+    <script type="text/x-mathjax-config">MathJax.Hub.Config({"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]]}})</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'scratch';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -158,7 +153,8 @@ window.addEventListener("load", () => mermaid.run());
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hbi.html">HBI algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_algorithm.html">HBI algorithm</a></li>
 <li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -288,7 +284,7 @@ window.addEventListener("load", () => mermaid.run());
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1><no title></h1>
+    <h1>The probabilistic model</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -297,9 +293,9 @@ window.addEventListener("load", () => mermaid.run());
                 <h2> Contents </h2>
             </div>
             <nav aria-label="Page">
-                <ul class="simple visible nav section-nav flex-column">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alternative-form-of-p-boldsymbol-mu-boldsymbol-tau">Alternative form of <span class="math notranslate nohighlight">\(p(\boldsymbol\mu, \boldsymbol\tau)\)</span></a></li>
 </ul>
-
             </nav>
         </div>
     </div>
@@ -310,50 +306,130 @@ window.addEventListener("load", () => mermaid.run());
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <pre  class="mermaid">
-        flowchart TB
+  <section id="the-probabilistic-model">
+<h1>The probabilistic model<a class="headerlink" href="#the-probabilistic-model" title="Link to this heading">#</a></h1>
+<ul class="simple">
+<li><p>observed dataset <span class="math notranslate nohighlight">\(\mathbf X = \{ \mathbf x_1, ..., \mathbf x_N\}\)</span> composed of <span class="math notranslate nohighlight">\(N\)</span> subject datasets</p></li>
+<li><p>model space of <span class="math notranslate nohighlight">\(K\)</span> candidate models <span class="math notranslate nohighlight">\(M_1, ..., M_K\)</span></p></li>
+<li><p>prior probability of each model in the population is <span class="math notranslate nohighlight">\(\mathbf m = \{m_1,...,m_K\}\)</span></p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf z_n\)</span> is a one-hot vector of length <span class="math notranslate nohighlight">\(K\)</span>:</p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+z_{kn} = 
+\begin{cases} 
+1 &amp; \text{if } \mathbf{x}_n \text{ is generated by the } k\text{th model}, \\
+0 &amp; \text{otherwise.}
+\end{cases}
+\end{split}\]</div>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\mathbf Z = \{ \mathbf z_1, ...,\mathbf z_N \}\)</span> is assumed to have a multinomial distribution for single observations, also known as a categorical distribution or multinoulli distribution:</p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{Z} | \mathbf{m}) = \prod_n \prod_k m_k^{z_{kn}} = \prod_n p(\mathbf{z}_n \mid \mathbf{m})
+\]</div>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(M_k\)</span> computes the probability of invidual datasets <span class="math notranslate nohighlight">\(\mathbf x_n\)</span> given a parameter vector <span class="math notranslate nohighlight">\(\mathbf h_{kn}\)</span>:</p></li>
+</ul>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf x_n \mid \mathbf h_{kn}, M_K)
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{X} | \mathbf{H}, \mathbf{Z}) = \prod_k \prod_n p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k)^{z_{kn}} = \prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
+\]</div>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{align}
+p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T}) =&amp; \prod_k \prod_n \mathcal{N}(\mathbf{h}_{kn} \mid \boldsymbol{\mu}_k, \mathbf{T}_k^{-1})^{z_{kn}} = \prod_n \prod_k p(\mathbf{h}_{kn} \mid \boldsymbol{\mu}_k, \mathbf{T}_k, \mathbf{z}_{n}) \\
+p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \mathbf{T}) =&amp; \prod_k \prod_n \left[ \prod_{i=1}^{D_k} \mathcal{N}(h_{kni} \mid {\mu}_{ki}, \tau_{ki}^{-1}) \right] ^{z_{kn}} = \prod_n \prod_k \prod_{i=1}^{D_k} p(h_{kni} \mid \mu_{ki}, \tau_{ki}, \mathbf{z}_{n})
+\end{align}
+\end{split}\]</div>
+<p>(with <span class="math notranslate nohighlight">\(\boldsymbol\tau\)</span> instead of <span class="math notranslate nohighlight">\(\mathbf T\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_n \prod_k p(\mathbf{h}_{kn} \mid \boldsymbol{\mu}_k, \boldsymbol{\tau}_k, \mathbf{z}_{n})
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{m}) = \text{Dir}(\mathbf{m} | \boldsymbol{\alpha_0}) = C(\boldsymbol{\alpha_0}) \prod_{k=1}^K m_k^{\alpha_{0k} - 1}
+\]</div>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{gather}
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \operatorname{diag}(b \boldsymbol\tau_k)^{-1}) \mathcal{G}(\boldsymbol\tau_k \mid v, \mathbf s) \\
+\mathcal{G}(\boldsymbol{\tau}_k \mid v, \mathbf s) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid v, s)
+\end{gather}
+\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathcal{G}(\cdot )\)</span> denoting the Gamma distribution, <span class="math notranslate nohighlight">\(v\)</span> and <span class="math notranslate nohighlight">\(s\)</span> as scalar hyperparameters and <span class="math notranslate nohighlight">\(\mathbf s\)</span> is a vector of length <span class="math notranslate nohighlight">\(D_k\)</span> with all values equal to <span class="math notranslate nohighlight">\(s\)</span>, i.e. <span class="math notranslate nohighlight">\(\mathbf s = s \cdot \mathbf 1_{D_k}\)</span>.</p>
+<section id="alternative-form-of-p-boldsymbol-mu-boldsymbol-tau">
+<h2>Alternative form of <span class="math notranslate nohighlight">\(p(\boldsymbol\mu, \boldsymbol\tau)\)</span><a class="headerlink" href="#alternative-form-of-p-boldsymbol-mu-boldsymbol-tau" title="Link to this heading">#</a></h2>
+<p>Substituting <span class="math notranslate nohighlight">\(\mathcal{G}(\boldsymbol{\tau}_k \mid v, \mathbf s)\)</span> in <span class="math notranslate nohighlight">\(p(\boldsymbol\mu, \boldsymbol\tau)\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \operatorname{diag}(b \boldsymbol\tau_k)^{-1}) \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid v, s)
+\]</div>
+<p>Because <span class="math notranslate nohighlight">\(\mathcal{N}(\boldsymbol\mu_k \mid \mathbf{a}_0, \operatorname{diag}(b \boldsymbol\tau_k)^{-1})\)</span> is a multivariate gaussian with diagonal precision matrix it can be expressed as the product of univariate gaussians:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \prod_{i=1}^{D_k} \mathcal{N}(\mu_{ki} \mid a_{0i}, \operatorname{diag}(b \tau_{ki})^{-1}) \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid v, s)
+\]</div>
+<p>which can be rearranged as:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \prod_{i=1}^{D_k} \mathcal{N}(\mu_{ki} \mid a_{0i}, \operatorname{diag}(b \tau_{ki})^{-1}) \mathcal{G}(\tau_{ki} \mid v, s)
+\]</div>
+<p>Thus, <span class="math notranslate nohighlight">\(p(\boldsymbol{\mu}, \boldsymbol{\tau})\)</span> factorizes over models <span class="math notranslate nohighlight">\(K\)</span> and corresponding model parameters <span class="math notranslate nohighlight">\(D_k\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \prod_{i=1}^{D_k} p(\mu_{ki} \mid \tau_{ki}) p(\tau_{ki}) = \prod_{k=1}^{K} p(\boldsymbol \mu_k \mid \boldsymbol \tau_k) p(\boldsymbol \tau_k)
+\]</div>
+<p>The full probabilistic model is then:</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
+p(\mathbf{X} \mid \mathbf{H}, \mathbf{Z}) 
+p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) 
+p(\mathbf{Z} \mid \mathbf{m}) 
+p(\boldsymbol{\mu} \mid \boldsymbol{\tau}) 
+p(\boldsymbol{\tau}) 
+p(\mathbf{m})
+\]</div>
+<p>.</p>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
+p(\mathbf{X} \mid \mathbf{H}, \mathbf{Z}) 
+p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) 
+p(\mathbf{Z} \mid \mathbf{m}) 
+p(\boldsymbol{\mu}, \boldsymbol{\tau}) 
+p(\mathbf{m})
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
+\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
+\prod_n \prod_k p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k)
+\prod_n p(\mathbf{z}_n \mid \mathbf{m})
+\prod_k p(\boldsymbol \mu_k \mid \boldsymbol \tau_k)
+p(\boldsymbol \tau_k)
+p(\mathbf{m})
+\]</div>
+<div class="math notranslate nohighlight">
+\[
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
+\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
+\prod_n \prod_k p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k)
+\prod_n p(\mathbf{z}_n \mid \mathbf{m})
+\prod_k \prod_{D_k} p(\mu_{ki} \mid \tau_{ki})
+\prod_{D_k} p(\tau_{ki} \mid v, s)
+p(\mathbf{m} \mid \boldsymbol \alpha)
+\]</div>
+</section>
+</section>
 
-%% --- Define Mermaid styling (optional) ---
-classDef hyperparam fill:#bbf,stroke:#000,stroke-width:1px,color:#000
-classDef randvar   fill:#dfd,stroke:#000,stroke-width:1px,color:#000
-classDef obs       fill:#fdd,stroke:#000,stroke-width:1px,color:#000
-
-%% --- Top-level hyperparameters ---
-subgraph Hyperparams [&quot;Top-level hyperparameters&quot;]
-    alpha[&quot;$$\\alpha$$: Dirichlet param&quot;]:::hyperparam
-    param[&quot;$$(a_0,\\,b,\\,v,\\,s)$$: Normal-Gamma param&quot;]:::hyperparam
-end
-
-%% --- Mixture weights ---
-m[&quot;$$m\\sim\\mathrm{Dir}(\\alpha)$$&quot;]:::randvar
-alpha --&gt; m
-
-%% --- Plate over k=1..K ---
-subgraph Plate_K [&quot;Plate over $$k=1\\dots K$$&quot;]
-    mu_k[&quot;$$\\mu_k\\sim\\mathcal{N}(\\cdot)$$&quot;]:::randvar
-    T_k[&quot;$$T_k=\\mathrm{diag}(\\cdot)$$&quot;]:::randvar
-    
-    param --&gt; mu_k
-    param --&gt; T_k
-end
-
-m --&gt; Plate_K
-
-%% --- Plate over n=1..N ---
-subgraph Plate_N [&quot;Plate over $$n=1\\dots N$$&quot;]
-    z_n[&quot;$$z_n\\sim\\mathrm{Multinomial}(m)$$&quot;]:::randvar
-    h_kn[&quot;$$h_{kn}\\sim\\mathcal{N}(\\mu_k,\\,T_k^{-1})$$&quot;]:::randvar
-    x_n[&quot;$$x_n\\sim p(x_n\\mid h_{kn},\\,M_k)$$&quot;]:::obs
-
-    m --&gt; z_n
-    mu_k --&gt; h_kn
-    T_k --&gt; h_kn
-    z_n --&gt; h_kn
-    h_kn --&gt; x_n
-end
-
-Plate_K --&gt; Plate_N
-    </pre>
 
                 </article>
               
@@ -381,9 +457,9 @@ Plate_K --&gt; Plate_N
     <i class="fa-solid fa-list"></i> Contents
   </div>
   <nav class="bd-toc-nav page-toc">
-    <ul class="simple visible nav section-nav flex-column">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alternative-form-of-p-boldsymbol-mu-boldsymbol-tau">Alternative form of <span class="math notranslate nohighlight">\(p(\boldsymbol\mu, \boldsymbol\tau)\)</span></a></li>
 </ul>
-
   </nav></div>
 
 </div></div>
