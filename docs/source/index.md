@@ -7,7 +7,8 @@ maxdepth: 2
 caption: Contents:
 ---
 background
-hbi
+hbi_model
+hbi_algorithm
 different_from_matlab
 ```
 

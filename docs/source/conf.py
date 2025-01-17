@@ -22,6 +22,7 @@ extensions = [
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
     "sphinx.ext.mathjax",
+    # "sphinx.ext.graphviz",
     "autoapi.extension",
     "notfound.extension",
     # "nbsphinx",
@@ -30,6 +31,13 @@ extensions = [
     "sphinxcontrib.bibtex",
     "sphinxcontrib.mermaid",
 ]
+
+mathjax_config = {
+    "tex2jax": {
+        "inlineMath": [["$", "$"], ["\\(", "\\)"]],
+        "displayMath": [["$$", "$$"], ["\\[", "\\]"]],
+    }
+}
 
 bibtex_bibfiles = ["refs.bib"]
 
@@ -54,7 +62,8 @@ exclude_patterns = []
 myst_enable_extensions = [
     "dollarmath",
 ]
-myst_fence_as_directive = ["mermaid"]
+myst_fence_as_directive = ["mermaid", "graphviz"]
+mermaid_version = "11.4.1"
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
