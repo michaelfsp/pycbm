@@ -23,7 +23,7 @@ h5py = "*"
 hdf5 = "*"
 ipdb = "*"
 ipykernel = "*"
-jax = "0.4.28"
+jax = "0.4.28.*"
 jaxopt = "*"
 # jedi = "*"
 joblib = "*"
@@ -85,7 +85,7 @@ cuda = "12"
 
 [feature.cuda.dependencies]
 cuda-nvcc = "*"
-jaxlib = { version = "0.4.28", build = "*cuda12*" }
+jaxlib = { version = "0.4.28.*", build = "*cuda12*" }
 cudnn = "<9"
 
 [feature.docs.dependencies]
