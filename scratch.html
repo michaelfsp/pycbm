@@ -16,30 +16,27 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
-  <!--
-    this give us a css class that will be invisible only if js is disabled
-  -->
-  <noscript>
-    <style>
-      .pst-js-only { display: none !important; }
-
-    </style>
-  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=a746c00c" />
-    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=eba8b062" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
   
-  <!-- So that users can add custom icons -->
-  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
 
     <script src="_static/documentation_options.js?v=9eb32ce0"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
@@ -47,15 +44,21 @@
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
-    <script type="text/x-mathjax-config">MathJax.Hub.Config({"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]]}})</script>
-    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script>window.MathJax = {"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]]}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+window.addEventListener("load", () => mermaid.run());
+</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'scratch';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -71,8 +74,19 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <dialog id="pst-search-dialog">
-    
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
 <form class="bd-search d-flex align-items-center"
       action="search.html"
       method="get">
@@ -80,6 +94,7 @@
   <input type="search"
          class="form-control"
          name="q"
+         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -87,8 +102,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form>
-  </dialog>
+</form></div>
+  </div>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -106,8 +121,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
-      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+      <div class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -137,17 +151,21 @@
     
     
     <img src="_static/pycbm.webp" class="logo__image only-light" alt="pyCBM  documentation - Home"/>
-    <img src="_static/pycbm.webp" class="logo__image only-dark pst-js-only" alt="pyCBM  documentation - Home"/>
+    <script>document.write(`<img src="_static/pycbm.webp" class="logo__image only-dark" alt="pyCBM  documentation - Home"/>`);</script>
   
   
 </a></div>
         <div class="sidebar-primary-item">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
- <i class="fa-solid fa-magnifying-glass"></i>
- <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-</button></div>
+ <script>
+ document.write(`
+   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <span class="search-button__default-text">Search</span>
+    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+   </button>
+ `);
+ </script></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
@@ -173,12 +191,12 @@
 <li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/utils/index.html">pycbm.utils</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL/index.html">model_RL</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_mf/index.html">model_mf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_mb/index.html">model_mb</a></li>
-<li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL/index.html">model_dualRL</a></li>
-<li class="toctree-l2"><a class="reference internal" href="autoapi/model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL/index.html">model_RL</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL_jax/index.html">model_RL_jax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL/index.html">model_dualRL</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL_jax/index.html">model_dualRL_jax</a></li>
 </ul>
 </details></li>
@@ -190,14 +208,9 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
-      <div class="sidebar-primary-item">
-<div id="ethical-ad-placement"
-      class="flat"
-      data-ea-publisher="readthedocs"
-      data-ea-type="readthedocs-sidebar"
-      data-ea-manual="true">
-</div></div>
   </div>
+  
+  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -261,16 +274,24 @@
 
 
 
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button>
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
 
 
-<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-</button>
+  </button>
+`);
+</script>
 <button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <span class="fa-solid fa-list"></span>
 </button>
@@ -390,43 +411,82 @@ p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \prod_{i=1}^{D_k} p(\mu_{
 <div class="math notranslate nohighlight">
 \[
 p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-p(\mathbf{X} \mid \mathbf{H}, \mathbf{Z}) 
-p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) 
-p(\mathbf{Z} \mid \mathbf{m}) 
-p(\boldsymbol{\mu} \mid \boldsymbol{\tau}) 
-p(\boldsymbol{\tau}) 
-p(\mathbf{m})
-\]</div>
-<p>.</p>
-<div class="math notranslate nohighlight">
-\[
-p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-p(\mathbf{X} \mid \mathbf{H}, \mathbf{Z}) 
-p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) 
-p(\mathbf{Z} \mid \mathbf{m}) 
-p(\boldsymbol{\mu}, \boldsymbol{\tau}) 
-p(\mathbf{m})
+(\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_{n}))
+(\prod_n \prod_k \prod_{D_k} p(h_{kni} \mid \mathbf{z}_{n}, \mu_{ki}, \tau_{ki}))
+(\prod_n p(\mathbf{z}_n \mid \mathbf{m}))
+(\prod_k \prod_{D_k} p(\mu_{ki} \mid \tau_{ki}, a_0, b))
+(\prod_k \prod_{D_k} p(\tau_{ki} \mid v, s))
+p(\mathbf{m} \mid \boldsymbol \alpha_0)
 \]</div>
 <div class="math notranslate nohighlight">
 \[
 p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
-\prod_n \prod_k p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k)
+p(\mathbf{m} \mid \boldsymbol \alpha_0)
 \prod_n p(\mathbf{z}_n \mid \mathbf{m})
-\prod_k p(\boldsymbol \mu_k \mid \boldsymbol \tau_k)
-p(\boldsymbol \tau_k)
-p(\mathbf{m})
+\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_{n})
+\prod_k \prod_{D_k} p(\mu_{ki} \mid \tau_{ki}, a_0, b) p(\tau_{ki} \mid v, s) \prod_n p(h_{kni} \mid \mathbf{z}_{n}, \mu_{ki}, \tau_{ki})
 \]</div>
+<p>Note: due to rendering limitations of <span class="math notranslate nohighlight">\(\LaTeX\)</span> expressions in mermaid, <span class="math notranslate nohighlight">\(\vec{(\cdot)}\)</span> notation is used here instead of bold face notation, for example <span class="math notranslate nohighlight">\(\vec{s}\)</span> instead of <span class="math notranslate nohighlight">\(\mathbf{s}\)</span>.</p>
+<figure class="align-center" id="id1">
+<pre  class="mermaid">
+        flowchart TB
+
+%%{init: {&quot;flowchart&quot;: {&quot;defaultRenderer&quot;: &quot;elk&quot;}, &quot;themeVariables&quot;: {&quot;fontSize&quot;: &quot;20px&quot;}} }%%
+classDef randvar   fill:#fff,stroke:#000,stroke-width:1px,color:#000
+classDef obs       fill:#ccc,stroke:#000,stroke-width:1px,color:#000
+
+alpha0(&quot;$$\vec{\alpha_0}$$&quot;)&#64;{ shape: text }
+a0(&quot;$$\vec{a_0}$$&quot;)&#64;{ shape: text }
+b(&quot;$$b$$&quot;)&#64;{ shape: text }
+v(&quot;$$v$$&quot;)&#64;{ shape: text }
+s(&quot;$$\vec{s}$$&quot;)&#64;{ shape: text }
+
+m((&quot;$$\vec{m}$$&quot;)):::randvar
+Z((&quot;$$Z$$&quot;)):::randvar
+H((&quot;$$H$$&quot;)):::randvar
+X((&quot;$$\mathbf{X}$$&quot;)):::obs
+mu((&quot;$$\vec{\mu}$$&quot;)):::randvar
+tau((&quot;$$\vec{\tau}$$&quot;)):::randvar
+
+alpha0 --&gt; m
+m --&gt; Z
+
+a0 --&gt; mu
+b --&gt; mu
+v --&gt; tau
+s --&gt; tau
+
+tau --&gt; mu
+tau --&gt; H
+mu --&gt; H
+
+Z --&gt; H
+Z --&gt; X
+
+H --&gt; X
+    </pre><figcaption>
+<p><span class="caption-text">Graphical representation of the probabilistic model</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
 <div class="math notranslate nohighlight">
-\[
-p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
-\prod_n \prod_k p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k)
-\prod_n p(\mathbf{z}_n \mid \mathbf{m})
-\prod_k \prod_{D_k} p(\mu_{ki} \mid \tau_{ki})
-\prod_{D_k} p(\tau_{ki} \mid v, s)
-p(\mathbf{m} \mid \boldsymbol \alpha)
-\]</div>
+\[\begin{split}
+\begin{aligned}
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) 
+&amp;=
+\prod_{n=1}^N \Biggl\{
+\;p(\mathbf{z}_n \mid \mathbf{m})
+\prod_{k=1}^K \Bigl[
+p(\mathbf{x}_n \mid \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
+\prod_{i=1}^{D_k} p(h_{kni} \mid \mathbf{z}_n, \mu_{ki}, \tau_{ki})
+\Bigr]
+\Biggr\} \\
+&amp;\quad\times 
+\prod_{k=1}^K \prod_{i=1}^{D_k} \Bigl[
+p(\mu_{ki} \mid \tau_{ki}, a_0, b) \; p(\tau_{ki} \mid v, s)
+\Bigr]
+\; p(\mathbf{m} \mid \boldsymbol{\alpha}_0).
+\end{aligned}
+\end{split}\]</div>
 </section>
 </section>
 
@@ -448,8 +508,7 @@ p(\mathbf{m} \mid \boldsymbol \alpha)
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
-                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
   <div class="sidebar-secondary-item">
@@ -507,8 +566,8 @@ By Michael Pereira
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+  <script src="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
 
   <footer class="bd-footer">
   </footer>

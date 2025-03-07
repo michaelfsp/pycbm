@@ -65,7 +65,7 @@ p(\boldsymbol{\mu}, \boldsymbol{\tau}) = \prod_{k=1}^K \mathcal{N}(\boldsymbol\m
 \end{gather}
 $$
 
-with $\mathcal{G}(\cdot )$ denoting the Gamma distribution, $v$ and $s$ as scalar hyperparameters and $\mathbf s$ is a vector of length $D_k$ with all values equal to $s$, i.e. $\mathbf s = s \cdot \mathbf 1_{D_k}$.
+where $\mathcal{G}(\cdot )$ is the Gamma distribution. $b$, $v$ and $s$ are scalar hyperparameters. $\mathbf{a}_0$ and $\mathbf s$ are vectors of length $D_k$. The entries of $\mathbf s$ are all equal to $s$, i.e. $\mathbf s = s \cdot \mathbf 1_{D_k}$. 
 
 The full probabilistic model is then:
 
@@ -78,107 +78,112 @@ p(\boldsymbol{\mu} \mid \boldsymbol{\tau})
 p(\boldsymbol{\tau}) 
 p(\mathbf{m})
 $$
-.
 
-## Graphical representation
+or equivalently in graphical representation:
+```{bayesnet}
+% Define nodes
+\node[obs]                               (x)  {$\mathbf{X}$};
+\node[latent, above=of x, xshift=1.2cm] (z)  {$\mathbf{Z}$};
+\node[latent, above=of x, xshift=-1.2cm]  (h)  {$\mathbf{H}$};
+\node[latent, above=of z]            (m)  {$\mathbf{m}$};
+\node[latent, above=of h, xshift=-1.2cm]                            (mu) {$\boldsymbol\mu$};
+\node[latent, above=of h, xshift=1.2cm]                            (tau){$\boldsymbol\tau$};
 
-```mermaid
-flowchart TB
+% Define hyperparameters
+%\node[const, above=of m]                              (alpha0)  {$\boldsymbol{\alpha}_0$} ; %
+%\node[const, above=of mu, xshift=-0.5cm]                              (a0)      {$\mathbf{a}_0$} ; %
+%\node[const, above=of mu, xshift=0.5cm]                              (b)       {$b$} ; %
+%\node[const, above=of tau, xshift=0.5cm]                              (s)       {$\mathbf{s}$} ; %
+%\node[const, above=of tau, xshift=-0.5cm]                              (v)       {$v$} ; %
 
-%%{init: {"flowchart": {"defaultRenderer": "elk"}, "themeVariables": {"fontSize": "20px"}} }%%
-classDef randvar   fill:#fff,stroke:#000,stroke-width:1px,color:#000
-classDef obs       fill:#ccc,stroke:#000,stroke-width:1px,color:#000
-
-alpha0("$$\vec{\alpha_0}$$")@{ shape: text }
-a0("$$\vec{a_0}$$")@{ shape: text }
-b("$$b$$")@{ shape: text }
-v("$$v$$")@{ shape: text }
-s("$$\vec{s}$$")@{ shape: text }
-
-m(("$$\vec{m}$$")):::randvar
-Z(("$$Z$$")):::randvar
-H(("$$H$$")):::randvar
-X(("$$\mathbf{X}$$")):::obs
-mu(("$$\vec{\mu}$$")):::randvar
-tau(("$$\vec{\tau}$$")):::randvar
-
-alpha0 --> m
-m --> Z
-
-a0 --> mu
-b --> mu
-v --> tau
-s --> tau
-
-tau --> mu
-tau --> H
-mu --> H
-
-Z --> H
-Z --> X
-
-H --> X
+% Connect the nodes
+\edge {h,z} {x} ; %
+\edge {tau, mu, z} {h} ; %
+\edge {m} {z} ; %
+%\edge {alpha0} {m} ; %
+%\edge {a0,b,tau} {mu};
+\edge {tau} {mu};
+%\edge {v,s} {tau};
 ```
 
-```mermaid
-flowchart LR
 
-%%{init: {"flowchart": {"defaultRenderer": "elk"}, "themeVariables": {"fontSize": "20px"}} }%%
-classDef randvar   fill:#fff,stroke:#000,stroke-width:1px,color:#000
-classDef obs       fill:#ccc,stroke:#000,stroke-width:1px,color:#000
+For clarity it is also possible to factorize by model, subject and model parameter as in:
+
+$$
+\begin{aligned}
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) &= 
+\prod_{n=1}^N \prod_{k=1}^K \Bigl[ p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n) \Bigr]
+\prod_{n=1}^N \prod_{k=1}^K \Bigl[ p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k) \Bigr]
+\prod_{n=1}^N \Bigl[ p(\mathbf{z}_n \mid \mathbf{m}) \Bigr]
+\prod_{k=1}^K \Bigl[ p(\boldsymbol \mu_k \mid \boldsymbol \tau_k) p(\boldsymbol \tau_k) \Bigr]
+p(\mathbf{m}) \\
+&=
+\prod_{n=1}^N \prod_{k=1}^K \Bigl[ p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n) \Bigr]
+\prod_{n=1}^N \prod_{k=1}^K \Bigl[ p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k) \Bigr]
+\prod_{n=1}^N \Bigl[ p(\mathbf{z}_n \mid \mathbf{m}) \Bigr]
+\prod_{k=1}^K \prod_{i=1}^{D_k} \Bigl[ p(\mu_{ki} \mid \tau_{ki}) p(\tau_{ki}) \Bigr]
+p(\mathbf{m}) \\
+&= \prod_{n=1}^N \prod_{k=1}^K \Bigl[ p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n) p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k) \Bigr]
+\prod_{k=1}^K \prod_{i=1}^{D_k} \Bigl[ p(\mu_{ki} \mid \tau_{ki}, a_0, b) p(\tau_{ki} \mid v, s) \Bigr]
+\prod_{n=1}^N \Bigl[ p(\mathbf{z}_n \mid \mathbf{m}) \Bigr]
+p(\mathbf{m} \mid \boldsymbol \alpha_0) \\
+&= \prod_{n=1}^N \Biggl\{ p(\mathbf{z}_n \mid \mathbf{m}) \prod_{k=1}^K \Bigl[ p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n) p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k) \Bigr] \Biggr\}
+\prod_{k=1}^K \prod_{i=1}^{D_k} \Bigl[ p(\mu_{ki} \mid \tau_{ki}, a_0, b) p(\tau_{ki} \mid v, s) \Bigr]
+p(\mathbf{m} \mid \boldsymbol \alpha_0)
+\end{aligned}
+$$
 
 
-%% --- Top-level hyperparameters ---
-alpha0("$$\vec{\alpha_0}$$")@{ shape: text }
+with the corresponding graphical representation:
 
-a0("$$a_0$$")@{ shape: text }
-b("$$b$$")@{ shape: text }
-v("$$v$$")@{ shape: text }
-s("$$s$$")@{ shape: text }
+```{bayesnet}
+% Define nodes
+\node[obs]                               (x)  {$\mathbf{x}_n$};
+%\node[latent, above=of x, xshift=-1.2cm] (z)  {$\mathbf{z}_n$};
+%\node[latent, above=of x, xshift=1.2cm]  (h)  {$\mathbf{h}_{kn}$};
+%\node[latent, right=2cm of x]            (m)  {$\mathbf{m}$};
+\node[latent, above=of x, xshift=1.2cm] (z)  {$\mathbf{z}_n$};
+\node[latent, above=of x, xshift=-1.2cm]  (h)  {$\mathbf{h}_{kn}$};
+\node[latent, above=of z]            (m)  {$\mathbf{m}$};
+\node[latent, above=of h, xshift=-1.2cm]                            (mu) {$\mu_{ki}$};
+\node[latent, above=of h, xshift=1.2cm]                            (tau){$\tau_{ki}$};
 
-m(("$$\vec{m}$$")):::randvar
-alpha0 --> m 
-m --> z_n
+% Define hyperparameters
+\node[const, above=of m]                              (alpha0)  {$\boldsymbol{\alpha}_0$} ; %
+\node[const, above=of mu, xshift=-0.5cm]                              (a0)      {$a_0$} ; %
+\node[const, above=of mu, xshift=0.5cm]                              (b)       {$b$} ; %
+\node[const, above=of tau, xshift=0.5cm]                              (s)       {$s$} ; %
+\node[const, above=of tau, xshift=-0.5cm]                              (v)       {$v$} ; %
 
-a0 --> mu_ki
-b --> mu_ki
+%\node[det, above=1.8 of h]            (dot) {dot} ; % 
 
-v --> tau_ki
-s --> tau_ki
+% Factors
+%\factor[above=of mu] {mu-f} {left:$\mathcal{N}$} {a0} {mu} ; %
+%\factor[above=of mu] {mu-f} {left:$\mathcal{N}$} {} {} ; %
+%\factor[above=of tau] {tau-f} {left:$\mathcal{G}$} {v,s} {tau} ; %
+%\factor[above=of m] {m-f} {left:Dir} {alpha0} {m} ; %
+%\factor[above=of z] {z-f} {left:Multi} {m} {z} ; %
 
-z_n --> h_kn
+% Connect the nodes
+%\edge[-] {b,tau} {dot} ;
+\edge {h,z} {x} ; %
+\edge {tau, mu, z} {h} ; %
+\edge {m} {z} ; %
+\edge {alpha0} {m} ; %
+%\edge {a0, b, tau} {mu} ; %
+%\edge {tau} {mu} ; %
+%\edge {s, v} {tau} ; %
+%\factoredge {a0,dot} {mu-f} {mu} ; %
+%\factoredge {a0,b,tau} {mu-f} {mu} ; %
+\edge {a0,b,tau} {mu};
+\edge {v,s} {tau};
 
-%% --- Plate over k=1..K ---
-subgraph Plate_K ["$$k=1\\dots K$$"]
-    %% --- Plate over Dk=1..Dk ---
-    subgraph Plate_Dk ["$$i=1\\dots D_k$$"]
-        tau_ki(("$$\tau_{ki}$$")):::randvar
-        mu_ki(("$$\mu_{ki}$$")):::randvar
-
-        tau_ki --> mu_ki
-    end
-end
-
-%% --- Plate over k=1..K and n=1..N ---
-subgraph Plate_KN_n ["$$n=1\\dots N$$"]
-    subgraph Plate_KN_k ["$$k=1\\dots K$$"]
-        h_kn(("$$\vec{h_{kn}}$$")):::randvar
-    end
-    z_n(("$$\vec{z_n}$$")):::randvar
-    x_n(("$$\vec{x_n}$$")):::obs
-end
-
-tau_ki --> h_kn
-mu_ki --> h_kn
-
-h_kn --> x_n
-z_n --> x_n
-
-classDef plate fill:#eee,stroke:#000,stroke-width:1px,color:#000
-class Plate_K plate
-class Plate_Dk plate
-class Plate_KN_k plate
-class Plate_KN_n plate
+% Plates
+\plate {plateParams} {(mu) (tau)} {\(i=1,\ldots, D_k\)};
+\plate {plateK} {(mu) (tau) (h)} {\(k=1,\ldots,K\)};
+\plate {plateN} {(z) (x) (h)} {\(n=1,\ldots,N\)};
+%\plate {yx} {(x)(y)} {$N$} ;
+%\plate {} {(w)(y)(yx.north west)(yx.south west)} {$M$} ;
 ```
 
 **References**

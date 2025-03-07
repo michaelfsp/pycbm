@@ -41,8 +41,10 @@ where:
 - $0 \leq r_{kn} \leq 1$ is the responsibility of model $k$ for subject $n$
 - $\boldsymbol \theta_{kn}$ is the mean and $\mathbf A_{kn}$ the precision, respectively, of subject level Gaussian distribution of parameter value estimates
 - $\nu_k$ and $\beta_k$ are scalars
-- $\boldsymbol \tau_k$ and $\boldsymbol \sigma_k$ are vectors of length $D_k$
+- $\mathbf{a}_k$, $\boldsymbol \tau_k$ and $\boldsymbol \sigma_k$ are vectors of length $D_k$
+- $\mathcal{N}$ and $\mathcal{G}$ are the Gaussian and Gamma distributions, respectively
 - $\mathcal{G}(\boldsymbol \tau_k | \nu_k, \boldsymbol \sigma_k) = \prod_{i=1}^{D_k} \mathcal{G}(\tau_{ki} \mid \nu_{k}, \sigma_{ki})$
+- $\boldsymbol \alpha$ is a vector of length $K$
 
 ## Algorithm
 After initialization, the HBI algorithm iterates over four main steps until convergence:
@@ -198,6 +200,8 @@ If $\hat d < \text{tolx}$ stop iteration, otherwise go to 1. Default value of co
 ### Dependency graph
 
 ```mermaid
+:align: center
+:caption: Dependency graph
 graph TD
 
     %%{init: {"flowchart": {"defaultRenderer": "elk"}, "themeVariables": {"fontSize": "20px"}} }%%
@@ -296,7 +300,7 @@ graph TD
     Akn --> qHZ
     rkn --> qHZ
 
-    subgraph factors
+    subgraph components
         qmutau("$$q(\mu,\tau)$$"):::q
         qm("$$q(m)$$"):::q
         qHZ("$$q(H,Z)$$"):::q
@@ -308,7 +312,7 @@ graph TD
     qHZ --> qHZmutaum
 
     classDef factors fill:#eee,stroke:#000,stroke-width:1px,color:#000
-    class factors factors
+    class components factors
     class hyperparameters factors
 ```
 
