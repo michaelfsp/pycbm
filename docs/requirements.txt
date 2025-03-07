@@ -7,3 +7,5 @@ sphinx-copybutton
 sphinx-math-dollar
 sphinxcontrib-bibtex
 sphinxcontrib-mermaid
+sphinxcontrib-tikz
+sphinxcontrib-bayesnet
