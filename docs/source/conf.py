@@ -24,15 +24,19 @@ extensions = [
     "sphinx.ext.mathjax",
     # "sphinx.ext.graphviz",
     "autoapi.extension",
-    "notfound.extension",
     # "nbsphinx",
     "sphinx_copybutton",
     "sphinx_math_dollar",
     "sphinxcontrib.bibtex",
     "sphinxcontrib.mermaid",
+    # "notfound.extension",
+    "sphinxcontrib.tikz",
+    "sphinxcontrib.bayesnet",
 ]
 
-mathjax_config = {
+# notfound_ulrs_prefix = None
+
+mathjax3_config = {
     "tex2jax": {
         "inlineMath": [["$", "$"], ["\\(", "\\)"]],
         "displayMath": [["$$", "$$"], ["\\[", "\\]"]],

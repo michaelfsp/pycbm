@@ -84,42 +84,83 @@ $$
 
 The full probabilistic model is then:
 
-$$
-p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-p(\mathbf{X} \mid \mathbf{H}, \mathbf{Z}) 
-p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) 
-p(\mathbf{Z} \mid \mathbf{m}) 
-p(\boldsymbol{\mu} \mid \boldsymbol{\tau}) 
-p(\boldsymbol{\tau}) 
-p(\mathbf{m})
-$$
-.
+
 
 $$
 p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-p(\mathbf{X} \mid \mathbf{H}, \mathbf{Z}) 
-p(\mathbf{H} \mid \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}) 
-p(\mathbf{Z} \mid \mathbf{m}) 
-p(\boldsymbol{\mu}, \boldsymbol{\tau}) 
-p(\mathbf{m})
+(\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_{n}))
+(\prod_n \prod_k \prod_{D_k} p(h_{kni} \mid \mathbf{z}_{n}, \mu_{ki}, \tau_{ki}))
+(\prod_n p(\mathbf{z}_n \mid \mathbf{m}))
+(\prod_k \prod_{D_k} p(\mu_{ki} \mid \tau_{ki}, a_0, b))
+(\prod_k \prod_{D_k} p(\tau_{ki} \mid v, s))
+p(\mathbf{m} \mid \boldsymbol \alpha_0)
 $$
 
 $$
 p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
-\prod_n \prod_k p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k)
+p(\mathbf{m} \mid \boldsymbol \alpha_0)
 \prod_n p(\mathbf{z}_n \mid \mathbf{m})
-\prod_k p(\boldsymbol \mu_k \mid \boldsymbol \tau_k)
-p(\boldsymbol \tau_k)
-p(\mathbf{m})
+\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_{n})
+\prod_k \prod_{D_k} p(\mu_{ki} \mid \tau_{ki}, a_0, b) p(\tau_{ki} \mid v, s) \prod_n p(h_{kni} \mid \mathbf{z}_{n}, \mu_{ki}, \tau_{ki})
 $$
 
+Note: due to rendering limitations of $\LaTeX$ expressions in mermaid, $\vec{(\cdot)}$ notation is used here instead of bold face notation, for example $\vec{s}$ instead of $\mathbf{s}$.
+
+```mermaid
+:align: center
+:caption: Graphical representation of the probabilistic model
+flowchart TB
+
+%%{init: {"flowchart": {"defaultRenderer": "elk"}, "themeVariables": {"fontSize": "20px"}} }%%
+classDef randvar   fill:#fff,stroke:#000,stroke-width:1px,color:#000
+classDef obs       fill:#ccc,stroke:#000,stroke-width:1px,color:#000
+
+alpha0("$$\vec{\alpha_0}$$")@{ shape: text }
+a0("$$\vec{a_0}$$")@{ shape: text }
+b("$$b$$")@{ shape: text }
+v("$$v$$")@{ shape: text }
+s("$$\vec{s}$$")@{ shape: text }
+
+m(("$$\vec{m}$$")):::randvar
+Z(("$$Z$$")):::randvar
+H(("$$H$$")):::randvar
+X(("$$\mathbf{X}$$")):::obs
+mu(("$$\vec{\mu}$$")):::randvar
+tau(("$$\vec{\tau}$$")):::randvar
+
+alpha0 --> m
+m --> Z
+
+a0 --> mu
+b --> mu
+v --> tau
+s --> tau
+
+tau --> mu
+tau --> H
+mu --> H
+
+Z --> H
+Z --> X
+
+H --> X
+```
+
 $$
-p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) = 
-\prod_n \prod_k p(\mathbf{x}_n | \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
-\prod_n \prod_k p(\mathbf{h}_{kn} \mid \mathbf{z}_{n}, \boldsymbol{\mu}_k, \boldsymbol{\tau}_k)
-\prod_n p(\mathbf{z}_n \mid \mathbf{m})
-\prod_k \prod_{D_k} p(\mu_{ki} \mid \tau_{ki})
-\prod_{D_k} p(\tau_{ki} \mid v, s)
-p(\mathbf{m} \mid \boldsymbol \alpha)
+\begin{aligned}
+p(\mathbf{X}, \mathbf{H}, \mathbf{Z}, \boldsymbol{\mu}, \boldsymbol{\tau}, \mathbf{m}) 
+&=
+\prod_{n=1}^N \Biggl\{
+\;p(\mathbf{z}_n \mid \mathbf{m})
+\prod_{k=1}^K \Bigl[
+p(\mathbf{x}_n \mid \mathbf{h}_{kn}, M_k, \mathbf{z}_n)
+\prod_{i=1}^{D_k} p(h_{kni} \mid \mathbf{z}_n, \mu_{ki}, \tau_{ki})
+\Bigr]
+\Biggr\} \\
+&\quad\times 
+\prod_{k=1}^K \prod_{i=1}^{D_k} \Bigl[
+p(\mu_{ki} \mid \tau_{ki}, a_0, b) \; p(\tau_{ki} \mid v, s)
+\Bigr]
+\; p(\mathbf{m} \mid \boldsymbol{\alpha}_0).
+\end{aligned}
 $$

@@ -378,6 +378,68 @@ graph TD
     rkn --> qHZ
 ```
 
+```mermaid
+:align: center
+:caption: Detailed graphical representation of the probabilistic model
+flowchart LR
+
+%%{init: {"flowchart": {"defaultRenderer": "elk"}, "themeVariables": {"fontSize": "20px"}} }%%
+classDef randvar   fill:#fff,stroke:#000,stroke-width:1px,color:#000
+classDef obs       fill:#ccc,stroke:#000,stroke-width:1px,color:#000
+
+
+%% --- Top-level hyperparameters ---
+alpha0("$$\vec{\alpha_0}$$")@{ shape: text }
+
+a0("$$a_0$$")@{ shape: text }
+b("$$b$$")@{ shape: text }
+v("$$v$$")@{ shape: text }
+s("$$s$$")@{ shape: text }
+
+m(("$$\vec{m}$$")):::randvar
+alpha0 --> m 
+m --> z_n
+
+a0 --> mu_ki
+b --> mu_ki
+
+v --> tau_ki
+s --> tau_ki
+
+z_n --> h_kn
+
+%% --- Plate over k=1..K ---
+subgraph Plate_K ["$$k=1\\dots K$$"]
+    %% --- Plate over Dk=1..Dk ---
+    subgraph Plate_Dk ["$$i=1\\dots D_k$$"]
+        tau_ki(("$$\tau_{ki}$$")):::randvar
+        mu_ki(("$$\mu_{ki}$$")):::randvar
+
+        tau_ki --> mu_ki
+    end
+end
+
+%% --- Plate over k=1..K and n=1..N ---
+subgraph Plate_KN_n ["$$n=1\\dots N$$"]
+    subgraph Plate_KN_k ["$$k=1\\dots K$$"]
+        h_kn(("$$\vec{h_{kn}}$$")):::randvar
+    end
+    z_n(("$$\vec{z_n}$$")):::randvar
+    x_n(("$$\vec{x_n}$$")):::obs
+end
+
+tau_ki --> h_kn
+mu_ki --> h_kn
+
+h_kn --> x_n
+z_n --> x_n
+
+classDef plate fill:#eee,stroke:#000,stroke-width:1px,color:#000
+class Plate_K plate
+class Plate_Dk plate
+class Plate_KN_k plate
+class Plate_KN_n plate
+```
 
 **References**
 ```{eval-rst}
