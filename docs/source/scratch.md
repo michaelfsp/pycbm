@@ -164,3 +164,12 @@ p(\mu_{ki} \mid \tau_{ki}, a_0, b) \; p(\tau_{ki} \mid v, s)
 \; p(\mathbf{m} \mid \boldsymbol{\alpha}_0).
 \end{aligned}
 $$
+
+ELBO (?):
+$$
+\begin{aligned}
+L &= \sum_{n=1}^{N} \sum_{k=1}^{K} r_{kn} \Biggl[ \log f_{kn} + \lambda_k + \frac{D_k}{2}\log(2\pi) - \frac{1}{2}\log\left|A_{kn}\right| \\
+&\quad\quad\quad + \psi(\alpha_k) - \psi\Bigl(\sum_{j=1}^{K}\alpha_j\Bigr) - \log r_{kn} \Biggr] \\
+&\quad - \sum_{k=1}^{K} \mathrm{KL}\Bigl[q(\mu_k,\tau_k) \,\|\, p(\mu_k,\tau_k)\Bigr] - \mathrm{KL}\Bigl[\mathrm{Dir}(m|\alpha) \,\|\, \mathrm{Dir}(m|\alpha_0)\Bigr].
+\end{aligned}
+$$

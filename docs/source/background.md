@@ -72,3 +72,9 @@ $$
 - the prior mean is in the middle of their theoretical range
 - the difference between the maximum and minimum 'penalty' caused by the prior is less than one chance-level choice in 90% of the theoretical range of the parameter
 
+
+**References**
+```{eval-rst}
+.. bibliography:: refs.bib
+    :filter: docname in docnames
+```
