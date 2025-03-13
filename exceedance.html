@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Exceedance probabilities &#8212; pyCBM  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=eba8b062" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script>window.MathJax = {"tex2jax": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "displayMath": [["$$", "$$"], ["\\[", "\\]"]]}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'exceedance';</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Group posteriors and statistical testing of parameter values" href="group_posterior.html" />
+    <link rel="prev" title="HBI algorithm" href="hbi_algorithm.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/pycbm.webp" class="logo__image only-light" alt="pyCBM  documentation - Home"/>
+    <script>document.write(`<img src="_static/pycbm.webp" class="logo__image only-dark" alt="pyCBM  documentation - Home"/>`);</script>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+ <script>
+ document.write(`
+   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <span class="search-button__default-text">Search</span>
+    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+   </button>
+ `);
+ </script></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hbi_algorithm.html">HBI algorithm</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Exceedance probabilities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="group_posterior.html">Group posteriors and statistical testing of parameter values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/cbm/index.html">pycbm.cbm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/config/index.html">pycbm.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/examples/index.html">pycbm.examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/exceedance/index.html">pycbm.exceedance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/hbi/index.html">pycbm.hbi</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="autoapi/pycbm/jax/index.html">pycbm.jax</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="autoapi/pycbm/jax/cbm_jax/index.html">pycbm.jax.cbm_jax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="autoapi/pycbm/jax/examples/index.html">pycbm.jax.examples</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/optim/index.html">pycbm.optim</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/plotting/index.html">pycbm.plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoapi/pycbm/utils/index.html">pycbm.utils</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_mf/index.html">model_mf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_mb/index.html">model_mb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL/index.html">model_RL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_RL_jax/index.html">model_RL_jax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL/index.html">model_dualRL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/model_dualRL_jax/index.html">model_dualRL_jax</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/michaelfsp/pycbm" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Exceedance probabilities</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exceedance-probability">Exceedance probability</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#protected-exceedance-probability">Protected exceedance probability</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="exceedance-probabilities">
+<h1>Exceedance probabilities<a class="headerlink" href="#exceedance-probabilities" title="Link to this heading">#</a></h1>
+<section id="exceedance-probability">
+<h2>Exceedance probability<a class="headerlink" href="#exceedance-probability" title="Link to this heading">#</a></h2>
+<p>A useful model selection metric is the exceedance probability <span id="id1">[<a class="reference internal" href="#id7" title="Klaas Enno Stephan, Will D. Penny, Jean Daunizeau, Rosalyn J. Moran, and Karl J. Friston. Bayesian model selection for group studies. NeuroImage, 46(4):1004–1017, July 2009. doi:10.1016/j.neuroimage.2009.03.025.">SPD+09</a>]</span>. The exceedance probability of the <span class="math notranslate nohighlight">\(k\)</span>-th model, <span class="math notranslate nohighlight">\(\phi_k\)</span>, is defined as the probability that the model <span class="math notranslate nohighlight">\(M_k\)</span> is more likely than any of the other models in the considered model space <span id="id2">[<a class="reference internal" href="hbi_algorithm.html#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+\phi_k = \mathrm{Prob}(m_k &gt; m_j | \boldsymbol \alpha), \quad \forall j \neq k
+\]</div>
+<p>In <code class="docutils literal notranslate"><span class="pre">pycbm</span></code> the exceedance probability is through a closed form expression for the cases when number of models <span class="math notranslate nohighlight">\(K\)</span> is equal to 2 and by sampling when <span class="math notranslate nohighlight">\(K&gt;2\)</span>. Refer to <code class="docutils literal notranslate"><span class="pre">pycbm.exceedance</span></code> for implementation details.</p>
+</section>
+<section id="protected-exceedance-probability">
+<h2>Protected exceedance probability<a class="headerlink" href="#protected-exceedance-probability" title="Link to this heading">#</a></h2>
+<p>The protected exceedance probability is a more robust model selection measure as it corrects the exceedance probability by taking into account the possibility that any differences between models are merely due to chance, and has been introduced in <span id="id3">Rigoux <em>et al.</em> [<a class="reference internal" href="#id6" title="Lionel Rigoux, Klaas Enno Stephan, Karl J. Friston, and Jean Daunizeau. Bayesian model selection for group studies—revisited. Neuroimage, 84:971–985, 2014.">RSFD14</a>]</span>. The protected exceedance probability of the <span class="math notranslate nohighlight">\(k\)</span>-th model, <span class="math notranslate nohighlight">\(\tilde{\phi}_k\)</span> is given by <span id="id4">[<a class="reference internal" href="hbi_algorithm.html#id2" title="Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. PLOS Computational Biology, 15(6):e1007043, June 2019. doi:10.1371/journal.pcbi.1007043.">PDH+19</a>]</span>:</p>
+<div class="math notranslate nohighlight">
+\[
+\tilde{\phi}_k = \phi_k \bigl(1 - P_0\bigr) + \frac{1}{K} P_0
+\]</div>
+<p>, where</p>
+<div class="math notranslate nohighlight">
+\[
+P_0 = \frac{1}{1 + \exp\bigl(L - L_0\bigr)}
+\]</div>
+<p>, with <span class="math notranslate nohighlight">\(L\)</span> as the evidence lower bound (ELBO). <span class="math notranslate nohighlight">\(L_0\)</span> corresponds to the ELBO under the null hypothesis that there is no difference in model frequencies, which in <code class="docutils literal notranslate"><span class="pre">pycbm</span></code> is obtained by rerunning the HBI algorithm and computing the ELBO when taking the limit <span class="math notranslate nohighlight">\(\boldsymbol \alpha_0 \to +\infty\)</span>, i.e:</p>
+<div class="math notranslate nohighlight">
+\[
+\forall k \in \{1,\dots,n\}, \quad \alpha_{0,k} \to \infty
+\]</div>
+<p>See <code class="docutils literal notranslate"><span class="pre">pycbm.hbi.cbm_hbi_null</span></code> for implementation details.</p>
+<p><strong>References</strong></p>
+<div class="docutils container" id="id1">
+<div role="list" class="citation-list">
+<div class="citation" id="id2" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>PDH+19<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
+<p>Payam Piray, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. Hierarchical Bayesian inference for concurrent model fitting and comparison for group studies. <em>PLOS Computational Biology</em>, 15(6):e1007043, June 2019. <a class="reference external" href="https://doi.org/10.1371/journal.pcbi.1007043">doi:10.1371/journal.pcbi.1007043</a>.</p>
+</div>
+<div class="citation" id="id6" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">RSFD14</a><span class="fn-bracket">]</span></span>
+<p>Lionel Rigoux, Klaas Enno Stephan, Karl J. Friston, and Jean Daunizeau. Bayesian model selection for group studies—revisited. <em>Neuroimage</em>, 84:971–985, 2014.</p>
+</div>
+<div class="citation" id="id7" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">SPD+09</a><span class="fn-bracket">]</span></span>
+<p>Klaas Enno Stephan, Will D. Penny, Jean Daunizeau, Rosalyn J. Moran, and Karl J. Friston. Bayesian model selection for group studies. <em>NeuroImage</em>, 46(4):1004–1017, July 2009. <a class="reference external" href="https://doi.org/10.1016/j.neuroimage.2009.03.025">doi:10.1016/j.neuroimage.2009.03.025</a>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="hbi_algorithm.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">HBI algorithm</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="group_posterior.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Group posteriors and statistical testing of parameter values</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exceedance-probability">Exceedance probability</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#protected-exceedance-probability">Protected exceedance probability</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Michael Pereira
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025, Michael Pereira.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

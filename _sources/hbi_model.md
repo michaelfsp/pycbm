@@ -179,7 +179,7 @@ with the corresponding graphical representation:
 \edge {v,s} {tau};
 
 % Plates
-\plate {plateParams} {(mu) (tau)} {\(i=1,\ldots, D_k\)};
+\plate [inner sep=0.1cm] {plateParams} {(mu) (tau)} {\(i=1,\ldots, D_k\)};
 \plate {plateK} {(mu) (tau) (h)} {\(k=1,\ldots,K\)};
 \plate {plateN} {(z) (x) (h)} {\(n=1,\ldots,N\)};
 %\plate {yx} {(x)(y)} {$N$} ;

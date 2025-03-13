@@ -173,6 +173,8 @@ window.addEventListener("load", () => mermaid.run());
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hbi_algorithm.html">HBI algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceedance.html">Exceedance probabilities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="group_posterior.html">Group posteriors and statistical testing of parameter values</a></li>
 <li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -487,6 +489,14 @@ p(\mu_{ki} \mid \tau_{ki}, a_0, b) \; p(\tau_{ki} \mid v, s)
 \; p(\mathbf{m} \mid \boldsymbol{\alpha}_0).
 \end{aligned}
 \end{split}\]</div>
+<p>ELBO (?):
+$<span class="math notranslate nohighlight">\(
+\begin{aligned}
+L &amp;= \sum_{n=1}^{N} \sum_{k=1}^{K} r_{kn} \Biggl[ \log f_{kn} + \lambda_k + \frac{D_k}{2}\log(2\pi) - \frac{1}{2}\log\left|A_{kn}\right| \\
+&amp;\quad\quad\quad + \psi(\alpha_k) - \psi\Bigl(\sum_{j=1}^{K}\alpha_j\Bigr) - \log r_{kn} \Biggr] \\
+&amp;\quad - \sum_{k=1}^{K} \mathrm{KL}\Bigl[q(\mu_k,\tau_k) \,\|\, p(\mu_k,\tau_k)\Bigr] - \mathrm{KL}\Bigl[\mathrm{Dir}(m|\alpha) \,\|\, \mathrm{Dir}(m|\alpha_0)\Bigr].
+\end{aligned}
+\)</span>$</p>
 </section>
 </section>
 

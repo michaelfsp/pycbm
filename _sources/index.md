@@ -9,6 +9,8 @@ caption: Contents:
 background
 hbi_model
 hbi_algorithm
+exceedance
+group_posterior
 different_from_matlab
 ```
 
@@ -49,7 +51,7 @@ This documentation is structured to provide a comprehensive guide to pyCBM:
 *   **Different from MATLAB:** Highlights the differences between the Python implementation and the original MATLAB code.
 
 ## Acknowledgements
-I would like to thank Dean Rance for valuable input regarding this documentation.
+Thanks to Dean Rance for feedback on this documentation.
 
 ## Indices and tables
 

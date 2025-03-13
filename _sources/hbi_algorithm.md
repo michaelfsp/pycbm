@@ -197,11 +197,11 @@ $$
 
 If $\hat d < \text{tolx}$ stop iteration, otherwise go to 1. Default value of covergence criterium is $\text{tolx}=0.01$. See `tolx` in `cbm_hbi_config`. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to `50` iterations (see `maxiter` in `cbm_hbi_config`).
 
-### Dependency graph
+### Computation dependency graph
 
 ```mermaid
 :align: center
-:caption: Dependency graph
+:caption: Computation dependency graph
 graph TD
 
     %%{init: {"flowchart": {"defaultRenderer": "elk"}, "themeVariables": {"fontSize": "20px"}} }%%
@@ -300,7 +300,7 @@ graph TD
     Akn --> qHZ
     rkn --> qHZ
 
-    subgraph components
+    subgraph components["variational factors"]
         qmutau("$$q(\mu,\tau)$$"):::q
         qm("$$q(m)$$"):::q
         qHZ("$$q(H,Z)$$"):::q

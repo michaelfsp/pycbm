@@ -57,7 +57,7 @@ window.addEventListener("load", () => mermaid.run());
     <script>DOCUMENTATION_OPTIONS.pagename = 'hbi_algorithm';</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Differences from original MATLAB CBM" href="different_from_matlab.html" />
+    <link rel="next" title="Exceedance probabilities" href="exceedance.html" />
     <link rel="prev" title="HBI probabilistic model" href="hbi_model.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -173,6 +173,8 @@ window.addEventListener("load", () => mermaid.run());
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hbi_model.html">HBI probabilistic model</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">HBI algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceedance.html">Exceedance probabilities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="group_posterior.html">Group posteriors and statistical testing of parameter values</a></li>
 <li class="toctree-l1"><a class="reference internal" href="different_from_matlab.html">Differences from original MATLAB CBM</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="autoapi/index.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="autoapi/pycbm/index.html">pycbm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -330,7 +332,7 @@ document.write(`
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-graph">Dependency graph</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#computation-dependency-graph">Computation dependency graph</a></li>
 </ul>
 </li>
 </ul>
@@ -546,8 +548,8 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 <p>If <span class="math notranslate nohighlight">\(\hat d &lt; \text{tolx}\)</span> stop iteration, otherwise go to 1. Default value of covergence criterium is <span class="math notranslate nohighlight">\(\text{tolx}=0.01\)</span>. See <code class="docutils literal notranslate"><span class="pre">tolx</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to <code class="docutils literal notranslate"><span class="pre">50</span></code> iterations (see <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>).</p>
 </section>
 </section>
-<section id="dependency-graph">
-<h3>Dependency graph<a class="headerlink" href="#dependency-graph" title="Link to this heading">#</a></h3>
+<section id="computation-dependency-graph">
+<h3>Computation dependency graph<a class="headerlink" href="#computation-dependency-graph" title="Link to this heading">#</a></h3>
 <figure class="align-center" id="id2">
 <pre  class="mermaid">
         graph TD
@@ -648,7 +650,7 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
     Akn --&gt; qHZ
     rkn --&gt; qHZ
 
-    subgraph components
+    subgraph components[&quot;variational factors&quot;]
         qmutau(&quot;$$q(\mu,\tau)$$&quot;):::q
         qm(&quot;$$q(m)$$&quot;):::q
         qHZ(&quot;$$q(H,Z)$$&quot;):::q
@@ -663,7 +665,7 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
     class components factors
     class hyperparameters factors
     </pre><figcaption>
-<p><span class="caption-text">Dependency graph</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+<p><span class="caption-text">Computation dependency graph</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p><strong>References</strong></p>
@@ -700,11 +702,11 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
       </div>
     </a>
     <a class="right-next"
-       href="different_from_matlab.html"
+       href="exceedance.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Differences from original MATLAB CBM</p>
+        <p class="prev-next-title">Exceedance probabilities</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -739,7 +741,7 @@ r_{kn} = \frac{\rho_{kn}}{\sum_{j=1}^{K} \rho_{jn}},
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependency-graph">Dependency graph</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#computation-dependency-graph">Computation dependency graph</a></li>
 </ul>
 </li>
 </ul>
