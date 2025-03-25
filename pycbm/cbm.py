@@ -392,7 +392,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
         print(f"Number of samples: {N}\n")
         print(f"Number of parameters: {d}\n")
         print(
-            f"Number of initializations: {numinit+1}\n"
+            f"Number of initializations: {numinit + 1}\n"
         )  # The prior mean is used as an additional init so we add 1 to numinit
         print("-" * 70)
 
@@ -429,9 +429,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
 
     if pconfig["parallel"]:
         parallel_objs = [
-            cbm_lap_loop.remote(
-                n=n, data=data, model=model, prior=prior, pconfig=pconfig
-            )
+            cbm_lap_loop.remote(data=data[n], model=model, prior=prior, pconfig=pconfig)
             for n in range(N)
         ]
         parallel_res = ray.get(parallel_objs)
@@ -474,7 +472,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
         for n in tqdm(range(N)):
             if verbose:
                 with open(logfile, "a") as fid:
-                    print(f"Subject: {n+1:02d}", file=fid)
+                    print(f"Subject: {n + 1:02d}", file=fid)
 
             dat = data[n]
             loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
@@ -608,7 +606,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
 
 
 @ray.remote
-def cbm_lap_loop(n, data, model, prior, pconfig):
+def cbm_lap_loop(data, model, prior, pconfig):
     verbose = pconfig["verbose"]
 
     mu = prior["mean"]
@@ -620,9 +618,8 @@ def cbm_lap_loop(n, data, model, prior, pconfig):
     #     with open(logfile, "a") as fid:
     #         print(f"Subject: {n+1:02d}", file=fid)
 
-    dat = data[n]
     loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
-        dat, model, prior, pconfig, None, "LAP"
+        data, model, prior, pconfig, None, "LAP"
     )
 
     if flag_n != 1 and pconfig["tolgrad_liberal"]:
@@ -646,7 +643,7 @@ def cbm_lap_loop(n, data, model, prior, pconfig):
                 ptconfig = pconfig.copy()
                 ptconfig["tolgrad"] = tolgrad
                 loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
-                    dat, model, prior, ptconfig, 0, "LAP"
+                    data, model, prior, ptconfig, 0, "LAP"
                 )
                 theta_n_l.append(theta_n)
                 loglik_n_l.append(loglik_n)
@@ -680,7 +677,7 @@ def cbm_lap_loop(n, data, model, prior, pconfig):
             #             file=fid,
             #         )
             theta_n = mu
-            loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, dat)
+            loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, data)
             A_n = np.nan * np.ones((d, d))
             G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
         else:
