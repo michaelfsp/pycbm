@@ -35,10 +35,7 @@ fname_mb = os.path.join(example_2step_task_dir, "lap_mb.pickle")
 
 pconfig_def = {
     "parallel": False,
-    # "explicit_hess": False,
     "interface": "scipy",
-    "algorithm": "L-BFGS-B",
-    # "explicit_hess": "optimagic",
     "explicit_hess": "numdifftools",
 }
 
@@ -135,8 +132,17 @@ fcbm_maps = [
 # 4th input: a file address for saving the output
 fname_hbi = os.path.join(example_2step_task_dir, "hbi_2step.pickle")
 
+hbi_configs = {
+    "parallel": True,
+}
+
 cbm = pycbm.cbm_hbi(
-    data, models, fcbm_maps, fname_hbi, optimconfigs=copy.deepcopy(pconfig_def)
+    data,
+    models,
+    fcbm_maps,
+    fname_hbi,
+    optimconfigs=copy.deepcopy(pconfig_def),
+    config=hbi_configs,
 )
 # Running this command prints a report
 

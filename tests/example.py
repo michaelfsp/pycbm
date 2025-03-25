@@ -50,9 +50,9 @@ fname_RL = os.path.join(example_RL_task_dir, "lap_RL.pickle")
 fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 
 # %% 8
-pconfig_def = {
+optconfig = {
     "parallel": False,
-    "explicit_hess": False,
+    "explicit_hess": "numdifftools",
     "interface": "scipy",
 }
 
@@ -61,7 +61,7 @@ cbm, success = pycbm.cbm_lap(
     model_RL,
     prior_RL,
     fname_RL,
-    pconfig=copy.deepcopy(pconfig_def),
+    pconfig=copy.deepcopy(optconfig),
 )
 
 # %% 9
@@ -70,7 +70,7 @@ cbm, success = pycbm.cbm_lap(
     model_dualRL,
     prior_dualRL,
     fname_dualRL,
-    pconfig=copy.deepcopy(pconfig_def),
+    pconfig=copy.deepcopy(optconfig),
 )
 
 # %% 10
@@ -87,32 +87,9 @@ fcbm_maps = [fname_RL, fname_dualRL]
 fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 
 # %% 12
-optimconfig = {
-    # "verbose": True,
-    # "algorithm": "BFGS",
-    # "algorithm": "L-BFGS-B",
-    "gradient": "off",
-    "hessian": "off",
-    "objective_limit": -1e-10,
-    "tolgrad": 0.001001,
-    "tolgrad_liberal": [0.1],
-    "inits": [],
-    # "numinit": min(7 * d, 100),
-    "numinit_med": 70,
-    "numinit_up": 100,
-    "prior_for_bads": 1,
-    "interface": "scipy",
-    "explicit_hess": False,  # False, 'numdifftools' or 'estimagic'
-    "parallel": False,
-    # separator
-    "implicit": False,
-}
-
-
-# "parallel": True,
-
 hbi_config = {
     "parallel": False,
+    "initialize": "cluster_r",
 }
 
 out = pycbm.cbm_hbi(
@@ -121,7 +98,7 @@ out = pycbm.cbm_hbi(
     fcbm_maps,
     fname_hbi,
     config=hbi_config,
-    optimconfigs=optimconfig,
+    optimconfigs=optconfig,
 )
 # Running this command, prints a report on your matlab output
 # (e.g. on the command window)
@@ -129,7 +106,7 @@ cbm = out
 
 
 # %% 13
-print(cbm["output"])
+# print(cbm["output"])
 
 # %% 14
 model_frequency = cbm["output"]["model_frequency"]
