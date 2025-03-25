@@ -57,7 +57,10 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
 
     # Initialize HBI with given or default values
     inits, priors = cbm_hbi_init(
-        fcbm_maps, hyper, isnull, config.get("initialize", None)
+        flap=fcbm_maps,
+        hyper=hyper,
+        limInf=isnull,
+        initialize_r=config.get("initialize", None),
     )
 
     # Save user inputs for reference
@@ -596,7 +599,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     math["qmutau"] = qmutau
 
     # Calculate exceedance probabilities
-    math["exceedance"] = cbm_hbi_exceedance(math["qm"]["alpha"])
+    math["exceedance"] = cbm_hbi_exceedance(alpha=math["qm"]["alpha"])
 
     # Create an easy-to-understand output dict
     theta = math["qhquad"]["theta"]
@@ -1353,16 +1356,18 @@ def cbm_hbi_null(data, fname_cbm):
     isnull = True
 
     config = cbm_hbi_config(config)
-    inits, priors = cbm_hbi_init(fcbm_maps, hyper, isnull, config["initialize"])
+    inits, priors = cbm_hbi_init(
+        flap=fcbm_maps, hyper=hyper, limInf=isnull, initialize_r=config["initialize"]
+    )
 
-    # Run HBI
+    # Run HBI under null
     cbm0 = cbm_hbi_hbi(data, user_input, inits, priors)
 
     # Use cbm0 to compute protected exceedance probability
     alpha = cbm["math"]["qm"]["alpha"]
     L = cbm["math"]["bound"]["bound"]["L"]
     L0 = cbm0["math"]["bound"]["bound"]["L"]
-    cbm["exceedance"] = cbm_hbi_exceedance(alpha, L, L0)
+    cbm["exceedance"] = cbm_hbi_exceedance(alpha=alpha, L=L, L0=L0)
 
     # Update cbm
     cbm["output"]["protected_exceedance_prob"] = cbm["exceedance"]["pxp"]
