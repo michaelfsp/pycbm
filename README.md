@@ -10,7 +10,7 @@ It features some improvements over the original MATLAB toolbox, including:
 The documentation is available at: https://michaelfsp.github.io/pycbm
 
 ## Acknowledgements
-I would like to thank Dean Rance for valuable input regarding this documentation.
+Thanks to Dean Rance for feedback on the documentation.
 
 ## References
 Piray, Payam, Amir Dezfouli, Tom Heskes, Michael J. Frank, and Nathaniel D. Daw. “Hierarchical Bayesian Inference for Concurrent Model Fitting and Comparison for Group Studies.” Edited by Hugues Berry. PLOS Computational Biology 15, no. 6 (June 18, 2019): e1007043. https://doi.org/10.1371/journal.pcbi.1007043.
