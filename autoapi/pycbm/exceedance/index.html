@@ -331,11 +331,11 @@ document.write(`
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.exceedance.cbm_hbi_exceedance" title="pycbm.exceedance.cbm_hbi_exceedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_exceedance</span></code></a>(alpha[, L, L0, calc_pxp_bor])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.exceedance.cbm_hbi_exceedance" title="pycbm.exceedance.cbm_hbi_exceedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_exceedance</span></code></a>(alpha[, L, L0, calc_pxp_bor, Nsamp])</p></td>
 <td><p>Calculate exceedance probabilities, protected exceedance probabilities,</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.exceedance.compute_exceedance" title="pycbm.exceedance.compute_exceedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_exceedance</span></code></a>(alpha, L, L0, Nsamp)</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.exceedance.compute_exceedance" title="pycbm.exceedance.compute_exceedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_exceedance</span></code></a>(alpha[, L, L0, Nsamp])</p></td>
+<td><p>Computes the exceedance probability (XP) for a given set of Dirichlet parameters (alpha). If the</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.exceedance.dirichlet_exceedance" title="pycbm.exceedance.dirichlet_exceedance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dirichlet_exceedance</span></code></a>(alpha[, Nsamp])</p></td>
 <td><p>Compute exceedance probabilities for a Dirichlet distribution.</p></td>
@@ -348,24 +348,81 @@ document.write(`
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">#</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.exceedance.cbm_hbi_exceedance">
-<span class="sig-prename descclassname"><span class="pre">pycbm.exceedance.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_exceedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.nan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.nan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calc_pxp_bor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.exceedance.cbm_hbi_exceedance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pycbm.exceedance.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_exceedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.nan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.nan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calc_pxp_bor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nsamp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000000.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.exceedance.cbm_hbi_exceedance" title="Link to this definition">#</a></dt>
 <dd><p>Calculate exceedance probabilities, protected exceedance probabilities,
 and the Bayesian Omnibus Risk (BOR).</p>
-<p>Parameters:
-- alpha: Parameters of q(m) computed by cbm_hbi.
-- L: Log-evidence computed by cbm_hbi.
-- L0: Log-evidence under the null hypothesis computed by cbm_hbi_null.</p>
-<p>Returns:
-- exceedance: A dict containing all exceedance info.
-- xp: Exceedance probability.
-- pxp: Protected exceedance probability.
-- bor: Bayesian Omnibus Risk.</p>
+<section id="parameters">
+<h3>Parameters:<a class="headerlink" href="#parameters" title="Link to this heading">#</a></h3>
+<dl class="simple">
+<dt>alpha<span class="classifier">array-like</span></dt><dd><p>Parameters of q(m) computed by cbm_hbi representing the Dirichlet distribution.</p>
+</dd>
+<dt>L<span class="classifier">float, optional</span></dt><dd><p>Log-evidence computed by cbm_hbi. Required if calc_pxp_bor is True.</p>
+</dd>
+<dt>L0<span class="classifier">float, optional</span></dt><dd><p>Log-evidence under the null hypothesis computed by cbm_hbi_null. Required if calc_pxp_bor is True.</p>
+</dd>
+<dt>calc_pxp_bor<span class="classifier">bool, default=False</span></dt><dd><p>Whether to return protected exceedance probabilities and Bayesian Omnibus Risk as separate outputs.</p>
+</dd>
+<dt>Nsamp<span class="classifier">int, default=1e6</span></dt><dd><p>Number of samples to use in computing exceedance probability. Only applicable
+when number of models is larger than 2 (K&gt;2), as for K=2 a sampling approach
+is not required.</p>
+</dd>
+</dl>
+</section>
+<section id="returns">
+<h3>Returns:<a class="headerlink" href="#returns" title="Link to this heading">#</a></h3>
+<dl class="simple">
+<dt>if calc_pxp_bor is False:</dt><dd><dl class="simple">
+<dt>exceedance<span class="classifier">dict</span></dt><dd><p>A dictionary containing all exceedance information (‘xp’, ‘pxp’, ‘bor’, ‘alpha’, ‘L’, ‘L0’).</p>
+</dd>
+</dl>
+</dd>
+<dt>if calc_pxp_bor is True:</dt><dd><dl class="simple">
+<dt>exceedance<span class="classifier">dict</span></dt><dd><p>A dictionary containing all exceedance information.</p>
+</dd>
+<dt>xp<span class="classifier">ndarray</span></dt><dd><p>Exceedance probabilities for each model.</p>
+</dd>
+<dt>pxp<span class="classifier">ndarray</span></dt><dd><p>Protected exceedance probabilities for each model.</p>
+</dd>
+<dt>bor<span class="classifier">float</span></dt><dd><p>Bayesian Omnibus Risk.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.exceedance.compute_exceedance">
-<span class="sig-prename descclassname"><span class="pre">pycbm.exceedance.</span></span><span class="sig-name descname"><span class="pre">compute_exceedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nsamp</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.exceedance.compute_exceedance" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pycbm.exceedance.</span></span><span class="sig-name descname"><span class="pre">compute_exceedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.nan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">np.nan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nsamp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000000.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.exceedance.compute_exceedance" title="Link to this definition">#</a></dt>
+<dd><p>Computes the exceedance probability (XP) for a given set of Dirichlet parameters (alpha). If the
+log-evidence (L), log-evidence under the null hypothesis (L0) are provided, it also returns
+the protected exceedance probability (PXP) and the Bayesian Omnibus Risk (BOR).</p>
+<p>Parameters:
+alpha : array-like</p>
+<blockquote>
+<div><p>Dirichlet parameters representing the prior probabilities of each model.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>L<span class="classifier">float</span></dt><dd><p>Log-evidence of the model.</p>
+</dd>
+<dt>L0<span class="classifier">float</span></dt><dd><p>Log-evidence under the null hypothesis.</p>
+</dd>
+<dt>Nsamp<span class="classifier">int</span></dt><dd><p>Number of samples to use for estimating exceedance probabilities
+when comparing more than two models.</p>
+</dd>
+</dl>
+<p>Returns:
+xp : ndarray</p>
+<blockquote>
+<div><p>Exceedance probabilities for each model.</p>
+</div></blockquote>
+<dl class="simple">
+<dt>pxp<span class="classifier">ndarray</span></dt><dd><p>Protected exceedance probabilities for each model.</p>
+</dd>
+<dt>bor<span class="classifier">float</span></dt><dd><p>Bayesian Omnibus Risk.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.exceedance.dirichlet_exceedance">
