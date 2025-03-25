@@ -113,7 +113,7 @@ Module Contents
 
 
 
-.. py:function:: cbm_lap_loop(n, data, model, prior, pconfig)
+.. py:function:: cbm_lap_loop(data, model, prior, pconfig)
 
 .. py:function:: cbm_loop_quad_lap(data, models, priors, allconfigs, fid, mode='LAP')
 
