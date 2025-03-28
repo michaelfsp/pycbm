@@ -112,10 +112,10 @@ cbm = out
 model_frequency = cbm["output"]["model_frequency"]
 
 # %% 15
-group_mean_RL = cbm["output"]["model_frequency"][0]
+group_mean_RL = cbm["output"]["group_mean"][0]
 # group mean for parameters of model_RL
 
-group_mean_dualRL = cbm["output"]["model_frequency"][1]
+group_mean_dualRL = cbm["output"]["group_mean"][1]
 # group mean for parameters of model_dualRL
 
 # TEST:
