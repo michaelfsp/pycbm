@@ -5,3 +5,9 @@ pycbm/examples/example_RL_task/__pycache__
 .pixi
 *.egg-info
 pycbm/examples/example_2step_task/lap_subjects/*
+docs/build
+pycbm/examples/example_2step_task/hbi_2step.pickle
+pycbm/examples/example_2step_task/lap_hybrid.pickle
+pycbm/examples/example_2step_task/lap_mb.pickle
+pycbm/examples/example_2step_task/lap_mf.pickle
+docs/source/autoapi
