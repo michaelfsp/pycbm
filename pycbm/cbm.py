@@ -567,7 +567,8 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
         "method": "cbm_lap",
         "input": {
             "data": sdata,
-            "model": model.__name__,
+            # "model": model.__name__,
+            "model": getattr(model, "__name__", None),
             "prior": prior,
             "config": pconfig,
             "fname": fname,

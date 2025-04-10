@@ -702,20 +702,32 @@ def hbi_sumstats(r, qh):
     K = len(theta)
     thetabar = [None] * K
     Sdiag = [None] * K
-    Nbar = np.zeros(K)
+    Nbar = np.full(K, np.nan)
 
     for k in range(K):
         Nk = np.sum(r[k, :])
         Nbar[k] = Nk
 
         # Calculate weighted average
-        thetabar[k] = np.sum(theta[k] * r[k, np.newaxis].T, axis=0) / Nk
+        # If no single subject has an r value greater than 0 for model k, then the weighted average of theta values will yield an invalid value in divide because Nk is the sum of all subjects r values for model k. We need to explicitly catch these cases
+        if Nk == 0:
+            # If Nk is zero we can't take the weighted average and use a simple mean instead
+            thetabar[k] = np.mean(theta[k], axis=0)
+        else:
+            thetabar[k] = np.sum(theta[k] * r[k, np.newaxis].T, axis=0) / Nk
 
         # Calculate weighted variance
-        Sdiag[k] = (
-            np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis], axis=0) / Nk
-            - thetabar[k] ** 2
-        )
+        # The same logic applies to the variance (see above)
+        if Nk == 0:
+            Sdiag[k] = np.mean((theta[k] ** 2 + Ainvdiag[k]), axis=0) - thetabar[k] ** 2
+        else:
+            Sdiag[k] = (
+                np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, np.newaxis].T, axis=0) / Nk
+                - thetabar[k] ** 2
+            )
+
+        # temp placeholder
+        # Sdiag[k] = np.sum((theta[k]**2 + Ainvdiag[k]) * r[k, :], axis=1) / Nk - thetabar[k]**2
 
         # square_plus_diag = (theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis]
         # Sdiag2[k] = np.sum(square_plus_diag, axis=0) / Nk - thetabar[k] ** 2
@@ -973,16 +985,23 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
 
     if qmlimInf:
         r = np.ones((K, N)) / K
-    else:
-        for k in range(K):
-            r[k, :] = 1 / np.sum(np.exp(logrho - logrho[k, :]), axis=0)
+    # else:
+    #     for k in range(K):
+    #         r[k, :] = 1 / np.sum(np.exp(logrho - logrho[k, :]), axis=0)
 
     logeps = np.exp(log1p(-1 + np.finfo(float).eps))
     for k in range(K):
         if not qmlimInf:
-            # TODO: check if the inverse matches what is expected
+            # The following two lines are a literal reimplementation but are not very numerically stable
             rarg = logrho - logrho[k, np.newaxis]
-            r[k, :] = 1.0 / np.sum(np.exp(rarg), axis=0)
+            r[k, :] = 1.0 / np.sum(np.exp(rarg, dtype="float128"), axis=0)
+
+            # # Numerically stable calculation of responsibilities
+            # # For each data point (column), calculate the normalized probability for model k
+            # for j in range(N):
+            #     # Using logsumexp for numerical stability
+            #     log_sum = logsumexp(logrho[:, j])
+            #     r[k, j] = np.exp(logrho[k, j] - log_sum)
 
         Nk = np.sum(r[k, :])
         Dk = D[k]
@@ -1000,8 +1019,15 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
         ElogpZ[k] = Nk * qm["Elogm"][k]
         ElogpX[k] = np.sum(r[k, :] * (logf[k, :] - 0.5 * Dk + lambda_[k])) - ElogpH[k]
 
-        rlogr = r[k, :] * log1p(-1 + r[k, :])
-        rlogr[r[k, :] < logeps] = 0
+        # when r is very close to zero logr yields -inf and 0 * -inf will yield a nan
+        # rlogr = r[k, :] * log1p(-1 + r[k, :])
+        # so we explicitly take care of that scenario using these 3 lines
+        # instead of the previous commented out line
+        logr = log1p(-1 + r[k, :])
+        logr[logr == -np.inf] = 0.0
+        rlogr = r[k, :] * logr
+
+        rlogr[r[k, :] < logeps] = 0.0
         ElogqH[k] = np.sum(
             r[k, :] * (-0.5 * Dk - 0.5 * Dk * np.log(2 * np.pi) + 0.5 * logdetA[k, :])
         )
