@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.stats import beta, gamma
+from scipy.special import expit
 
 
 def cbm_hbi_exceedance(alpha, L=np.nan, L0=np.nan, calc_pxp_bor=False, Nsamp=1e6):
@@ -87,7 +88,13 @@ def compute_exceedance(alpha, L=np.nan, L0=np.nan, Nsamp=1e6):
         # Comparison of >2 models: use sampling approach
         xp = dirichlet_exceedance(alpha, Nsamp)
 
-    bor = 1 / (1 + np.exp(L - L0))
+    # The direct implementation of the expression bor = 1 / (1 + np.exp(L - L0))
+    # is numerically unstable when L is much larger than L0
+    # However, 1 / (1 + np.exp(L - L0)) is equivalent to sigmoid(-(L - L0)), where sigmoid is the logistic sigmoid function
+    # Scipy has a numerically stable implementatin of the logistic sigmoid function as scipy.special.expit
+    # which we will use instead
+    bor = expit(-(L - L0))
+
     # Compute protected exceedance probs - Eq 7 in Rigoux et al.
     pxp = (1 - bor) * xp + bor / K
 
