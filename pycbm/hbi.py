@@ -992,16 +992,13 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
     logeps = np.exp(log1p(-1 + np.finfo(float).eps))
     for k in range(K):
         if not qmlimInf:
-            # The following two lines are a literal reimplementation but are not very numerically stable
-            rarg = logrho - logrho[k, np.newaxis]
-            r[k, :] = 1.0 / np.sum(np.exp(rarg, dtype="float128"), axis=0)
+            # The following two lines are a literal reimplementation of the original code, with increased
+            # 128 bit precision, but is still not always numerically stable enough
+            # rarg = logrho - logrho[k, np.newaxis]
+            # r[k, :] = 1.0 / np.sum(np.exp(rarg, dtype="float128"), axis=0)
 
-            # # Numerically stable calculation of responsibilities
-            # # For each data point (column), calculate the normalized probability for model k
-            # for j in range(N):
-            #     # Using logsumexp for numerical stability
-            #     log_sum = logsumexp(logrho[:, j])
-            #     r[k, j] = np.exp(logrho[k, j] - log_sum)
+            # This is more numerically stable
+            r[k, :] = calculate_r_k_stable(logrho, k)
 
         Nk = np.sum(r[k, :])
         Dk = D[k]
@@ -1473,3 +1470,69 @@ def cbm_hbi_ttest(cbm, k, m, d=None):
     stats = {"tstat": t_stat, "pval": p_val, "df": nk}
 
     return p_val, stats
+
+
+def calculate_r_k_stable(logrho, k):
+    """
+    Calculates the k-th row of the softmax probabilities for logrho columns
+    using a numerically stable method.
+
+    Equivalent to calculating:
+    r[k, :] = 1.0 / np.sum(np.exp(logrho - logrho[k, np.newaxis]), axis=0)
+    but avoids overflow/underflow issues with standard float precision.
+
+    Parameters
+    ----------
+    logrho : np.ndarray
+        2D array (K x M) of log values.
+    k : int
+        The index of the row to calculate (0 <= k < K).
+
+    Returns
+    -------
+    np.ndarray
+        1D array (M,) corresponding to the stable calculation of r[k, :].
+    """
+
+    # Ensure input is a NumPy array with standard float type (e.g., float64)
+    logrho = np.asarray(logrho, dtype=np.float64)
+
+    if logrho.ndim != 2:
+        raise ValueError("logrho must be a 2D array.")
+
+    K, N = logrho.shape
+
+    if not 0 <= k < K:
+        raise IndexError(f"k={k} is out of bounds for axis 0 with size {K}")
+
+    # 1. Find the maximum log-value in each column
+    # keepdims=True ensures the result has shape (1, N) for broadcasting
+    max_logrho_per_col = np.max(logrho, axis=0, keepdims=True)
+
+    # 2. Subtract the maximum from all log-values (ensures all values <= 0)
+    # This uses broadcasting: (K, N) - (1, N) = (K, N)
+    logrho_shifted = logrho - max_logrho_per_col
+
+    # 3. Exponentiate the shifted values. This is now numerically stable.
+    # Values will be between exp(-large_number) -> 0 and exp(0) -> 1.
+    exp_shifted = np.exp(logrho_shifted)
+
+    # 4. Sum the exponentiated values down each column to get the stable denominator sum
+    # This sum corresponds to sum_i(exp(L_i - C_j)) for each column j
+    sum_exp_shifted_per_col = np.sum(exp_shifted, axis=0)  # Shape (N,)
+
+    # 5. Calculate the stable probability for row k
+    # We need exp(L_k - C_j) / sum_i(exp(L_i - C_j))
+    # The numerator exp(L_k - C_j) is simply the k-th row of exp_shifted
+    r_k_stable = exp_shifted[k, :] / sum_exp_shifted_per_col
+
+    # Optional: Handle cases where sum_exp_shifted_per_col might be zero
+    # This typically only happens if all logrho values in a column are -inf.
+    # You might replace NaN results if necessary, e.g., with 0 or 1/K.
+    # For example:
+    # den_safe = np.where(sum_exp_shifted_per_col == 0, 1.0, sum_exp_shifted_per_col)
+    # r_k_stable = exp_shifted[k, :] / den_safe
+    # Or handle NaNs after division:
+    # r_k_stable = np.nan_to_num(r_k_stable, nan=0.0) # Replace NaN with 0
+
+    return r_k_stable
