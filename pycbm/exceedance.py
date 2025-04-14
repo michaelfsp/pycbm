@@ -78,15 +78,28 @@ def compute_exceedance(alpha, L=np.nan, L0=np.nan, Nsamp=1e6):
     bor : float
         Bayesian Omnibus Risk.
     """
+    if np.any(alpha <= 0):
+        raise ValueError("All alpha parameters must be positive when finite.")
+
     K = len(alpha)
-    if K == 2:
-        # Comparison of 2 models
-        xp = np.array(
-            [beta.cdf(0.5, alpha[1], alpha[0]), beta.cdf(0.5, alpha[0], alpha[1])]
-        )
+
+    # Check for infinite values in alpha
+    inf_indices = np.where(np.isinf(alpha))[0]
+
+    if len(inf_indices) > 0:
+        # If there are infinite alpha values, probability concentrates there.
+        xp = np.zeros(K)
+        # Distribute probability equally among components with infinite alpha
+        xp[inf_indices] = 1.0 / len(inf_indices)
+
     else:
-        # Comparison of >2 models: use sampling approach
-        xp = dirichlet_exceedance(alpha, Nsamp)
+        if K == 2:
+            xp = np.array(
+                [beta.cdf(0.5, alpha[1], alpha[0]), beta.cdf(0.5, alpha[0], alpha[1])]
+            )
+        else:
+            # Comparison of >2 models: use sampling approach
+            xp = dirichlet_exceedance(alpha, Nsamp)
 
     # The direct implementation of the expression bor = 1 / (1 + np.exp(L - L0))
     # is numerically unstable when L is much larger than L0
