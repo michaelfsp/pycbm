@@ -861,10 +861,17 @@ def hbi_qm(pm, Nbar):
     # TODO: have a second look at this
     # a warnings is raised if inf - inf subtraction is encountered
     # this is expected so we can demote it to a print
-    with np.errstate(invalid="print"):
+    if pm["limInf"]:
+        with np.errstate(invalid="ignore"):
+            Elogm = psi(alpha) - psi(alpha_star)
+    else:
         Elogm = psi(alpha) - psi(alpha_star)
+
     loggamma = gammaln(alpha)
-    with np.errstate(invalid="print"):
+    if pm["limInf"]:
+        with np.errstate(invalid="ignore"):
+            logC = gammaln(alpha_star) - np.sum(loggamma)
+    else:
         logC = gammaln(alpha_star) - np.sum(loggamma)
 
     Elogpm = logC0 + np.sum((alpha0 - 1) * Elogm)
@@ -1218,7 +1225,12 @@ def hbi_prog(prog, L, alpha, thetabar, Sdiag):
     dL = L - Lpre
 
     ibest = np.argmax(alpha)
-    with np.errstate(invalid="print"):
+    if np.any(np.isposinf(alpha)) or np.any(np.isposinf(alphapre)):
+        # if running cbm_hbi_hbi as part of the calculations for cbm_hbi_null, alpha
+        # will be inf and throw a warning here which we can safely ignore
+        with np.errstate(invalid="ignore"):
+            dalpha = np.abs(alpha[ibest] - alphapre[ibest])
+    else:
         dalpha = np.abs(alpha[ibest] - alphapre[ibest])
 
     dprog = {"dL": dL, "dalpha": dalpha, "dx": dx}
