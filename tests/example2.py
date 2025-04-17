@@ -146,6 +146,9 @@ cbm = pycbm.cbm_hbi(
 )
 # Running this command prints a report
 
+# %% (extra)
+cbm_null = pycbm.cbm_hbi_null(data, fname_hbi)
+
 # %% 32
 
 # %% 33
