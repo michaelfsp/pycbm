@@ -22,6 +22,7 @@ Functions
    pycbm.hbi.hbi_bound
    pycbm.hbi.cbm_hbi_null
    pycbm.hbi.cbm_hbi_ttest
+   pycbm.hbi.calculate_r_k_stable
 
 
 Module Contents
@@ -379,5 +380,23 @@ Module Contents
 
    Adapted to Python by Michael Pereira in 2024, based on the original
    implementation in MATLAB by Payam Piray.
+
+
+.. py:function:: calculate_r_k_stable(logrho, k)
+
+   Calculates the k-th row of the softmax probabilities for logrho columns
+   using a numerically stable method.
+
+   Equivalent to calculating:
+   r[k, :] = 1.0 / np.sum(np.exp(logrho - logrho[k, np.newaxis]), axis=0)
+   but avoids overflow/underflow issues with standard float precision.
+
+   :param logrho: 2D array (K x M) of log values.
+   :type logrho: np.ndarray
+   :param k: The index of the row to calculate (0 <= k < K).
+   :type k: int
+
+   :returns: 1D array (M,) corresponding to the stable calculation of r[k, :].
+   :rtype: np.ndarray
 
 

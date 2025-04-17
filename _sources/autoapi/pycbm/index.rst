@@ -363,7 +363,7 @@ Package Contents
                          eps : {None, float}
                              Value of `eps` to pass to scipy.optimize. The absolute step size
                              used for numerical approximation of the gradient via forward
-                             differences.
+                             differences. Default is `None`.
                          disp : bool
                              Whether to display optimizer interim results. Default is `False`.
                          tol : {None, float}

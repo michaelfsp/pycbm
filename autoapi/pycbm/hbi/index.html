@@ -322,6 +322,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.calculate_r_k_stable"><code class="docutils literal notranslate"><span class="pre">calculate_r_k_stable()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -379,6 +380,9 @@ document.write(`
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_ttest" title="pycbm.hbi.cbm_hbi_ttest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_ttest</span></code></a>(cbm, k, m[, d])</p></td>
 <td><p>Uses the hierarchical errorbars computed by cbm_hbi to make an inference</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.calculate_r_k_stable" title="pycbm.hbi.calculate_r_k_stable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calculate_r_k_stable</span></code></a>(logrho, k)</p></td>
+<td><p>Calculates the k-th row of the softmax probabilities for logrho columns</p></td>
 </tr>
 </tbody>
 </table>
@@ -888,6 +892,30 @@ i.e. this value indicates the null hypothesis.</p></li>
 implementation in MATLAB by Payam Piray.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi.calculate_r_k_stable">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">calculate_r_k_stable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logrho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.calculate_r_k_stable" title="Link to this definition">#</a></dt>
+<dd><p>Calculates the k-th row of the softmax probabilities for logrho columns
+using a numerically stable method.</p>
+<p>Equivalent to calculating:
+r[k, :] = 1.0 / np.sum(np.exp(logrho - logrho[k, np.newaxis]), axis=0)
+but avoids overflow/underflow issues with standard float precision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>logrho</strong> (<em>np.ndarray</em>) – 2D array (K x M) of log values.</p></li>
+<li><p><strong>k</strong> (<em>int</em>) – The index of the row to calculate (0 &lt;= k &lt; K).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>1D array (M,) corresponding to the stable calculation of r[k, :].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 </section>
 
@@ -951,6 +979,7 @@ implementation in MATLAB by Payam Piray.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.calculate_r_k_stable"><code class="docutils literal notranslate"><span class="pre">calculate_r_k_stable()</span></code></a></li>
 </ul>
 </li>
 </ul>
