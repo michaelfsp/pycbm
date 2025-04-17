@@ -547,13 +547,13 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
         logging(
             optconfig["verbose"],
             fid,
-            f"--- No positive hessian found in spite of {k} initialization.\n",
+            f"--- No positive Hessian found in spite of {k} initializations.\n",
         )
     elif flag == 0.5:
         logging(
             optconfig["verbose"],
             fid,
-            f"--- Positive hessian found, but not a good gradient in spite of {k} initialization.\n",
+            f"--- Positive Hessian found, but not a good gradient in spite of {k} initializations.\n",
         )
 
     return tx, F, H, G, flag, k, P, NLL
