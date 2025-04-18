@@ -1,5 +1,6 @@
 import numpy as np
 import scipy.optimize as sciopt
+import ray
 from dataclasses import dataclass
 
 from numdifftools.core import Hessian, Jacobian, Gradient
@@ -322,7 +323,7 @@ def optim_pybads(h, init, rng, optconfig):
     return res
 
 
-def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
+def _cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
     """
     parameters:
     -----------
@@ -400,6 +401,7 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
                 # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
                 # TODO: handle that more explicitly or at least report how many failed attempts there have been
                 # one way would be to set maximal trust radius params, etc.
+                failed_init_count += 1
                 continue
 
         elif optconfig["interface"] == "jaxopt":
@@ -441,8 +443,244 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
             )
 
         if not res.success:
+            # in case the optimizer didn't deem the optimization successful we skip it
             failed_init_count += 1
-            # continue
+            continue
+
+        sumG = np.mean(np.abs(res.jac))
+        if optconfig["interface"] == "jaxopt":
+            sumG = float(sumG)
+
+        if optconfig["explicit_hess"]:
+            # in case it is requested to be explicitly computed
+            # in case we haven't already gotten H_tmp by the optimizer wrapper function
+
+            if optconfig["jax_fun_mode"] == "fun_and_jac" or callable(grad):
+                # in case we have a function for the jacobian we just take the first derivative of the jacobian
+                # instead of the second derivative of the function to save some computational effot
+
+                if optconfig["jax_fun_mode"] == "fun_and_jac":
+                    # if jax_fun_mode is "fun_and_jac" then function and jacobian are wrapped into one function and the jacboian needs
+                    # to be unwrapped
+
+                    def grad(x):
+                        return h(x)[1]
+
+                if optconfig["explicit_hess"] == "numdifftools":
+                    H_tmp = Jacobian(grad)(res.x)
+                elif optconfig["explicit_hess"] == "optimagic":
+                    H_tmp = om.first_derivative(
+                        func=grad,
+                        params=res.x,
+                        f0=res.fun,
+                    ).derivative
+
+            else:
+                # if we don't have the jacobian then we have to compute the second derivative of the function
+                if optconfig["explicit_hess"] == "numdifftools":
+                    H_tmp = Hessian(h)(res.x)
+                elif optconfig["explicit_hess"] == "optimagic":
+                    H_tmp = om.second_derivative(
+                        func=h,
+                        params=res.x,
+                        f0=res.fun,
+                    ).derivative
+
+        elif not isinstance(res.H, np.ndarray):
+            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+            H_tmp = np.linalg.inv(res.hess_inv)
+        else:
+            # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
+            H_tmp = res.H
+
+        if np.any(np.isnan(H_tmp)):
+            print(
+                "Hessian calculation failed. Falling back to {}.".format(
+                    optconfig["fallback_hess"]
+                )
+            )
+            if optconfig["fallback_hess"] == "numdifftools":
+                H_tmp = Hessian(h)(res.x)
+            elif optconfig["fallback_hess"] == "optimagic":
+                H_tmp = om.second_derivative(func=h, params=res.x).derivative
+
+        try:
+            ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+        except np.linalg.LinAlgError:
+            # There are Nans or inf values in H_tmp
+            print("Invalid Hessian.\n")
+            ishesspos = False
+
+        if (flag != 1 or (res.fun < F)) and ishesspos and (sumG < optconfig["tolgrad"]):
+            flag = 1
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        if (
+            (flag != 1 and (res.fun < F))
+            and ishesspos
+            and (sumG > optconfig["tolgrad"])
+        ):  # minimal condition
+            flag = 0.5
+            tx = res.x
+            F = res.fun
+            H = H_tmp
+            G = res.jac
+
+        P.append(tx)
+        NLL.append(F)
+        # except Exception as e:
+        #     breakpoint()
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- This initialization was aborted (there might be a problem with the model)\n",
+        #     )
+        #     logging(
+        #         optconfig["verbose"],
+        #         fid,
+        #         "--- The message of optimization routine is:\n",
+        #     )
+        #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
+
+    if failed_init_count > 0:
+        print("{} / {} initializations failed.\n".format(failed_init_count, k))
+
+    if flag == 0:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- No positive Hessian found in spite of {k} initializations.\n",
+        )
+    elif flag == 0.5:
+        logging(
+            optconfig["verbose"],
+            fid,
+            f"--- Positive Hessian found, but not a good gradient in spite of {k} initializations.\n",
+        )
+
+    return tx, F, H, G, flag, k, P, NLL
+
+
+def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
+    """
+    parameters:
+    -----------
+        h:  function
+        grad: (boolean) whether h returns the the gradient of h as a second output, i.e., (h, grad(h))
+        hess: (None or function) function yielding the Hessian of h
+    """
+    if "algorithm" not in optconfig:
+        raise ValueError("Algorithm must be specified in optconfig")
+
+    # Define the optimization options
+    # TODO: reconfirm we don't want to set a specific gtol for the optimizer
+    # options = {"disp": False, "gtol": optconfig["tolgrad"], "return_all": True}
+    # options = {
+    #     "disp": False,
+    #     "gtol": 1e-6,
+    #     # "xrtol": 1e-6,
+    #     "maxiter": 400,
+    #     # "eps": 1.4901161193847656e-08,
+    #     # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    # }
+
+    # Adjust for Python's zero-based indexing
+    r = rng[1, :] - rng[0, :]
+    numrep += init0.shape[0]
+
+    F = 10**16
+    flag = 0
+    tx = np.nan
+    H = np.nan
+    G = np.nan
+    P = []
+    NLL = []
+    k = 0
+    failed_init_count = 0
+
+    cbm_optim_res = []
+    while (
+        k < numrep
+        or (k >= numrep and k < optconfig["numinit_med"] and flag == 0.5)
+        or (k >= numrep and k < optconfig["numinit_up"] and flag == 0)
+    ):
+        if k == 0:
+            cbm_optim_remotes_first_batch = [
+                cbm_optim_shard.remote(
+                    h=h,
+                    optconfig=optconfig,
+                    rng=rng,
+                    grad=grad,
+                    hess=hess,
+                    init=init0[i],
+                )
+                if len(init0) > i
+                else cbm_optim_shard.remote(
+                    h=h, optconfig=optconfig, rng=rng, grad=grad, hess=hess, init=None
+                )
+                for i in range(0, numrep)
+            ]
+            cbm_optim_res.extend(ray.get(cbm_optim_remotes_first_batch))
+
+        if k == numrep:
+            # we just went through the first batch of results and didn't fulfill the criteria
+            # and need to try some more
+            cbm_optim_remotes_second_batch = [
+                cbm_optim_shard.remote(
+                    h=h,
+                    optconfig=optconfig,
+                    rng=rng,
+                    grad=grad,
+                    hess=hess,
+                    init=init0[i],
+                )
+                if len(init0) > i
+                else cbm_optim_shard.remote(
+                    h=h, optconfig=optconfig, rng=rng, grad=grad, hess=hess, init=None
+                )
+                for i in range(numrep, optconfig["numinit_med"])
+            ]
+            cbm_optim_res.extend(ray.get(cbm_optim_remotes_second_batch))
+
+        if k == optconfig["numinit_med"]:
+            # we just went through the second batch of results and didn't fulfill the criteria
+            # and need to try some more
+            cbm_optim_remotes_third_batch = [
+                cbm_optim_shard.remote(
+                    h=h,
+                    optconfig=optconfig,
+                    rng=rng,
+                    grad=grad,
+                    hess=hess,
+                    init=init0[i],
+                )
+                if len(init0) > i
+                else cbm_optim_shard.remote(
+                    h=h, optconfig=optconfig, rng=rng, grad=grad, hess=hess, init=None
+                )
+                for i in range(optconfig["numinit_med"], optconfig["numinit_up"])
+            ]
+
+            cbm_optim_res.extend(ray.get(cbm_optim_remotes_third_batch))
+
+        res = cbm_optim_res[k]
+
+        if res is None:
+            # in case the optimization crashed with a ValueError we skip it
+            k += 1
+            failed_init_count += 1
+            continue
+
+        if not res.success:
+            # in case the optimizer didn't deem the optimization successful we skip it too
+            k += 1
+            failed_init_count += 1
+            continue
+
+        k += 1
 
         sumG = np.mean(np.abs(res.jac))
         if optconfig["interface"] == "jaxopt":
@@ -557,3 +795,90 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
         )
 
     return tx, F, H, G, flag, k, P, NLL
+
+
+@ray.remote
+def cbm_optim_shard(
+    h,
+    optconfig,
+    rng,
+    grad=False,
+    hess=None,
+    init=None,
+):
+    if optconfig["objective_limit"]:
+
+        def callback_fun(intermediate_result: sciopt.OptimizeResult):
+            if intermediate_result.get("fun") <= optconfig["objective_limit"]:
+                print("Objective limit reached!")
+            return True
+
+        callback = callback_fun
+    else:
+        callback = None
+
+    r = rng[1, :] - rng[0, :]
+
+    if init is None:
+        init = np.random.rand(*r.shape) * r + rng[0, :]
+
+    if optconfig["interface"] == "scipy":
+        if not grad:
+            grad = optconfig[
+                "numerical_jac_method"
+            ]  # TODO: make this a default for optconfig
+
+        try:
+            res = optim_scipy(
+                h=h,
+                init=init,
+                optconfig=optconfig,
+                grad=grad,  # TODO: change all jac variable names to grad
+                hess=hess,
+                callback=callback,
+            )
+        except ValueError:
+            # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
+            # TODO: handle that more explicitly or at least report how many failed attempts there have been
+            # one way would be to set maximal trust radius params, etc.
+            breakpoint()
+            return None
+
+    elif optconfig["interface"] == "jaxopt":
+        if not grad:
+            grad = optconfig["numerical_jac_method"]
+
+        res = optim_jaxopt(
+            h=h,
+            init=init,
+            optconfig=optconfig,
+            grad=grad,
+            hess=hess,
+            callback=callback,
+        )
+
+    elif optconfig["interface"] == "jax":
+        res = optim_jax(
+            h=h,
+            init=init,
+            optconfig=optconfig,
+        )
+
+    elif optconfig["interface"] == "optimagic":
+        if not grad:
+            grad = optconfig["numerical_jac_method"]
+
+        res = optim_optimagic(
+            h=h,
+            init=init,
+            optconfig=optconfig,
+            grad=grad,  # TODO: change all jac variable names to grad
+        )
+    elif optconfig["interface"] == "pybads":
+        res = optim_pybads(
+            h=h,
+            init=init,
+            rng=rng,
+            optconfig=optconfig,
+        )
+    return res
