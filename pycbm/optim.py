@@ -666,7 +666,7 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
 
             cbm_optim_res.extend(ray.get(cbm_optim_remotes_third_batch))
 
-        res = cbm_optim_res[k]
+        res, H_tmp, ishesspos = cbm_optim_res[k]
 
         if res is None:
             # in case the optimization crashed with a ValueError we skip it
@@ -674,97 +674,44 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
             failed_init_count += 1
             continue
 
-        if not res.success:
+        elif not res.success:
             # in case the optimizer didn't deem the optimization successful we skip it too
             k += 1
             failed_init_count += 1
             continue
 
-        k += 1
-
-        sumG = np.mean(np.abs(res.jac))
-        if optconfig["interface"] == "jaxopt":
-            sumG = float(sumG)
-
-        if optconfig["explicit_hess"]:
-            # in case it is requested to be explicitly computed
-            # in case we haven't already gotten H_tmp by the optimizer wrapper function
-
-            if optconfig["jax_fun_mode"] == "fun_and_jac" or callable(grad):
-                # in case we have a function for the jacobian we just take the first derivative of the jacobian
-                # instead of the second derivative of the function to save some computational effot
-
-                if optconfig["jax_fun_mode"] == "fun_and_jac":
-                    # if jax_fun_mode is "fun_and_jac" then function and jacobian are wrapped into one function and the jacboian needs
-                    # to be unwrapped
-
-                    def grad(x):
-                        return h(x)[1]
-
-                if optconfig["explicit_hess"] == "numdifftools":
-                    H_tmp = Jacobian(grad)(res.x)
-                elif optconfig["explicit_hess"] == "optimagic":
-                    H_tmp = om.first_derivative(
-                        func=grad,
-                        params=res.x,
-                        f0=res.fun,
-                    ).derivative
-
-            else:
-                # if we don't have the jacobian then we have to compute the second derivative of the function
-                if optconfig["explicit_hess"] == "numdifftools":
-                    H_tmp = Hessian(h)(res.x)
-                elif optconfig["explicit_hess"] == "optimagic":
-                    H_tmp = om.second_derivative(
-                        func=h,
-                        params=res.x,
-                        f0=res.fun,
-                    ).derivative
-
-        elif not hasattr(res, "H"):
-            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
-            if hasattr(res, "hess_inv"):
-                H_tmp = np.linalg.inv(res.hess_inv)
         else:
-            # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
-            H_tmp = res.H
+            # optimzer reported successful optimization run
+            k += 1
 
-        if np.any(np.isnan(H_tmp)):
-            print(
-                "Hessian calculation failed. Falling back to {}.".format(
-                    optconfig["fallback_hess"]
-                )
-            )
-            if optconfig["fallback_hess"] == "numdifftools":
-                H_tmp = Hessian(h)(res.x)
-            elif optconfig["fallback_hess"] == "optimagic":
-                H_tmp = om.second_derivative(func=h, params=res.x).derivative
+            sumG = np.mean(np.abs(res.jac))
+            if optconfig["interface"] == "jaxopt":
+                sumG = float(sumG)
 
-            if np.any(np.isnan(H_tmp)):
-                ishesspos = False
+            if (
+                (flag != 1 or (res.fun < F))
+                and ishesspos
+                and (sumG < optconfig["tolgrad"])
+            ):
+                flag = 1
+                tx = res.x
+                F = res.fun
+                H = H_tmp
+                G = res.jac
 
-        ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+            if (
+                (flag != 1 and (res.fun < F))
+                and ishesspos
+                and (sumG > optconfig["tolgrad"])
+            ):  # minimal condition
+                flag = 0.5
+                tx = res.x
+                F = res.fun
+                H = H_tmp
+                G = res.jac
 
-        if (flag != 1 or (res.fun < F)) and ishesspos and (sumG < optconfig["tolgrad"]):
-            flag = 1
-            tx = res.x
-            F = res.fun
-            H = H_tmp
-            G = res.jac
-
-        if (
-            (flag != 1 and (res.fun < F))
-            and ishesspos
-            and (sumG > optconfig["tolgrad"])
-        ):  # minimal condition
-            flag = 0.5
-            tx = res.x
-            F = res.fun
-            H = H_tmp
-            G = res.jac
-
-        P.append(tx)
-        NLL.append(F)
+            P.append(tx)
+            NLL.append(F)
         # except Exception as e:
         #     breakpoint()
         #     logging(
@@ -882,4 +829,64 @@ def cbm_optim_shard(
             rng=rng,
             optconfig=optconfig,
         )
-    return res
+
+    if optconfig["explicit_hess"]:
+        # in case it is requested to be explicitly computed
+        # in case we haven't already gotten H_tmp by the optimizer wrapper function
+
+        if optconfig["jax_fun_mode"] == "fun_and_jac" or callable(grad):
+            # in case we have a function for the jacobian we just take the first derivative of the jacobian
+            # instead of the second derivative of the function to save some computational effot
+
+            if optconfig["jax_fun_mode"] == "fun_and_jac":
+                # if jax_fun_mode is "fun_and_jac" then function and jacobian are wrapped into one function and the jacboian needs
+                # to be unwrapped
+
+                def grad(x):
+                    return h(x)[1]
+
+            if optconfig["explicit_hess"] == "numdifftools":
+                H_tmp = Jacobian(grad)(res.x)
+            elif optconfig["explicit_hess"] == "optimagic":
+                H_tmp = om.first_derivative(
+                    func=grad,
+                    params=res.x,
+                    f0=res.fun,
+                ).derivative
+
+        else:
+            # if we don't have the jacobian then we have to compute the second derivative of the function
+            if optconfig["explicit_hess"] == "numdifftools":
+                H_tmp = Hessian(h)(res.x)
+            elif optconfig["explicit_hess"] == "optimagic":
+                H_tmp = om.second_derivative(
+                    func=h,
+                    params=res.x,
+                    f0=res.fun,
+                ).derivative
+
+    elif not hasattr(res, "H"):
+        # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+        if hasattr(res, "hess_inv"):
+            H_tmp = np.linalg.inv(res.hess_inv)
+    else:
+        # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
+        H_tmp = res.H
+
+    if np.any(np.isnan(H_tmp)):
+        print(
+            "Hessian calculation failed. Falling back to {}.".format(
+                optconfig["fallback_hess"]
+            )
+        )
+        if optconfig["fallback_hess"] == "numdifftools":
+            H_tmp = Hessian(h)(res.x)
+        elif optconfig["fallback_hess"] == "optimagic":
+            H_tmp = om.second_derivative(func=h, params=res.x).derivative
+
+        if np.any(np.isnan(H_tmp)):
+            ishesspos = False
+
+    ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+
+    return res, H_tmp, ishesspos
