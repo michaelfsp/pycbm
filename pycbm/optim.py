@@ -721,9 +721,10 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
                         f0=res.fun,
                     ).derivative
 
-        elif not isinstance(res.H, np.ndarray):
+        elif not hasattr(res, "H"):
             # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
-            H_tmp = np.linalg.inv(res.hess_inv)
+            if hasattr(res, "hess_inv"):
+                H_tmp = np.linalg.inv(res.hess_inv)
         else:
             # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
             H_tmp = res.H
