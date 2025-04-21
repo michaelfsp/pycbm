@@ -325,6 +325,7 @@ def cbm_optim_config(d, optconfig=None):
         # TODO: actually implement "fallback_hess" and separate it from explicit_hess
         "fallback_hess": "numdifftools",  # numdifftools or optimagic
         "parallel": False,
+        "parallel_inits": False,
         "jax_fun_mode": None,  # {None, nojit, jit, fun_and_jac, fun_jac_and_hess}
         "jax_jac_mode": None,  # {None, nojit, jit}
         "jax_hess_mode": None,  # {None, nojit, jit}

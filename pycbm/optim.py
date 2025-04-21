@@ -323,7 +323,26 @@ def optim_pybads(h, init, rng, optconfig):
     return res
 
 
-def _cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
+def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
+    if optconfig["parallel_inits"]:
+        optim_func = cbm_optim_parallel_inits
+    else:
+        optim_func = cbm_optim_single_process
+    return optim_func(
+        h=h,
+        optconfig=optconfig,
+        rng=rng,
+        grad=grad,
+        hess=hess,
+        numrep=numrep,
+        init0=init0,
+        fid=fid,
+    )
+
+
+def cbm_optim_single_process(
+    h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1
+):
     """
     parameters:
     -----------
@@ -564,7 +583,9 @@ def _cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid
     return tx, F, H, G, flag, k, P, NLL
 
 
-def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
+def cbm_optim_parallel_inits(
+    h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1
+):
     """
     parameters:
     -----------
@@ -830,63 +851,68 @@ def cbm_optim_shard(
             optconfig=optconfig,
         )
 
-    if optconfig["explicit_hess"]:
-        # in case it is requested to be explicitly computed
-        # in case we haven't already gotten H_tmp by the optimizer wrapper function
+    if not res.success:
+        H_tmp = None
+        ishesspos = False
 
-        if optconfig["jax_fun_mode"] == "fun_and_jac" or callable(grad):
-            # in case we have a function for the jacobian we just take the first derivative of the jacobian
-            # instead of the second derivative of the function to save some computational effot
-
-            if optconfig["jax_fun_mode"] == "fun_and_jac":
-                # if jax_fun_mode is "fun_and_jac" then function and jacobian are wrapped into one function and the jacboian needs
-                # to be unwrapped
-
-                def grad(x):
-                    return h(x)[1]
-
-            if optconfig["explicit_hess"] == "numdifftools":
-                H_tmp = Jacobian(grad)(res.x)
-            elif optconfig["explicit_hess"] == "optimagic":
-                H_tmp = om.first_derivative(
-                    func=grad,
-                    params=res.x,
-                    f0=res.fun,
-                ).derivative
-
-        else:
-            # if we don't have the jacobian then we have to compute the second derivative of the function
-            if optconfig["explicit_hess"] == "numdifftools":
-                H_tmp = Hessian(h)(res.x)
-            elif optconfig["explicit_hess"] == "optimagic":
-                H_tmp = om.second_derivative(
-                    func=h,
-                    params=res.x,
-                    f0=res.fun,
-                ).derivative
-
-    elif not hasattr(res, "H"):
-        # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
-        if hasattr(res, "hess_inv"):
-            H_tmp = np.linalg.inv(res.hess_inv)
     else:
-        # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
-        H_tmp = res.H
+        if optconfig["explicit_hess"]:
+            # in case it is requested to be explicitly computed
+            # in case we haven't already gotten H_tmp by the optimizer wrapper function
 
-    if np.any(np.isnan(H_tmp)):
-        print(
-            "Hessian calculation failed. Falling back to {}.".format(
-                optconfig["fallback_hess"]
-            )
-        )
-        if optconfig["fallback_hess"] == "numdifftools":
-            H_tmp = Hessian(h)(res.x)
-        elif optconfig["fallback_hess"] == "optimagic":
-            H_tmp = om.second_derivative(func=h, params=res.x).derivative
+            if optconfig["jax_fun_mode"] == "fun_and_jac" or callable(grad):
+                # in case we have a function for the jacobian we just take the first derivative of the jacobian
+                # instead of the second derivative of the function to save some computational effot
+
+                if optconfig["jax_fun_mode"] == "fun_and_jac":
+                    # if jax_fun_mode is "fun_and_jac" then function and jacobian are wrapped into one function and the jacboian needs
+                    # to be unwrapped
+
+                    def grad(x):
+                        return h(x)[1]
+
+                if optconfig["explicit_hess"] == "numdifftools":
+                    H_tmp = Jacobian(grad)(res.x)
+                elif optconfig["explicit_hess"] == "optimagic":
+                    H_tmp = om.first_derivative(
+                        func=grad,
+                        params=res.x,
+                        f0=res.fun,
+                    ).derivative
+
+            else:
+                # if we don't have the jacobian then we have to compute the second derivative of the function
+                if optconfig["explicit_hess"] == "numdifftools":
+                    H_tmp = Hessian(h)(res.x)
+                elif optconfig["explicit_hess"] == "optimagic":
+                    H_tmp = om.second_derivative(
+                        func=h,
+                        params=res.x,
+                        f0=res.fun,
+                    ).derivative
+
+        elif not hasattr(res, "H"):
+            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+            if hasattr(res, "hess_inv"):
+                H_tmp = np.linalg.inv(res.hess_inv)
+        else:
+            # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
+            H_tmp = res.H
 
         if np.any(np.isnan(H_tmp)):
-            ishesspos = False
+            print(
+                "Hessian calculation failed. Falling back to {}.".format(
+                    optconfig["fallback_hess"]
+                )
+            )
+            if optconfig["fallback_hess"] == "numdifftools":
+                H_tmp = Hessian(h)(res.x)
+            elif optconfig["fallback_hess"] == "optimagic":
+                H_tmp = om.second_derivative(func=h, params=res.x).derivative
 
-    ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
+            if np.any(np.isnan(H_tmp)):
+                ishesspos = False
+
+        ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
 
     return res, H_tmp, ishesspos
