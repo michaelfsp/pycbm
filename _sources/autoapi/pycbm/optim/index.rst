@@ -22,7 +22,11 @@ Functions
    pycbm.optim.optim_jax
    pycbm.optim.optim_optimagic
    pycbm.optim.optim_pybads
+   pycbm.optim.optim_pdfo
    pycbm.optim.cbm_optim
+   pycbm.optim.cbm_optim_single_process
+   pycbm.optim.cbm_optim_parallel_inits
+   pycbm.optim.cbm_optim_shard
 
 
 Module Contents
@@ -90,7 +94,11 @@ Module Contents
 
 .. py:function:: optim_pybads(h, init, rng, optconfig)
 
+.. py:function:: optim_pdfo(h, init, optconfig=None, callback=None)
+
 .. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
+
+.. py:function:: cbm_optim_single_process(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
 
    parameters:
    -----------
@@ -98,4 +106,15 @@ Module Contents
        grad: (boolean) whether h returns the the gradient of h as a second output, i.e., (h, grad(h))
        hess: (None or function) function yielding the Hessian of h
 
+
+.. py:function:: cbm_optim_parallel_inits(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
+
+   parameters:
+   -----------
+       h:  function
+       grad: (boolean) whether h returns the the gradient of h as a second output, i.e., (h, grad(h))
+       hess: (None or function) function yielding the Hessian of h
+
+
+.. py:function:: cbm_optim_shard(h, optconfig, rng, grad=False, hess=None, init=None)
 

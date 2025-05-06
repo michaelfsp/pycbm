@@ -183,8 +183,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../utils/index.html">pycbm.utils</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="../../model_mf/index.html">model_mf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../model_mb/index.html">model_mb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../model_mf/index.html">model_mf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../model_RL/index.html">model_RL</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../model_RL_jax/index.html">model_RL_jax</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../model_hybrid/index.html">model_hybrid</a></li>
@@ -328,7 +328,11 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_jax"><code class="docutils literal notranslate"><span class="pre">optim_jax()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_optimagic"><code class="docutils literal notranslate"><span class="pre">optim_optimagic()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_pybads"><code class="docutils literal notranslate"><span class="pre">optim_pybads()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_pdfo"><code class="docutils literal notranslate"><span class="pre">optim_pdfo()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim"><code class="docutils literal notranslate"><span class="pre">cbm_optim()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim_single_process"><code class="docutils literal notranslate"><span class="pre">cbm_optim_single_process()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim_parallel_inits"><code class="docutils literal notranslate"><span class="pre">cbm_optim_parallel_inits()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim_shard"><code class="docutils literal notranslate"><span class="pre">cbm_optim_shard()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -374,8 +378,20 @@ document.write(`
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.optim.optim_pybads" title="pycbm.optim.optim_pybads"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optim_pybads</span></code></a>(h, init, rng, optconfig)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.optim.cbm_optim" title="pycbm.optim.cbm_optim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim</span></code></a>(h, optconfig, rng[, grad, hess, numrep, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.optim.optim_pdfo" title="pycbm.optim.optim_pdfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optim_pdfo</span></code></a>(h, init[, optconfig, callback])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.optim.cbm_optim" title="pycbm.optim.cbm_optim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim</span></code></a>(h, optconfig, rng[, grad, hess, numrep, ...])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.optim.cbm_optim_single_process" title="pycbm.optim.cbm_optim_single_process"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim_single_process</span></code></a>(h, optconfig, rng[, grad, ...])</p></td>
 <td><p>parameters:</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.optim.cbm_optim_parallel_inits" title="pycbm.optim.cbm_optim_parallel_inits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim_parallel_inits</span></code></a>(h, optconfig, rng[, grad, ...])</p></td>
+<td><p>parameters:</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.optim.cbm_optim_shard" title="pycbm.optim.cbm_optim_shard"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim_shard</span></code></a>(h, optconfig, rng[, grad, hess, init])</p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -464,8 +480,18 @@ document.write(`
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pycbm.optim.optim_pdfo">
+<span class="sig-prename descclassname"><span class="pre">pycbm.optim.</span></span><span class="sig-name descname"><span class="pre">optim_pdfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">callback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.optim.optim_pdfo" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pycbm.optim.cbm_optim">
 <span class="sig-prename descclassname"><span class="pre">pycbm.optim.</span></span><span class="sig-name descname"><span class="pre">cbm_optim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numrep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.optim.cbm_optim" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.optim.cbm_optim_single_process">
+<span class="sig-prename descclassname"><span class="pre">pycbm.optim.</span></span><span class="sig-name descname"><span class="pre">cbm_optim_single_process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numrep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.optim.cbm_optim_single_process" title="Link to this definition">#</a></dt>
 <dd><section id="parameters">
 <h3>parameters:<a class="headerlink" href="#parameters" title="Link to this heading">#</a></h3>
 <blockquote>
@@ -475,6 +501,24 @@ hess: (None or function) function yielding the Hessian of h</p>
 </div></blockquote>
 </section>
 </dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.optim.cbm_optim_parallel_inits">
+<span class="sig-prename descclassname"><span class="pre">pycbm.optim.</span></span><span class="sig-name descname"><span class="pre">cbm_optim_parallel_inits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numrep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.optim.cbm_optim_parallel_inits" title="Link to this definition">#</a></dt>
+<dd><section id="id1">
+<h3>parameters:<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<blockquote>
+<div><p>h:  function
+grad: (boolean) whether h returns the the gradient of h as a second output, i.e., (h, grad(h))
+hess: (None or function) function yielding the Hessian of h</p>
+</div></blockquote>
+</section>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.optim.cbm_optim_shard">
+<span class="sig-prename descclassname"><span class="pre">pycbm.optim.</span></span><span class="sig-name descname"><span class="pre">cbm_optim_shard</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.optim.cbm_optim_shard" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 </section>
 </section>
@@ -545,7 +589,11 @@ hess: (None or function) function yielding the Hessian of h</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_jax"><code class="docutils literal notranslate"><span class="pre">optim_jax()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_optimagic"><code class="docutils literal notranslate"><span class="pre">optim_optimagic()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_pybads"><code class="docutils literal notranslate"><span class="pre">optim_pybads()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.optim_pdfo"><code class="docutils literal notranslate"><span class="pre">optim_pdfo()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim"><code class="docutils literal notranslate"><span class="pre">cbm_optim()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim_single_process"><code class="docutils literal notranslate"><span class="pre">cbm_optim_single_process()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim_parallel_inits"><code class="docutils literal notranslate"><span class="pre">cbm_optim_parallel_inits()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.optim.cbm_optim_shard"><code class="docutils literal notranslate"><span class="pre">cbm_optim_shard()</span></code></a></li>
 </ul>
 </li>
 </ul>

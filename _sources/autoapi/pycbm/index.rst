@@ -142,13 +142,6 @@ Package Contents
 
 .. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
 
-   parameters:
-   -----------
-       h:  function
-       grad: (boolean) whether h returns the the gradient of h as a second output, i.e., (h, grad(h))
-       hess: (None or function) function yielding the Hessian of h
-
-
 .. py:class:: OptimResults
 
    .. py:attribute:: x
