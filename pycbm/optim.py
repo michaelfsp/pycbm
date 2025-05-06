@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from numdifftools.core import Hessian, Jacobian, Gradient
 import optimagic as om
+from pdfo import pdfo
 
 from .utils import logging
 
@@ -323,6 +324,30 @@ def optim_pybads(h, init, rng, optconfig):
     return res
 
 
+def optim_pdfo(h, init, optconfig=None, callback=None):
+    # options = {
+    #     "disp": optconfig["disp"],
+    #     "maxiter": optconfig["maxiter"],
+    #     "eps": optconfig["eps"],
+    #     # "eps": 1.4901161193847656e-08,
+    #     # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    # }
+
+    res = pdfo(
+        fun=h,
+        x0=init,
+        # jac=grad,
+        # tol=optconfig["tol"],
+        # hess=hess,
+        # options=options,
+        # method=optconfig["algorithm"],
+        # callback=callback,
+    )
+
+    res.jac = Gradient(h)(res.x)
+    return res
+
+
 def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
     if optconfig["parallel_inits"]:
         optim_func = cbm_optim_parallel_inits
@@ -458,6 +483,12 @@ def cbm_optim_single_process(
                 h=h,
                 init=init,
                 rng=rng,
+                optconfig=optconfig,
+            )
+        elif optconfig["interface"] == "pdfo":
+            res = optim_pdfo(
+                h=h,
+                init=init,
                 optconfig=optconfig,
             )
 
@@ -848,6 +879,13 @@ def cbm_optim_shard(
             h=h,
             init=init,
             rng=rng,
+            optconfig=optconfig,
+        )
+
+    elif optconfig["interface"] == "pdfo":
+        res = optim_pdfo(
+            h=h,
+            init=init,
             optconfig=optconfig,
         )
 
