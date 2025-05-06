@@ -39,7 +39,7 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
 
     # Assign generic model names if not provided
     if model_names is None:
-        model_names = [f"model{i+1}" for i in range(K)]
+        model_names = [f"model{i + 1}" for i in range(K)]
 
     # Determine the model of interest
     if k is None:
@@ -50,7 +50,7 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
     x = cbm["output"]["group_mean"][k]
     D = len(x)
     if param_names is None:
-        param_names = [f"$h_{i+1}$" for i in range(D)]  # Added $ for LaTeX formatting
+        param_names = [f"$h_{i + 1}$" for i in range(D)]  # Added $ for LaTeX formatting
 
     if len(param_names) != D:
         raise ValueError(f"The dimension of param_names should be {D}")
@@ -136,6 +136,6 @@ def cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None
         plt.xticks(range(D), param_names, rotation=45, ha="right")
         plt.ylabel("Group parameters")
         plt.title(f"Parameters of {model_names[k]}")
+        plt.tight_layout()
 
-        # plt.tight_layout()
     plt.show()
