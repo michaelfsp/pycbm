@@ -271,6 +271,8 @@ def cbm_optim_config(d, optconfig=None):
             implicit : bool
                 Whether to use implicit differentiation with `interface` 'jaxopt'.
                 Default is `False`.
+            numba_optims : bool
+                Whether to use numba performance optimizations in the optimizer loops. Default is `True`.
             save_data : bool
                 Whether to save the input data in the output dictionary under
                 ["input"]["data"]. Default is `False`.
@@ -332,6 +334,7 @@ def cbm_optim_config(d, optconfig=None):
         # separator
         # TODO: remove implicit?
         "implicit": False,
+        "numba_optims": True,
     }
 
     # Update defaults with user-provided configurations

@@ -27,7 +27,9 @@ def cholesky(T):
 
 
 # @numba.jit(nopython=True)
-def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
+def cbm_loggaussian(
+    theta, model, prior, data, Gconf="off", Hconf="off", numba_optims=True
+):
     """
     Computes log-Gaussian of a joint model and prior.
 
@@ -60,8 +62,7 @@ def cbm_loggaussian(theta, model, prior, data, Gconf="off", Hconf="off"):
     # Compute prior log-probability, gradient, and Hessian
     # TODO: decide on whether or not it is worth it to use numba here
     # and remove this dummy if clause
-    test_numba_jit = True
-    if test_numba_jit:
+    if numba_optims:
         # breakpoint()
         prior_logp, prior_dlogp, prior_ddlogp = prior_logp_grad_hessian(
             theta, prior["mean"], prior["precision"]
@@ -208,7 +209,15 @@ def quad_map(data, model, prior, config, fid):
     else:
         # Not using JAX
         def hfunc(theta):
-            return neglogloggaussian(theta, model, prior, data, Gconf, Hconf)[0]  # noqa: E731
+            return neglogloggaussian(
+                theta,
+                model,
+                prior,
+                data,
+                Gconf,
+                Hconf,
+                numba_optims=config["numba_optims"],
+            )[0]  # noqa: E731
 
     # Then we check if we need to separately jax the gradient
     if pconfig["jax_jac_mode"] == "jit":
@@ -298,8 +307,8 @@ def quad_map(data, model, prior, config, fid):
     return loglik, x, A, G, flag, kopt
 
 
-def neglogloggaussian(theta, model, prior, data, Gconf, Hconf):
-    F, G, H = cbm_loggaussian(theta, model, prior, data, Gconf, Hconf)
+def neglogloggaussian(theta, model, prior, data, Gconf, Hconf, numba_optims=True):
+    F, G, H = cbm_loggaussian(theta, model, prior, data, Gconf, Hconf, numba_optims)
     F = -F
     G = -G
     H = -H
@@ -532,7 +541,13 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
                                 file=fid,
                             )
                     theta_n = mu
-                    loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, dat)
+                    loglik_n, _, _ = cbm_loggaussian(
+                        theta_n.T,
+                        model,
+                        prior,
+                        dat,
+                        numba_optims=pconfig["numba_optims"],
+                    )
                     A_n = np.nan * np.ones((d, d))
                     G_n = np.nan * np.ones(d)  # Create a 1xd array of NaNs
                 else:
@@ -678,7 +693,9 @@ def cbm_lap_loop(data, model, prior, pconfig):
             #             file=fid,
             #         )
             theta_n = mu
-            loglik_n, _, _ = cbm_loggaussian(theta_n.T, model, prior, data)
+            loglik_n, _, _ = cbm_loggaussian(
+                theta_n.T, model, prior, data, numba_optims=pconfig["numba_optims"]
+            )
             A_n = np.nan * np.ones((d, d))
             G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
         else:
