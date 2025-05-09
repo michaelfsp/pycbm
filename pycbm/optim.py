@@ -45,47 +45,6 @@ def optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
         callback=callback,
     )
 
-    # if not res.success:
-    #     breakpoint()
-    #     return res, None
-
-    # if False:
-    #     pass
-    #
-    # else:
-    #     if callable(hess):
-    #         H_tmp = hess(res.x)
-    #
-    #     elif not optconfig["explicit_hess"]:
-    #         if isinstance(res.hess_inv, np.ndarray):
-    #             H_tmp = np.linalg.inv(res.hess_inv)
-    #         else:
-    #             H_tmp = np.linalg.inv(res.hess_inv.todense())
-    #     else:
-    #         if optconfig["explicit_hess"] == "optimagic":
-    #             H_tmp = om.second_derivative(
-    #                 func=h, params=res.x, f0=res.fun
-    #             ).derivative
-    #             # breakpoint()
-    #         elif optconfig["explicit_hess"] == "numdifftools":
-    #             H_tmp = Hessian(h)(res.x)
-
-    # if optconfig["explicit_hess"]:
-    #     # save some time by not bothering with the matrix inversions because we are going to
-    #     # explicitly compute the Hessian later
-    #     H_tmp = None
-    #
-    # else:
-    #     if isinstance(res.hess_inv, np.ndarray):
-    #         H_tmp = np.linalg.inv(res.hess_inv)
-    #     else:
-    #         # try:
-    #         H_tmp = np.linalg.inv(res.hess_inv.todense())
-    #         # except:
-    #         # H_tmp = None
-    if optconfig["algorithm"] == "L-BFGS-B":
-        # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
-        res.hess_inv = res.hess_inv.todense()
     return res
 
 
@@ -97,24 +56,39 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
 
     jax, jnp = pycbm.jax._lazy_import_jax()
 
+    # options = {
+    #     "disp": False,
+    #     "gtol": 1e-6,
+    #     # "xrtol": 1e-6,
+    #     "maxiter": 400,
+    #     # "eps": 1.4901161193847656e-08,
+    #     # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
+    # }
     options = {
-        "disp": False,
-        "gtol": 1e-6,
+        "disp": optconfig["disp"],
+        # "gtol": 1e-6,
         # "xrtol": 1e-6,
-        "maxiter": 400,
+        # "maxiter": optconfig["maxiter"],
+        "eps": optconfig["eps"],
         # "eps": 1.4901161193847656e-08,
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
+    if grad is True:
+        value_and_grad = True
+    else:
+        value_and_grad = False
 
     if optconfig["algorithm"] == "LBFGS":
         solver = jaxopt.LBFGS(
             fun=h,
-            tol=options["gtol"],
-            maxiter=options["maxiter"],
+            tol=optconfig["tol"],
+            maxiter=optconfig["maxiter"],
             # linesearch="backtracking",
             # jit=False,
-            verbose=False,
-            implicit_diff=optconfig["implicit"],
+            # verbose=False,
+            # implicit_diff=optconfig["implicit"],
+            value_and_grad=True,
+            jit=optconfig["jaxopt_jit"],
         )
 
     elif optconfig["algorithm"] == "BFGS":
@@ -126,14 +100,32 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
             # jit=False,
             implicit_diff=optconfig["implicit"],
             verbose=False,
+            jit=optconfig["jaxopt_jit"],
         )
 
     elif optconfig["algorithm"] == "ScipyBFGS":
         solver = jaxopt.ScipyMinimize(
             fun=h,
             method="BFGS",
-            tol=options["gtol"],
-            maxiter=options["maxiter"],
+            tol=options["tol"],
+            # maxiter=options["maxiter"],
+            options=options,
+            jit=optconfig["jaxopt_jit"],
+            # linesearch="backtracking",
+            # implicit_diff=True,
+            # implicit_diff=optconfig["implicit"],
+            # jit=False,
+        )
+
+    elif optconfig["algorithm"] == "ScipyLBFGSB":
+        solver = jaxopt.ScipyMinimize(
+            fun=h,
+            method="L-BFGS-B",
+            tol=optconfig["tol"],
+            maxiter=optconfig["maxiter"],
+            value_and_grad=value_and_grad,
+            jit=optconfig["jaxopt_jit"],
+            options=options,
             # linesearch="backtracking",
             # implicit_diff=True,
             # implicit_diff=optconfig["implicit"],
@@ -143,27 +135,73 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
     # TODO: check whether it is better to use jnp.array(init) or simply init / np.array(init)
     params, state = solver.run(jnp.array(init))
 
+    # breakpoint()
     res = OptimResults()
     res.x = np.array(params)
-    # res.success = bool(res_jax.success)
-    # res.status = int(res_jax.status)
-    if optconfig["algorithm"] == "ScipyBFGS":
-        res.jac = np.array(jax.grad(h)(params))
-        res.H = np.array(jax.hessian(h)(params))
-        res.fun = float(state.fun_val)
-        res.njev = int(state.num_jac_eval)
+
+    if optconfig["algorithm"] in ["ScipyBFGS", "ScipyLBFGSB"]:
+        res.success = state.success
+        res.status = state.status
+
+        if optconfig["algorithm"] == "ScipyBFGS":
+            res.jac = np.array(jax.grad(h)(params))
+            res.H = np.array(jax.hessian(h)(params))
+            res.fun = float(state.fun_val)
+            res.njev = int(state.num_jac_eval)
+
+        elif optconfig["algorithm"] == "ScipyLBFGSB":
+            if grad is True:
+                res.jac = np.array(h(res.x)[1])
+            else:
+                res.jac = np.array(jax.grad(h)(res.x))
+            # NOTE: We are not computing the Hessian here because it will be computed outside of this function
+            # in cbm_optim
+            # res.H = np.array(jax.hessian(h)(params))
+            res.fun = float(state.fun_val)
+            res.njev = int(state.num_jac_eval)
+
+            if callable(hess):
+                res.H = hess(params)
+            elif grad is True:
+
+                def jac(x):
+                    return h(x)[1]
+
+                res.H = np.array(jax.jacobian(jac)(params))
+            else:
+                res.H = np.nan
     else:
+        if optconfig["tol"]:
+            if jnp.isfinite(optconfig["tol"]):
+                if state.error < optconfig["tol"]:
+                    res.success = True
+                else:
+                    res.success = False
+        else:
+            # WARNING: we label success = True in cases where tol is None or -jnp.inf
+            res.success = True
         res.fun = float(state.value)
         res.jac = np.array(state.grad)
         res.njev = int(state.num_grad_eval)
-        try:
-            res.H = np.array(state.H)
-        except AttributeError:
-            res.H = np.array(jax.hessian(h)(params))
+        if callable(hess):
+            res.H = hess(params)
+        elif grad is True:
+
+            def jac(x):
+                return h(x)[1]
+
+            res.H = np.array(jax.jacobian(jac)(params))
+        else:
+            res.H = np.nan
+        # try:
+        # res.H = np.array(state.H)
+        # except AttributeError:
+        # res.H = np.array(jax.hessian(h)(params))
 
     res.nfev = int(state.num_fun_eval)
     res.nit = int(state.iter_num)
 
+    # breakpoint()
     return res
 
 
@@ -349,6 +387,11 @@ def optim_pdfo(h, init, optconfig=None, callback=None):
 
 
 def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
+    # Warm up the optimization function with a dummy input to ensure compilation is
+    # ready before optimization starts and avoid errors inside optim_jaxopt
+    # if optconfig["inferface"] == "jaxopt":
+    #     _ = h(np.zeros_like(init0)).block_until_ready()
+
     if optconfig["parallel_inits"]:
         optim_func = cbm_optim_parallel_inits
     else:
@@ -536,12 +579,24 @@ def cbm_optim_single_process(
                         f0=res.fun,
                     ).derivative
 
-        elif not isinstance(res.H, np.ndarray):
-            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
-            H_tmp = np.linalg.inv(res.hess_inv)
-        else:
+        # TODO: deduplicate the code between here and cbm_optim_shard
+        elif callable(hess):
+            H_tmp = hess(res.x)
+
+        elif hasattr(res, "H"):
             # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
             H_tmp = res.H
+
+        elif hasattr(res, "hess_inv"):
+            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+            if optconfig["algorithm"] == "L-BFGS-B":
+                # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
+                res.hess_inv = res.hess_inv.todense()
+            H_tmp = np.linalg.inv(res.hess_inv)
+
+        else:
+            # if all of the options above are unsuccessfully exhausted we set H_tmp to trigger fallback calculation
+            H_tmp = np.nan
 
         if np.any(np.isnan(H_tmp)):
             print(
@@ -848,6 +903,10 @@ def cbm_optim_shard(
         if not grad:
             grad = optconfig["numerical_jac_method"]
 
+        # Warm up the optimization function with a dummy input to ensure compilation is
+        # ready before optimization starts and avoid errors inside optim_jaxopt
+        # _ = h(np.zeros_like(init)).block_until_ready()
+
         res = optim_jaxopt(
             h=h,
             init=init,
@@ -929,13 +988,23 @@ def cbm_optim_shard(
                         f0=res.fun,
                     ).derivative
 
-        elif not hasattr(res, "H"):
-            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
-            if hasattr(res, "hess_inv"):
-                H_tmp = np.linalg.inv(res.hess_inv)
-        else:
+        elif callable(hess):
+            H_tmp = hess(res.x)
+
+        elif hasattr(res, "H"):
             # this is the case if explicit_hess is False, interface is 'optimagic' and algorithm 'fides'
             H_tmp = res.H
+
+        elif hasattr(res, "hess_inv"):
+            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+            if optconfig["algorithm"] == "L-BFGS-B":
+                # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
+                res.hess_inv = res.hess_inv.todense()
+            H_tmp = np.linalg.inv(res.hess_inv)
+
+        else:
+            # if all of the options above are unsuccessfully exhausted we set H_tmp to trigger fallback calculation
+            H_tmp = np.nan
 
         if np.any(np.isnan(H_tmp)):
             print(

@@ -197,7 +197,7 @@ def cbm_optim_config(d, optconfig=None):
                 the approximation, in case `explicit_hess` is `False`, or automatic
                 differentiation have failed. 'optimagic' is not recommended.
                 Default is 'numdifftools'.
-            jax_fun_mode : {None, 'nojit', 'jit', 'fund_and_jac','fun_jac_and_hess'}
+            jax_fun_mode : {None, 'nojit', 'jit', 'fun_and_jac','fun_jac_and_hess'}
                 Which mode to use for the log-likelihood for JAX compatible models.
                 Default is None. Should be one of
 
@@ -309,8 +309,10 @@ def cbm_optim_config(d, optconfig=None):
         "disp": False,  # display optimizer interim results
         "range": np.array(
             [
-                np.full(d, -5.0),
-                np.full(d, 5.0),
+                # np.full(d, -5.0),
+                # np.full(d, 5.0),
+                np.full(d, -2.50),
+                np.full(d, 2.50),
             ]
         ),
         # tolgrad and tolgrad_liberal are not in use either in MATLAB or in this code
@@ -335,6 +337,7 @@ def cbm_optim_config(d, optconfig=None):
         # TODO: remove implicit?
         "implicit": False,
         "numba_optims": True,
+        "jaxopt_jit": False,
     }
 
     # Update defaults with user-provided configurations
@@ -343,14 +346,17 @@ def cbm_optim_config(d, optconfig=None):
 
     # Validate specific configurations
     if optconfig["algorithm"].lower() not in [
-        "bfgs",
-        "l-bfgs-b",
+        "bfgs",  # scipy and jaxopt
+        "l-bfgs-b",  # scipy
         "newton-cg",
         "trust-ncg",
         "trust-krylov",
         "trust-exact",
         "nlopt_lbfgsb",
         "fides",
+        "scipybfgs",  # jaxopt
+        "scipylbfgsb",  # jaxopt
+        "lbfgs",  # jaxopt
     ]:
         raise ValueError(
             "Algorithm must be 'BFGS', 'L-BFGS-B', 'Newton-CG', 'trust-ncg', 'trust-krylov', 'trust-exact', 'nlopt_lbfgsb' or 'fides'"

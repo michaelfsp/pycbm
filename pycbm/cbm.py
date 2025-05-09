@@ -204,6 +204,11 @@ def quad_map(data, model, prior, config, fid):
             Hconf=Hconf,
         )
 
+        if pconfig["interface"] == "jaxopt":
+            func, grad = hfunc(np.zeros_like(prior["mean"]))
+            func.block_until_ready()
+            grad.block_until_ready()
+
         grad = True
 
     else:

@@ -3,6 +3,7 @@ import itertools
 import os
 import pickle
 import warnings
+import functools
 
 import numpy as np
 import ray
@@ -646,6 +647,19 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         ],  # Assuming this structure matches your Python version
         "hyper": hyper,
     }
+
+    # test whether user_input["models"] is pickleable. pickling tends to fail with JAX models
+    try:
+        pickle.dumps(user_input["models"])
+    except pickle.PicklingError:
+        # models are not pickleable
+        models_list_forpickle = []
+        for m in user_input["models"]:
+            try:
+                pickle.dumps(m)
+            except:
+                models_list_forpickle.append(repr(m))
+        user_input["models"] = models_list_forpickle
 
     cbm = {
         "method": "hbi",
