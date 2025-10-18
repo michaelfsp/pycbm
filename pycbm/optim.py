@@ -33,6 +33,9 @@ def optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
         # "eps": 1.4901161193847656e-08,
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
+    if optconfig["algorithm"] == "L-BFGS-B":
+        # L-BFGS-B doesn't support Hessian
+        hess = None
 
     res = sciopt.minimize(
         fun=h,
