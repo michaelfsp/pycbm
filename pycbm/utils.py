@@ -1,5 +1,6 @@
 import os
 import pathlib
+
 import numpy as np
 
 
@@ -24,7 +25,6 @@ def cbm_check_input(mu, hfunc, data, fname=None):
         try:
             fcheck[s] = hfunc(mu, data[s])
         except Exception as e:
-            # breakpoint()
             print(f"Error evaluating model function for sample {s}: {e}")
             return False
 
