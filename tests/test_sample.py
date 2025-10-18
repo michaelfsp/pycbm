@@ -367,7 +367,7 @@ def test_jax():
     )
 
     f = lambda theta: pycbm.neglogloggaussian(
-        theta, model_dualRL, prior_dual, subj1, Gconf, Hconf
+        theta, model_dualRL, prior_dual, subj1, Gconf, Hconf, numba_optims=True
     )
 
     nllgg = jax.grad(pycbm.neglogloggaussian_jax)

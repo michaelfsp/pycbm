@@ -52,6 +52,7 @@ fname_dualRL = os.path.join(example_RL_task_dir, "lap_dualRL.pickle")
 # %% 8
 optconfig = {
     "parallel": False,
+    "parallel_inits": False,
     "explicit_hess": "numdifftools",
     "interface": "scipy",
 }
@@ -88,9 +89,11 @@ fname_hbi = os.path.join(example_RL_task_dir, "hbi_RL_dualRL.pickle")
 
 # %% 12
 hbi_config = {
-    "parallel": False,
+    "parallel": True,
     "initialize": "cluster_r",
 }
+
+optconfig["parallel_inits"] = False
 
 out = pycbm.cbm_hbi(
     data,
