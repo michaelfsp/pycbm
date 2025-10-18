@@ -1,9 +1,9 @@
 import datetime
+import functools
 import itertools
 import os
 import pickle
 import warnings
-import functools
 
 import numpy as np
 import ray
@@ -724,7 +724,8 @@ def hbi_sumstats(r, qh):
 
         # Calculate weighted average
         # If no single subject has an r value greater than 0 for model k, then the weighted average of theta values will yield an invalid value in divide because Nk is the sum of all subjects r values for model k. We need to explicitly catch these cases
-        if Nk == 0:
+        # if Nk == 0:
+        if Nk < np.finfo(float).eps:
             # If Nk is zero we can't take the weighted average and use a simple mean instead
             thetabar[k] = np.mean(theta[k], axis=0)
         else:
@@ -732,8 +733,10 @@ def hbi_sumstats(r, qh):
 
         # Calculate weighted variance
         # The same logic applies to the variance (see above)
-        if Nk == 0:
+        # if Nk == 0:
+        if Nk < np.finfo(float).eps:
             Sdiag[k] = np.mean((theta[k] ** 2 + Ainvdiag[k]), axis=0) - thetabar[k] ** 2
+
         else:
             Sdiag[k] = (
                 np.sum((theta[k] ** 2 + Ainvdiag[k]) * r[k, np.newaxis].T, axis=0) / Nk
@@ -745,6 +748,10 @@ def hbi_sumstats(r, qh):
 
         # square_plus_diag = (theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis]
         # Sdiag2[k] = np.sum(square_plus_diag, axis=0) / Nk - thetabar[k] ** 2
+
+        # Ensure non-negative variance by checking elementwise if any is negative or smaller than epsilon
+        if np.any(Sdiag[k] >= 0):
+            Sdiag[k] = np.maximum(Sdiag[k], np.finfo(float).eps)
     return Nbar, thetabar, Sdiag
 
 
