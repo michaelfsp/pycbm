@@ -1,6 +1,6 @@
 import numpy as np
-from scipy.stats import beta, gamma
 from scipy.special import expit
+from scipy.stats import beta, gamma
 
 
 def cbm_hbi_exceedance(alpha, L=np.nan, L0=np.nan, calc_pxp_bor=False, Nsamp=1e6):
@@ -47,10 +47,7 @@ def cbm_hbi_exceedance(alpha, L=np.nan, L0=np.nan, calc_pxp_bor=False, Nsamp=1e6
     xp, pxp, bor = compute_exceedance(alpha, L, L0, Nsamp)
 
     exceedance = {"xp": xp, "pxp": pxp, "bor": bor, "alpha": alpha, "L": L, "L0": L0}
-    if calc_pxp_bor:
-        return exceedance, xp, pxp, bor
-    else:
-        return exceedance
+    return exceedance
 
 
 def compute_exceedance(alpha, L=np.nan, L0=np.nan, Nsamp=1e6):

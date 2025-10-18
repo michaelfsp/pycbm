@@ -1433,10 +1433,12 @@ def cbm_hbi_null(data, fname_cbm, models=None):
     alpha = cbm["math"]["qm"]["alpha"]
     L = cbm["math"]["bound"]["bound"]["L"]
     L0 = cbm0["math"]["bound"]["bound"]["L"]
-    cbm["exceedance"] = cbm_hbi_exceedance(alpha=alpha, L=L, L0=L0)
+    cbm["exceedance"] = cbm_hbi_exceedance(alpha=alpha, L=L, L0=L0, calc_pxp_bor=True)
 
     # Update cbm
+    cbm["output"]["protected_exceedance_prob"] = cbm["exceedance"]["xp"]
     cbm["output"]["protected_exceedance_prob"] = cbm["exceedance"]["pxp"]
+    cbm["output"]["bor"] = cbm["exceedance"]["bor"]
     if inputisfile:
         with open(fname, "wb") as f:
             pickle.dump(cbm, f)
