@@ -1339,7 +1339,7 @@ def hbi_bound(bound, lastmodule):
     return bound, dL
 
 
-def cbm_hbi_null(data, fname_cbm):
+def cbm_hbi_null(data, fname_cbm, models=None):
     """
     Implements hierarchical Bayesian inference (HBI) under the null hypothesis.
     Used to compute protected exceedance probabilities.
@@ -1350,6 +1350,10 @@ def cbm_hbi_null(data, fname_cbm):
         Data for all subjects.
     fname_cbm : str or dict
         Either filepath to saved CBM object or CBM dictionary from cbm_hbi.
+    models : list, optional
+        The user can pass directly a list of models as used for cbm_hbi in the
+        run that generated fname_cbm. This is useful for models that don't pickle
+        well.
 
     Returns
     -------
@@ -1371,7 +1375,9 @@ def cbm_hbi_null(data, fname_cbm):
         fdir, fname0 = os.path.split(fname)
         fname0 = os.path.join(fdir, f"{os.path.splitext(fname0)[0]}_null.pickle")
 
-    models = cbm["input"]["models"]
+    if not models:
+        models = cbm["input"]["models"]
+
     fcbm_maps = cbm["input"]["fcbm_maps"]
     config = cbm["input"]["config"]
     optimconfigs = cbm["input"]["optimconfigs"]
