@@ -1186,7 +1186,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
                     models[k],
                     priors[k],
                     data[n],
-                    numba_optims=pconfig["numba_optims"],
+                    numba_optims=pconfig[k]["numba_optims"],
                 )
                 A[k][n] = priors[k]["precision"]
                 theta[k][n] = theta_n
