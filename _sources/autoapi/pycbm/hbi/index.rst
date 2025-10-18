@@ -337,7 +337,7 @@ Module Contents
              * **dL** (*float*) -- Change in lower bound from previous iteration
 
 
-.. py:function:: cbm_hbi_null(data, fname_cbm)
+.. py:function:: cbm_hbi_null(data, fname_cbm, models=None)
 
    Implements hierarchical Bayesian inference (HBI) under the null hypothesis.
    Used to compute protected exceedance probabilities.
@@ -346,6 +346,10 @@ Module Contents
    :type data: list
    :param fname_cbm: Either filepath to saved CBM object or CBM dictionary from cbm_hbi.
    :type fname_cbm: str or dict
+   :param models: The user can pass directly a list of models as used for cbm_hbi in the
+                  run that generated fname_cbm. This is useful for models that don't pickle
+                  well.
+   :type models: list, optional
 
    :returns: Updated CBM structure with protected exceedance probabilities.
    :rtype: dict

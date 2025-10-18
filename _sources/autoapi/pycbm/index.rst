@@ -35,23 +35,18 @@ Functions
 .. autoapisummary::
 
    pycbm.cbm_lap
+   pycbm.cbm_lap_aggregate
    pycbm.cbm_loggaussian
    pycbm.cbm_quad_lap
    pycbm.neglogloggaussian
    pycbm.quad_map
-   pycbm.cbm_lap_aggregate
-   pycbm.cbm_optim
    pycbm.cbm_hbi_config
    pycbm.cbm_optim_config
-   pycbm.save_cbm_to_file
-   pycbm.validate_flog
-   pycbm.validate_fname
-   pycbm.cbm_check_input
-   pycbm.logging
    pycbm.cbm_hbi
    pycbm.cbm_hbi_hbi
    pycbm.cbm_hbi_init
    pycbm.cbm_hbi_null
+   pycbm.cbm_hbi_ttest
    pycbm.hbi_bound
    pycbm.hbi_prog
    pycbm.hbi_qhquad
@@ -59,8 +54,13 @@ Functions
    pycbm.hbi_qm
    pycbm.hbi_qmutau
    pycbm.hbi_sumstats
-   pycbm.cbm_hbi_ttest
+   pycbm.cbm_optim
    pycbm.cbm_hbi_plot
+   pycbm.cbm_check_input
+   pycbm.logging
+   pycbm.save_cbm_to_file
+   pycbm.validate_flog
+   pycbm.validate_fname
 
 
 Package Contents
@@ -111,7 +111,9 @@ Package Contents
 
 
 
-.. py:function:: cbm_loggaussian(theta, model, prior, data, Gconf='off', Hconf='off')
+.. py:function:: cbm_lap_aggregate(fname_subjs, fname_agg=None)
+
+.. py:function:: cbm_loggaussian(theta, model, prior, data, Gconf='off', Hconf='off', numba_optims=True)
 
    Computes log-Gaussian of a joint model and prior.
 
@@ -134,65 +136,9 @@ Package Contents
    Quadratic approximation using Laplace approximation.
 
 
-.. py:function:: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)
+.. py:function:: neglogloggaussian(theta, model, prior, data, Gconf, Hconf, numba_optims=True)
 
 .. py:function:: quad_map(data, model, prior, config, fid)
-
-.. py:function:: cbm_lap_aggregate(fname_subjs, fname_agg=None)
-
-.. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
-
-.. py:class:: OptimResults
-
-   .. py:attribute:: x
-      :type:  numpy.ndarray
-
-
-   .. py:attribute:: success
-      :type:  bool
-      :value: False
-
-
-
-   .. py:attribute:: status
-      :type:  int
-      :value: -1
-
-
-
-   .. py:attribute:: fun
-      :type:  float
-
-
-   .. py:attribute:: jac
-      :type:  numpy.ndarray
-
-
-   .. py:attribute:: hess_inv
-      :type:  numpy.ndarray
-
-
-   .. py:attribute:: nfev
-      :type:  int
-      :value: 0
-
-
-
-   .. py:attribute:: njev
-      :type:  int
-      :value: 0
-
-
-
-   .. py:attribute:: nit
-      :type:  int
-      :value: 0
-
-
-
-   .. py:attribute:: H
-      :type:  numpy.ndarray
-
 
 .. py:function:: cbm_hbi_config(pconfig=None)
 
@@ -304,7 +250,7 @@ Package Contents
                              the approximation, in case `explicit_hess` is `False`, or automatic
                              differentiation have failed. 'optimagic' is not recommended.
                              Default is 'numdifftools'.
-                         jax_fun_mode : {None, 'nojit', 'jit', 'fund_and_jac','fun_jac_and_hess'}
+                         jax_fun_mode : {None, 'nojit', 'jit', 'fun_and_jac','fun_jac_and_hess'}
                              Which mode to use for the log-likelihood for JAX compatible models.
                              Default is None. Should be one of
 
@@ -378,6 +324,8 @@ Package Contents
                          implicit : bool
                              Whether to use implicit differentiation with `interface` 'jaxopt'.
                              Default is `False`.
+                         numba_optims : bool
+                             Whether to use numba performance optimizations in the optimizer loops. Default is `True`.
                          save_data : bool
                              Whether to save the input data in the output dictionary under
                              ["input"]["data"]. Default is `False`.
@@ -389,40 +337,6 @@ Package Contents
              values.
    :rtype: dict
 
-
-.. py:function:: save_cbm_to_file(cbm, fname)
-
-.. py:function:: validate_flog(arg)
-
-   Validate log file configuration.
-
-   :param arg: The log file configuration to validate.
-   :return: The validated log file configuration.
-
-
-.. py:function:: validate_fname(arg)
-
-   Validate filename for saving outputs.
-
-   :param arg: The filename to validate.
-   :return: The validated filename or None if invalid.
-
-
-.. py:function:: cbm_check_input(mu, hfunc, data, fname=None)
-
-   Check if the model function can be evaluated at the mean for each data sample.
-
-   Parameters:
-   - mu: numpy array representing the mean.
-   - hfunc: The model function handle, which should accept mu and a single data sample.
-   - data: A list of data samples.
-   - fname: Optional filename to attempt writing to as an additional check.
-
-   Returns:
-   - ok: Boolean indicating whether all checks passed.
-
-
-.. py:function:: logging(verbose, fid, message)
 
 .. py:function:: cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
 
@@ -541,7 +455,7 @@ Package Contents
    :rtype: dict
 
 
-.. py:function:: cbm_hbi_null(data, fname_cbm)
+.. py:function:: cbm_hbi_null(data, fname_cbm, models=None)
 
    Implements hierarchical Bayesian inference (HBI) under the null hypothesis.
    Used to compute protected exceedance probabilities.
@@ -550,9 +464,44 @@ Package Contents
    :type data: list
    :param fname_cbm: Either filepath to saved CBM object or CBM dictionary from cbm_hbi.
    :type fname_cbm: str or dict
+   :param models: The user can pass directly a list of models as used for cbm_hbi in the
+                  run that generated fname_cbm. This is useful for models that don't pickle
+                  well.
+   :type models: list, optional
 
    :returns: Updated CBM structure with protected exceedance probabilities.
    :rtype: dict
+
+
+.. py:function:: cbm_hbi_ttest(cbm, k, m, d=None)
+
+   Uses the hierarchical errorbars computed by cbm_hbi to make an inference
+   about a parameter at the population level.
+
+   :param cbm: The fitted cbm object or filepath to a serialized cbm object fitted by
+               `cbm_hbi`
+   :type cbm: object or str
+   :param k: Index of the model of interest in the cbm file.
+   :type k: int
+   :param m: The null hypothesis value. The test will compare against this value,
+             i.e. this value indicates the null hypothesis.
+   :type m: float
+   :param d: Indices of the parameters of interest.
+   :type d: array-like, optional
+
+   :returns: * **p** (*float*) -- p-value of the test.
+             * **stats** (*dict*) -- Dictionary containing:
+               - t : float
+                   t-statistics
+               - p : float
+                   p-value
+               - df : int
+                   degrees of freedom
+
+   .. rubric:: Notes
+
+   Adapted to Python by Michael Pereira in 2024, based on the original
+   implementation in MATLAB by Payam Piray.
 
 
 .. py:function:: hbi_bound(bound, lastmodule)
@@ -728,36 +677,93 @@ Package Contents
                value variances. See eq. 13 in Piray et at 2019.
 
 
-.. py:function:: cbm_hbi_ttest(cbm, k, m, d=None)
+.. py:class:: OptimResults
 
-   Uses the hierarchical errorbars computed by cbm_hbi to make an inference
-   about a parameter at the population level.
+   .. py:attribute:: x
+      :type:  numpy.ndarray
 
-   :param cbm: The fitted cbm object or filepath to a serialized cbm object fitted by
-               `cbm_hbi`
-   :type cbm: object or str
-   :param k: Index of the model of interest in the cbm file.
-   :type k: int
-   :param m: The null hypothesis value. The test will compare against this value,
-             i.e. this value indicates the null hypothesis.
-   :type m: float
-   :param d: Indices of the parameters of interest.
-   :type d: array-like, optional
 
-   :returns: * **p** (*float*) -- p-value of the test.
-             * **stats** (*dict*) -- Dictionary containing:
-               - t : float
-                   t-statistics
-               - p : float
-                   p-value
-               - df : int
-                   degrees of freedom
+   .. py:attribute:: success
+      :type:  bool
+      :value: False
 
-   .. rubric:: Notes
 
-   Adapted to Python by Michael Pereira in 2024, based on the original
-   implementation in MATLAB by Payam Piray.
 
+   .. py:attribute:: status
+      :type:  int
+      :value: -1
+
+
+
+   .. py:attribute:: fun
+      :type:  float
+
+
+   .. py:attribute:: jac
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: hess_inv
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: nfev
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: njev
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: nit
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: H
+      :type:  numpy.ndarray
+
+
+.. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
 
 .. py:function:: cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None)
+
+.. py:function:: cbm_check_input(mu, hfunc, data, fname=None)
+
+   Check if the model function can be evaluated at the mean for each data sample.
+
+   Parameters:
+   - mu: numpy array representing the mean.
+   - hfunc: The model function handle, which should accept mu and a single data sample.
+   - data: A list of data samples.
+   - fname: Optional filename to attempt writing to as an additional check.
+
+   Returns:
+   - ok: Boolean indicating whether all checks passed.
+
+
+.. py:function:: logging(verbose, fid, message)
+
+.. py:function:: save_cbm_to_file(cbm, fname)
+
+.. py:function:: validate_flog(arg)
+
+   Validate log file configuration.
+
+   :param arg: The log file configuration to validate.
+   :return: The validated log file configuration.
+
+
+.. py:function:: validate_fname(arg)
+
+   Validate filename for saving outputs.
+
+   :param arg: The filename to validate.
+   :return: The validated filename or None if invalid.
+
 

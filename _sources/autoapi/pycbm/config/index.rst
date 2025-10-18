@@ -126,7 +126,7 @@ Module Contents
                              the approximation, in case `explicit_hess` is `False`, or automatic
                              differentiation have failed. 'optimagic' is not recommended.
                              Default is 'numdifftools'.
-                         jax_fun_mode : {None, 'nojit', 'jit', 'fund_and_jac','fun_jac_and_hess'}
+                         jax_fun_mode : {None, 'nojit', 'jit', 'fun_and_jac','fun_jac_and_hess'}
                              Which mode to use for the log-likelihood for JAX compatible models.
                              Default is None. Should be one of
 
@@ -200,6 +200,8 @@ Module Contents
                          implicit : bool
                              Whether to use implicit differentiation with `interface` 'jaxopt'.
                              Default is `False`.
+                         numba_optims : bool
+                             Whether to use numba performance optimizations in the optimizer loops. Default is `True`.
                          save_data : bool
                              Whether to save the input data in the output dictionary under
                              ["input"]["data"]. Default is `False`.

@@ -37,7 +37,7 @@ Module Contents
    Return the upper triangle matrix of a Cholesky decomposition. This is only necessary because of need to use numpy<2. Numpy >=2 has option upper=True
 
 
-.. py:function:: cbm_loggaussian(theta, model, prior, data, Gconf='off', Hconf='off')
+.. py:function:: cbm_loggaussian(theta, model, prior, data, Gconf='off', Hconf='off', numba_optims=True)
 
    Computes log-Gaussian of a joint model and prior.
 
@@ -66,7 +66,7 @@ Module Contents
 
 .. py:function:: quad_map(data, model, prior, config, fid)
 
-.. py:function:: neglogloggaussian(theta, model, prior, data, Gconf, Hconf)
+.. py:function:: neglogloggaussian(theta, model, prior, data, Gconf, Hconf, numba_optims=True)
 
 .. py:function:: cbm_lap(data, model, prior, fname='', pconfig=None)
 

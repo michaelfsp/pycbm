@@ -375,7 +375,7 @@ document.write(`
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_bound" title="pycbm.hbi.hbi_bound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_bound</span></code></a>(bound, lastmodule)</p></td>
 <td><p>Updates the variational lower bound after each step of the HBI algorithm.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_null" title="pycbm.hbi.cbm_hbi_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code></a>(data, fname_cbm)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_null" title="pycbm.hbi.cbm_hbi_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code></a>(data, fname_cbm[, models])</p></td>
 <td><p>Implements hierarchical Bayesian inference (HBI) under the null hypothesis.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_ttest" title="pycbm.hbi.cbm_hbi_ttest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_ttest</span></code></a>(cbm, k, m[, d])</p></td>
@@ -827,7 +827,7 @@ and N is number of subjects</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi_null">
-<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_null</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname_cbm</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi_null" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_null</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname_cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">models</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi.cbm_hbi_null" title="Link to this definition">#</a></dt>
 <dd><p>Implements hierarchical Bayesian inference (HBI) under the null hypothesis.
 Used to compute protected exceedance probabilities.</p>
 <dl class="field-list simple">
@@ -835,6 +835,9 @@ Used to compute protected exceedance probabilities.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> (<em>list</em>) – Data for all subjects.</p></li>
 <li><p><strong>fname_cbm</strong> (<em>str</em><em> or </em><em>dict</em>) – Either filepath to saved CBM object or CBM dictionary from cbm_hbi.</p></li>
+<li><p><strong>models</strong> (<em>list</em><em>, </em><em>optional</em>) – The user can pass directly a list of models as used for cbm_hbi in the
+run that generated fname_cbm. This is useful for models that don’t pickle
+well.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

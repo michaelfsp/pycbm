@@ -466,7 +466,7 @@ the approximation, in case <cite>explicit_hess</cite> is <cite>False</cite>, or 
 differentiation have failed. ‘optimagic’ is not recommended.
 Default is ‘numdifftools’.</p>
 </dd>
-<dt>jax_fun_mode<span class="classifier">{None, ‘nojit’, ‘jit’, ‘fund_and_jac’,’fun_jac_and_hess’}</span></dt><dd><p>Which mode to use for the log-likelihood for JAX compatible models.
+<dt>jax_fun_mode<span class="classifier">{None, ‘nojit’, ‘jit’, ‘fun_and_jac’,’fun_jac_and_hess’}</span></dt><dd><p>Which mode to use for the log-likelihood for JAX compatible models.
 Default is None. Should be one of</p>
 <blockquote>
 <div><ul>
@@ -578,6 +578,8 @@ to the prior mean and the random inits. Default is <cite>[]</cite>.</p>
 </dd>
 <dt>implicit<span class="classifier">bool</span></dt><dd><p>Whether to use implicit differentiation with <cite>interface</cite> ‘jaxopt’.
 Default is <cite>False</cite>.</p>
+</dd>
+<dt>numba_optims<span class="classifier">bool</span></dt><dd><p>Whether to use numba performance optimizations in the optimizer loops. Default is <cite>True</cite>.</p>
 </dd>
 <dt>save_data<span class="classifier">bool</span></dt><dd><p>Whether to save the input data in the output dictionary under
 [“input”][“data”]. Default is <cite>False</cite>.</p>

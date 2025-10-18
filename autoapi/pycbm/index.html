@@ -312,12 +312,25 @@ document.write(`
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-contents">Package Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_lap"><code class="docutils literal notranslate"><span class="pre">cbm_lap()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_lap_aggregate"><code class="docutils literal notranslate"><span class="pre">cbm_lap_aggregate()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_loggaussian"><code class="docutils literal notranslate"><span class="pre">cbm_loggaussian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_quad_lap"><code class="docutils literal notranslate"><span class="pre">cbm_quad_lap()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.neglogloggaussian"><code class="docutils literal notranslate"><span class="pre">neglogloggaussian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.quad_map"><code class="docutils literal notranslate"><span class="pre">quad_map()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_lap_aggregate"><code class="docutils literal notranslate"><span class="pre">cbm_lap_aggregate()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim"><code class="docutils literal notranslate"><span class="pre">cbm_optim()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_config"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim_config"><code class="docutils literal notranslate"><span class="pre">cbm_optim_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_prog"><code class="docutils literal notranslate"><span class="pre">hbi_prog()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qhquad"><code class="docutils literal notranslate"><span class="pre">hbi_qhquad()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qHZ"><code class="docutils literal notranslate"><span class="pre">hbi_qHZ()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qm"><code class="docutils literal notranslate"><span class="pre">hbi_qm()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qmutau"><code class="docutils literal notranslate"><span class="pre">hbi_qmutau()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_sumstats"><code class="docutils literal notranslate"><span class="pre">hbi_sumstats()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults"><code class="docutils literal notranslate"><span class="pre">OptimResults</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults.x"><code class="docutils literal notranslate"><span class="pre">OptimResults.x</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults.success"><code class="docutils literal notranslate"><span class="pre">OptimResults.success</span></code></a></li>
@@ -331,26 +344,13 @@ document.write(`
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults.H"><code class="docutils literal notranslate"><span class="pre">OptimResults.H</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_config"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_config()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim_config"><code class="docutils literal notranslate"><span class="pre">cbm_optim_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim"><code class="docutils literal notranslate"><span class="pre">cbm_optim()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_plot"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_plot()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_check_input"><code class="docutils literal notranslate"><span class="pre">cbm_check_input()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.logging"><code class="docutils literal notranslate"><span class="pre">logging()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.save_cbm_to_file"><code class="docutils literal notranslate"><span class="pre">save_cbm_to_file()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.validate_flog"><code class="docutils literal notranslate"><span class="pre">validate_flog()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.validate_fname"><code class="docutils literal notranslate"><span class="pre">validate_fname()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_check_input"><code class="docutils literal notranslate"><span class="pre">cbm_check_input()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.logging"><code class="docutils literal notranslate"><span class="pre">logging()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_hbi()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_prog"><code class="docutils literal notranslate"><span class="pre">hbi_prog()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qhquad"><code class="docutils literal notranslate"><span class="pre">hbi_qhquad()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qHZ"><code class="docutils literal notranslate"><span class="pre">hbi_qHZ()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qm"><code class="docutils literal notranslate"><span class="pre">hbi_qm()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qmutau"><code class="docutils literal notranslate"><span class="pre">hbi_qmutau()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_sumstats"><code class="docutils literal notranslate"><span class="pre">hbi_sumstats()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_plot"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_plot()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -400,44 +400,26 @@ document.write(`
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_lap" title="pycbm.cbm_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap</span></code></a>(data, model, prior[, fname, pconfig])</p></td>
 <td><p>Compute the Laplace quadratic approximation of model evidence and parameter</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_loggaussian" title="pycbm.cbm_loggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_loggaussian</span></code></a>(theta, model, prior, data[, Gconf, Hconf])</p></td>
-<td><p>Computes log-Gaussian of a joint model and prior.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_quad_lap" title="pycbm.cbm_quad_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_quad_lap</span></code></a>(data, model, prior, config, fid, mode)</p></td>
-<td><p>Quadratic approximation using Laplace approximation.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.neglogloggaussian" title="pycbm.neglogloggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">neglogloggaussian</span></code></a>(theta, model, prior, data, Gconf, Hconf)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.quad_map" title="pycbm.quad_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quad_map</span></code></a>(data, model, prior, config, fid)</p></td>
-<td><p></p></td>
-</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_lap_aggregate" title="pycbm.cbm_lap_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap_aggregate</span></code></a>(fname_subjs[, fname_agg])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_optim" title="pycbm.cbm_optim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim</span></code></a>(h, optconfig, rng[, grad, hess, numrep, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_loggaussian" title="pycbm.cbm_loggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_loggaussian</span></code></a>(theta, model, prior, data[, Gconf, ...])</p></td>
+<td><p>Computes log-Gaussian of a joint model and prior.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_quad_lap" title="pycbm.cbm_quad_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_quad_lap</span></code></a>(data, model, prior, config, fid, mode)</p></td>
+<td><p>Quadratic approximation using Laplace approximation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.neglogloggaussian" title="pycbm.neglogloggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">neglogloggaussian</span></code></a>(theta, model, prior, data, Gconf, Hconf)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_config" title="pycbm.cbm_hbi_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code></a>([pconfig])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.quad_map" title="pycbm.quad_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quad_map</span></code></a>(data, model, prior, config, fid)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_config" title="pycbm.cbm_hbi_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code></a>([pconfig])</p></td>
 <td><p>Configure HBI algorithm with default values and validate specific fields.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_optim_config" title="pycbm.cbm_optim_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim_config</span></code></a>(d[, optconfig])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_optim_config" title="pycbm.cbm_optim_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim_config</span></code></a>(d[, optconfig])</p></td>
 <td><p>Configures optimization algorithm parameters for cbm_lap and cbm_hbi.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.save_cbm_to_file" title="pycbm.save_cbm_to_file"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save_cbm_to_file</span></code></a>(cbm, fname)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.validate_flog" title="pycbm.validate_flog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_flog</span></code></a>(arg)</p></td>
-<td><p>Validate log file configuration.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.validate_fname" title="pycbm.validate_fname"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_fname</span></code></a>(arg)</p></td>
-<td><p>Validate filename for saving outputs.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_check_input" title="pycbm.cbm_check_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_check_input</span></code></a>(mu, hfunc, data[, fname])</p></td>
-<td><p>Check if the model function can be evaluated at the mean for each data sample.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.logging" title="pycbm.logging"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logging</span></code></a>(verbose, fid, message)</p></td>
-<td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_hbi" title="pycbm.cbm_hbi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi</span></code></a>(data, models, fcbm_maps[, fname, config, ...])</p></td>
 <td><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and</p></td>
@@ -448,35 +430,53 @@ document.write(`
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_init" title="pycbm.cbm_hbi_init"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code></a>(flap, hyper[, limInf, initialize_r, families])</p></td>
 <td><p>Initializes the HBI algorithm.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_null" title="pycbm.cbm_hbi_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code></a>(data, fname_cbm)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_null" title="pycbm.cbm_hbi_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code></a>(data, fname_cbm[, models])</p></td>
 <td><p>Implements hierarchical Bayesian inference (HBI) under the null hypothesis.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi_bound" title="pycbm.hbi_bound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_bound</span></code></a>(bound, lastmodule)</p></td>
-<td><p>Updates the variational lower bound after each step of the HBI algorithm.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi_prog" title="pycbm.hbi_prog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_prog</span></code></a>(prog, L, alpha, thetabar, Sdiag)</p></td>
-<td><p>Calculates parameters for testing convergence of the HBI algorithm.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi_qhquad" title="pycbm.hbi_qhquad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qhquad</span></code></a>(models, data, pconfig, qmutau, qh, fid, ...)</p></td>
-<td><p>Updates individual posterior q(H|Z) for each subject and model.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi_qHZ" title="pycbm.hbi_qHZ"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qHZ</span></code></a>(qmutau, qm, qh, thetabar, Sdiag)</p></td>
-<td><p>Updates the variational parameters for q(H,Z), which represents the joint posterior</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi_qm" title="pycbm.hbi_qm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qm</span></code></a>(pm, Nbar)</p></td>
-<td><p>Updates q(m) for the Dirichlet distribution.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi_qmutau" title="pycbm.hbi_qmutau"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qmutau</span></code></a>(pmutau, Nbar, thetabar, Sdiag)</p></td>
-<td><p>Update variational parameters for the Gaussian-Gamma distribution over mu</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi_sumstats" title="pycbm.hbi_sumstats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_sumstats</span></code></a>(r, qh)</p></td>
-<td><p>Calculates summary statistics of HBI.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_ttest" title="pycbm.cbm_hbi_ttest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_ttest</span></code></a>(cbm, k, m[, d])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_ttest" title="pycbm.cbm_hbi_ttest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_ttest</span></code></a>(cbm, k, m[, d])</p></td>
 <td><p>Uses the hierarchical errorbars computed by cbm_hbi to make an inference</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_plot" title="pycbm.cbm_hbi_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_plot</span></code></a>(cbm[, model_names, param_names, transform, k])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi_bound" title="pycbm.hbi_bound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_bound</span></code></a>(bound, lastmodule)</p></td>
+<td><p>Updates the variational lower bound after each step of the HBI algorithm.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi_prog" title="pycbm.hbi_prog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_prog</span></code></a>(prog, L, alpha, thetabar, Sdiag)</p></td>
+<td><p>Calculates parameters for testing convergence of the HBI algorithm.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi_qhquad" title="pycbm.hbi_qhquad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qhquad</span></code></a>(models, data, pconfig, qmutau, qh, fid, ...)</p></td>
+<td><p>Updates individual posterior q(H|Z) for each subject and model.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi_qHZ" title="pycbm.hbi_qHZ"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qHZ</span></code></a>(qmutau, qm, qh, thetabar, Sdiag)</p></td>
+<td><p>Updates the variational parameters for q(H,Z), which represents the joint posterior</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi_qm" title="pycbm.hbi_qm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qm</span></code></a>(pm, Nbar)</p></td>
+<td><p>Updates q(m) for the Dirichlet distribution.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi_qmutau" title="pycbm.hbi_qmutau"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qmutau</span></code></a>(pmutau, Nbar, thetabar, Sdiag)</p></td>
+<td><p>Update variational parameters for the Gaussian-Gamma distribution over mu</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi_sumstats" title="pycbm.hbi_sumstats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_sumstats</span></code></a>(r, qh)</p></td>
+<td><p>Calculates summary statistics of HBI.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_optim" title="pycbm.cbm_optim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim</span></code></a>(h, optconfig, rng[, grad, hess, numrep, ...])</p></td>
 <td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_plot" title="pycbm.cbm_hbi_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_plot</span></code></a>(cbm[, model_names, param_names, transform, k])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_check_input" title="pycbm.cbm_check_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_check_input</span></code></a>(mu, hfunc, data[, fname])</p></td>
+<td><p>Check if the model function can be evaluated at the mean for each data sample.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.logging" title="pycbm.logging"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logging</span></code></a>(verbose, fid, message)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.save_cbm_to_file" title="pycbm.save_cbm_to_file"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save_cbm_to_file</span></code></a>(cbm, fname)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.validate_flog" title="pycbm.validate_flog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_flog</span></code></a>(arg)</p></td>
+<td><p>Validate log file configuration.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.validate_fname" title="pycbm.validate_fname"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_fname</span></code></a>(arg)</p></td>
+<td><p>Validate filename for saving outputs.</p></td>
 </tr>
 </tbody>
 </table>
@@ -537,8 +537,13 @@ Payam Piray.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pycbm.cbm_lap_aggregate">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_lap_aggregate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fname_subjs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname_agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_lap_aggregate" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_loggaussian">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_loggaussian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Gconf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'off'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Hconf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'off'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_loggaussian" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_loggaussian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Gconf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'off'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Hconf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'off'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numba_optims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_loggaussian" title="Link to this definition">#</a></dt>
 <dd><p>Computes log-Gaussian of a joint model and prior.</p>
 <p>Parameters:
 - theta: Parameters vector.
@@ -561,78 +566,13 @@ Payam Piray.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.neglogloggaussian">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">neglogloggaussian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Gconf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Hconf</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.neglogloggaussian" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">neglogloggaussian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Gconf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Hconf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numba_optims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.neglogloggaussian" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.quad_map">
 <span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">quad_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.quad_map" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.cbm_lap_aggregate">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_lap_aggregate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fname_subjs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname_agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_lap_aggregate" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.cbm_optim">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_optim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numrep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_optim" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="pycbm.OptimResults">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">OptimResults</span></span><a class="headerlink" href="#pycbm.OptimResults" title="Link to this definition">#</a></dt>
-<dd><dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.x">
-<span class="sig-name descname"><span class="pre">x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.x" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.success">
-<span class="sig-name descname"><span class="pre">success</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#pycbm.OptimResults.success" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.status">
-<span class="sig-name descname"><span class="pre">status</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">-1</span></em><a class="headerlink" href="#pycbm.OptimResults.status" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.fun">
-<span class="sig-name descname"><span class="pre">fun</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#pycbm.OptimResults.fun" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.jac">
-<span class="sig-name descname"><span class="pre">jac</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.jac" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.hess_inv">
-<span class="sig-name descname"><span class="pre">hess_inv</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.hess_inv" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.nfev">
-<span class="sig-name descname"><span class="pre">nfev</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#pycbm.OptimResults.nfev" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.njev">
-<span class="sig-name descname"><span class="pre">njev</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#pycbm.OptimResults.njev" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.nit">
-<span class="sig-name descname"><span class="pre">nit</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#pycbm.OptimResults.nit" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pycbm.OptimResults.H">
-<span class="sig-name descname"><span class="pre">H</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.H" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_hbi_config">
@@ -758,7 +698,7 @@ the approximation, in case <cite>explicit_hess</cite> is <cite>False</cite>, or 
 differentiation have failed. ‘optimagic’ is not recommended.
 Default is ‘numdifftools’.</p>
 </dd>
-<dt>jax_fun_mode<span class="classifier">{None, ‘nojit’, ‘jit’, ‘fund_and_jac’,’fun_jac_and_hess’}</span></dt><dd><p>Which mode to use for the log-likelihood for JAX compatible models.
+<dt>jax_fun_mode<span class="classifier">{None, ‘nojit’, ‘jit’, ‘fun_and_jac’,’fun_jac_and_hess’}</span></dt><dd><p>Which mode to use for the log-likelihood for JAX compatible models.
 Default is None. Should be one of</p>
 <blockquote>
 <div><ul>
@@ -871,6 +811,8 @@ to the prior mean and the random inits. Default is <cite>[]</cite>.</p>
 <dt>implicit<span class="classifier">bool</span></dt><dd><p>Whether to use implicit differentiation with <cite>interface</cite> ‘jaxopt’.
 Default is <cite>False</cite>.</p>
 </dd>
+<dt>numba_optims<span class="classifier">bool</span></dt><dd><p>Whether to use numba performance optimizations in the optimizer loops. Default is <cite>True</cite>.</p>
+</dd>
 <dt>save_data<span class="classifier">bool</span></dt><dd><p>Whether to save the input data in the output dictionary under
 [“input”][“data”]. Default is <cite>False</cite>.</p>
 </dd>
@@ -891,57 +833,6 @@ values.</p>
 </dd>
 </dl>
 </dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.save_cbm_to_file">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">save_cbm_to_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.save_cbm_to_file" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.validate_flog">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">validate_flog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arg</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.validate_flog" title="Link to this definition">#</a></dt>
-<dd><p>Validate log file configuration.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>arg</strong> – The log file configuration to validate.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The validated log file configuration.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.validate_fname">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">validate_fname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arg</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.validate_fname" title="Link to this definition">#</a></dt>
-<dd><p>Validate filename for saving outputs.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>arg</strong> – The filename to validate.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The validated filename or None if invalid.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.cbm_check_input">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_check_input</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hfunc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_check_input" title="Link to this definition">#</a></dt>
-<dd><p>Check if the model function can be evaluated at the mean for each data sample.</p>
-<p>Parameters:
-- mu: numpy array representing the mean.
-- hfunc: The model function handle, which should accept mu and a single data sample.
-- data: A list of data samples.
-- fname: Optional filename to attempt writing to as an additional check.</p>
-<p>Returns:
-- ok: Boolean indicating whether all checks passed.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.logging">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">logging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.logging" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_hbi">
@@ -1087,7 +978,7 @@ the model subject responsibilities.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_hbi_null">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_null</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname_cbm</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_hbi_null" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_null</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname_cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">models</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_hbi_null" title="Link to this definition">#</a></dt>
 <dd><p>Implements hierarchical Bayesian inference (HBI) under the null hypothesis.
 Used to compute protected exceedance probabilities.</p>
 <dl class="field-list simple">
@@ -1095,6 +986,9 @@ Used to compute protected exceedance probabilities.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> (<em>list</em>) – Data for all subjects.</p></li>
 <li><p><strong>fname_cbm</strong> (<em>str</em><em> or </em><em>dict</em>) – Either filepath to saved CBM object or CBM dictionary from cbm_hbi.</p></li>
+<li><p><strong>models</strong> (<em>list</em><em>, </em><em>optional</em>) – The user can pass directly a list of models as used for cbm_hbi in the
+run that generated fname_cbm. This is useful for models that don’t pickle
+well.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1104,6 +998,52 @@ Used to compute protected exceedance probabilities.</p>
 <dd class="field-odd"><p>dict</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.cbm_hbi_ttest">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_ttest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_hbi_ttest" title="Link to this definition">#</a></dt>
+<dd><p>Uses the hierarchical errorbars computed by cbm_hbi to make an inference
+about a parameter at the population level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cbm</strong> (<em>object</em><em> or </em><em>str</em>) – The fitted cbm object or filepath to a serialized cbm object fitted by
+<cite>cbm_hbi</cite></p></li>
+<li><p><strong>k</strong> (<em>int</em>) – Index of the model of interest in the cbm file.</p></li>
+<li><p><strong>m</strong> (<em>float</em>) – The null hypothesis value. The test will compare against this value,
+i.e. this value indicates the null hypothesis.</p></li>
+<li><p><strong>d</strong> (<em>array-like</em><em>, </em><em>optional</em>) – Indices of the parameters of interest.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul>
+<li><p><strong>p</strong> (<em>float</em>) – p-value of the test.</p></li>
+<li><p><strong>stats</strong> (<em>dict</em>) – Dictionary containing:
+- t : float</p>
+<blockquote>
+<div><p>t-statistics</p>
+</div></blockquote>
+<ul class="simple">
+<li><dl class="simple">
+<dt>p<span class="classifier">float</span></dt><dd><p>p-value</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>df<span class="classifier">int</span></dt><dd><p>degrees of freedom</p>
+</dd>
+</dl>
+</li>
+</ul>
+</li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Adapted to Python by Michael Pereira in 2024, based on the original
+implementation in MATLAB by Payam Piray.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1373,56 +1313,121 @@ value variances. See eq. 13 in Piray et at 2019.</p></li>
 </dl>
 </dd></dl>
 
-<dl class="py function">
-<dt class="sig sig-object py" id="pycbm.cbm_hbi_ttest">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_ttest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_hbi_ttest" title="Link to this definition">#</a></dt>
-<dd><p>Uses the hierarchical errorbars computed by cbm_hbi to make an inference
-about a parameter at the population level.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>cbm</strong> (<em>object</em><em> or </em><em>str</em>) – The fitted cbm object or filepath to a serialized cbm object fitted by
-<cite>cbm_hbi</cite></p></li>
-<li><p><strong>k</strong> (<em>int</em>) – Index of the model of interest in the cbm file.</p></li>
-<li><p><strong>m</strong> (<em>float</em>) – The null hypothesis value. The test will compare against this value,
-i.e. this value indicates the null hypothesis.</p></li>
-<li><p><strong>d</strong> (<em>array-like</em><em>, </em><em>optional</em>) – Indices of the parameters of interest.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><ul>
-<li><p><strong>p</strong> (<em>float</em>) – p-value of the test.</p></li>
-<li><p><strong>stats</strong> (<em>dict</em>) – Dictionary containing:
-- t : float</p>
-<blockquote>
-<div><p>t-statistics</p>
-</div></blockquote>
-<ul class="simple">
-<li><dl class="simple">
-<dt>p<span class="classifier">float</span></dt><dd><p>p-value</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>df<span class="classifier">int</span></dt><dd><p>degrees of freedom</p>
-</dd>
-</dl>
-</li>
-</ul>
-</li>
-</ul>
-</p>
-</dd>
-</dl>
-<p class="rubric">Notes</p>
-<p>Adapted to Python by Michael Pereira in 2024, based on the original
-implementation in MATLAB by Payam Piray.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pycbm.OptimResults">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">OptimResults</span></span><a class="headerlink" href="#pycbm.OptimResults" title="Link to this definition">#</a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.x">
+<span class="sig-name descname"><span class="pre">x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.x" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.success">
+<span class="sig-name descname"><span class="pre">success</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#pycbm.OptimResults.success" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.status">
+<span class="sig-name descname"><span class="pre">status</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">-1</span></em><a class="headerlink" href="#pycbm.OptimResults.status" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.fun">
+<span class="sig-name descname"><span class="pre">fun</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#pycbm.OptimResults.fun" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.jac">
+<span class="sig-name descname"><span class="pre">jac</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.jac" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.hess_inv">
+<span class="sig-name descname"><span class="pre">hess_inv</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.hess_inv" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.nfev">
+<span class="sig-name descname"><span class="pre">nfev</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#pycbm.OptimResults.nfev" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.njev">
+<span class="sig-name descname"><span class="pre">njev</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#pycbm.OptimResults.njev" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.nit">
+<span class="sig-name descname"><span class="pre">nit</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#pycbm.OptimResults.nit" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pycbm.OptimResults.H">
+<span class="sig-name descname"><span class="pre">H</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#pycbm.OptimResults.H" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
 </dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.cbm_optim">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_optim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numrep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_optim" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_hbi_plot">
 <span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transform</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_hbi_plot" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.cbm_check_input">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_check_input</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hfunc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_check_input" title="Link to this definition">#</a></dt>
+<dd><p>Check if the model function can be evaluated at the mean for each data sample.</p>
+<p>Parameters:
+- mu: numpy array representing the mean.
+- hfunc: The model function handle, which should accept mu and a single data sample.
+- data: A list of data samples.
+- fname: Optional filename to attempt writing to as an additional check.</p>
+<p>Returns:
+- ok: Boolean indicating whether all checks passed.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.logging">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">logging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.logging" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.save_cbm_to_file">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">save_cbm_to_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fname</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.save_cbm_to_file" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.validate_flog">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">validate_flog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arg</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.validate_flog" title="Link to this definition">#</a></dt>
+<dd><p>Validate log file configuration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>arg</strong> – The log file configuration to validate.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The validated log file configuration.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.validate_fname">
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">validate_fname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arg</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.validate_fname" title="Link to this definition">#</a></dt>
+<dd><p>Validate filename for saving outputs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>arg</strong> – The filename to validate.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The validated filename or None if invalid.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>
@@ -1477,12 +1482,25 @@ implementation in MATLAB by Payam Piray.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-contents">Package Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_lap"><code class="docutils literal notranslate"><span class="pre">cbm_lap()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_lap_aggregate"><code class="docutils literal notranslate"><span class="pre">cbm_lap_aggregate()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_loggaussian"><code class="docutils literal notranslate"><span class="pre">cbm_loggaussian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_quad_lap"><code class="docutils literal notranslate"><span class="pre">cbm_quad_lap()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.neglogloggaussian"><code class="docutils literal notranslate"><span class="pre">neglogloggaussian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.quad_map"><code class="docutils literal notranslate"><span class="pre">quad_map()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_lap_aggregate"><code class="docutils literal notranslate"><span class="pre">cbm_lap_aggregate()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim"><code class="docutils literal notranslate"><span class="pre">cbm_optim()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_config"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim_config"><code class="docutils literal notranslate"><span class="pre">cbm_optim_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_hbi()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_prog"><code class="docutils literal notranslate"><span class="pre">hbi_prog()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qhquad"><code class="docutils literal notranslate"><span class="pre">hbi_qhquad()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qHZ"><code class="docutils literal notranslate"><span class="pre">hbi_qHZ()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qm"><code class="docutils literal notranslate"><span class="pre">hbi_qm()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qmutau"><code class="docutils literal notranslate"><span class="pre">hbi_qmutau()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_sumstats"><code class="docutils literal notranslate"><span class="pre">hbi_sumstats()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults"><code class="docutils literal notranslate"><span class="pre">OptimResults</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults.x"><code class="docutils literal notranslate"><span class="pre">OptimResults.x</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults.success"><code class="docutils literal notranslate"><span class="pre">OptimResults.success</span></code></a></li>
@@ -1496,26 +1514,13 @@ implementation in MATLAB by Payam Piray.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.OptimResults.H"><code class="docutils literal notranslate"><span class="pre">OptimResults.H</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_config"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_config()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim_config"><code class="docutils literal notranslate"><span class="pre">cbm_optim_config()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_optim"><code class="docutils literal notranslate"><span class="pre">cbm_optim()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_plot"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_plot()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_check_input"><code class="docutils literal notranslate"><span class="pre">cbm_check_input()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.logging"><code class="docutils literal notranslate"><span class="pre">logging()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.save_cbm_to_file"><code class="docutils literal notranslate"><span class="pre">save_cbm_to_file()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.validate_flog"><code class="docutils literal notranslate"><span class="pre">validate_flog()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.validate_fname"><code class="docutils literal notranslate"><span class="pre">validate_fname()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_check_input"><code class="docutils literal notranslate"><span class="pre">cbm_check_input()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.logging"><code class="docutils literal notranslate"><span class="pre">logging()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_hbi()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_null"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_null()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_bound"><code class="docutils literal notranslate"><span class="pre">hbi_bound()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_prog"><code class="docutils literal notranslate"><span class="pre">hbi_prog()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qhquad"><code class="docutils literal notranslate"><span class="pre">hbi_qhquad()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qHZ"><code class="docutils literal notranslate"><span class="pre">hbi_qHZ()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qm"><code class="docutils literal notranslate"><span class="pre">hbi_qm()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_qmutau"><code class="docutils literal notranslate"><span class="pre">hbi_qmutau()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi_sumstats"><code class="docutils literal notranslate"><span class="pre">hbi_sumstats()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_ttest"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_ttest()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm_hbi_plot"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_plot()</span></code></a></li>
 </ul>
 </li>
 </ul>
