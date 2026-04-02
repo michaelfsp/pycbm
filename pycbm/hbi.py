@@ -1496,21 +1496,31 @@ def cbm_hbi_ttest(cbm, k, m, d=None):
     nk = qmutau["nk"]
     Dk = len(a)
 
-    if not isinstance(m, np.ndarray):
-        m = np.array(m)
-
     if d is None:
         d = np.arange(Dk)
-    elif not isinstance(d, np.ndarray):
-        d = np.array(d)
+    else:
+        d = np.asarray(d)
 
-    if m.size != d.size:
+    a_sel = np.atleast_1d(a[d])
+    e_sel = np.atleast_1d(e[d])
+    m = np.asarray(m)
+
+    if m.ndim == 0:
+        m = np.full(a_sel.shape, m.item())
+    else:
+        m = np.ravel(m)
+
+    if m.size != a_sel.size:
         raise ValueError(
             "The number of elements in m should match the dimension of the corresponding model"
         )
 
-    t_stat = (a[d] - m) / e[d]
+    t_stat = (a_sel - m) / e_sel
     p_val = 2 * t.cdf(-np.abs(t_stat), nk)
+
+    if t_stat.size == 1:
+        t_stat = t_stat.item()
+        p_val = p_val.item()
 
     stats = {"tstat": t_stat, "pval": p_val, "df": nk}
 
