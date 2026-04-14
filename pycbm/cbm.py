@@ -553,7 +553,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
                         dat,
                         numba_optims=pconfig["numba_optims"],
                     )
-                    A_n = np.nan * np.ones((d, d))
+                    A_n = prior["precision"].copy()
                     G_n = np.nan * np.ones(d)  # Create a 1xd array of NaNs
                 else:
                     cbm = None
@@ -701,7 +701,7 @@ def cbm_lap_loop(data, model, prior, pconfig):
             loglik_n, _, _ = cbm_loggaussian(
                 theta_n.T, model, prior, data, numba_optims=pconfig["numba_optims"]
             )
-            A_n = np.nan * np.ones((d, d))
+            A_n = prior["precision"].copy()
             G_n = np.nan * np.ones((1, d))  # Create a 1xd array of NaNs
         else:
             failed = True
