@@ -16,13 +16,61 @@ from .utils import cbm_check_input
 import numba
 
 
-def cholesky(T):
-    """Return the upper triangle matrix of a Cholesky decomposition. This is only necessary because of need to use numpy<2. Numpy >=2 has option upper=True"""
-    lower_chol = np.linalg.cholesky(T)
-    upper_chol = lower_chol.T
-    # scichol = scipy.linalg.cholesky(T)
-    # assert np.isclose(npchol, scichol).all()
-    # return scichol
+def _spd_failure_message(name, matrix, symmetry_tol=1e-8, min_eig=None):
+    arr = np.asarray(matrix, dtype=float)
+    finite = np.all(np.isfinite(arr))
+    symmetric = (
+        finite
+        and arr.ndim == 2
+        and arr.shape[0] == arr.shape[1]
+        and np.allclose(arr, arr.T, atol=symmetry_tol, rtol=symmetry_tol)
+    )
+    diag = np.diag(arr) if arr.ndim == 2 and arr.shape[0] == arr.shape[1] else np.array([])
+    diag_min = float(np.min(diag)) if diag.size else float("nan")
+    diag_max = float(np.max(diag)) if diag.size else float("nan")
+    eig_text = f", smallest_eig={min_eig:.3e}" if min_eig is not None else ""
+    return (
+        f"{name} must be a finite symmetric positive-definite matrix; "
+        f"shape={arr.shape}, finite={finite}, symmetric={symmetric}, "
+        f"diag_min={diag_min:.3e}, diag_max={diag_max:.3e}{eig_text}"
+    )
+
+
+def _prepare_spd_matrix(
+    matrix, name, repair=False, symmetry_tol=1e-8, near_spd_tol=1e-8, jitter_eps=1e-8
+):
+    """Validate a matrix as SPD and optionally repair finite near-SPD matrices."""
+    arr = np.asarray(matrix, dtype=float)
+    if arr.ndim != 2 or arr.shape[0] != arr.shape[1]:
+        raise ValueError(_spd_failure_message(name, arr, symmetry_tol=symmetry_tol))
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(_spd_failure_message(name, arr, symmetry_tol=symmetry_tol))
+    if not np.allclose(arr, arr.T, atol=symmetry_tol, rtol=symmetry_tol):
+        raise ValueError(_spd_failure_message(name, arr, symmetry_tol=symmetry_tol))
+
+    arr = 0.5 * (arr + arr.T)
+    try:
+        upper_chol = np.linalg.cholesky(arr).T
+        return arr, upper_chol, 0.0
+    except np.linalg.LinAlgError as exc:
+        min_eig = float(np.min(np.linalg.eigvalsh(arr)))
+        if repair and min_eig > -near_spd_tol:
+            jitter = max(-min_eig, 0.0) + jitter_eps
+            arr = arr + jitter * np.eye(arr.shape[0])
+            upper_chol = np.linalg.cholesky(arr).T
+            return arr, upper_chol, jitter
+        raise np.linalg.LinAlgError(
+            _spd_failure_message(name, arr, symmetry_tol=symmetry_tol, min_eig=min_eig)
+        ) from exc
+
+
+def _logdet_from_upper_cholesky(upper_chol):
+    return 2 * np.sum(np.log(np.diag(upper_chol)))
+
+
+def cholesky(T, matrix_name="matrix", repair=False):
+    """Return the upper triangle matrix of a Cholesky decomposition."""
+    _, upper_chol, _ = _prepare_spd_matrix(T, matrix_name, repair=repair)
     return upper_chol
 
 
@@ -62,16 +110,19 @@ def cbm_loggaussian(
     # Compute prior log-probability, gradient, and Hessian
     # TODO: decide on whether or not it is worth it to use numba here
     # and remove this dummy if clause
+    prior_precision, prior_precision_chol, _ = _prepare_spd_matrix(
+        prior["precision"], "prior precision", repair=False
+    )
     if numba_optims:
         # breakpoint()
         prior_logp, prior_dlogp, prior_ddlogp = prior_logp_grad_hessian(
-            theta, prior["mean"], prior["precision"]
+            theta, prior["mean"], prior_precision
         )
     else:
         d = len(theta)
         mu = prior["mean"]
-        T = prior["precision"]
-        logdetT = 2 * np.sum(np.log(np.diag(cholesky(T))))
+        T = prior_precision
+        logdetT = _logdet_from_upper_cholesky(prior_precision_chol)
 
         theta = theta.reshape(-1, 1)  # Ensure theta is a column vector
         mu = mu.reshape(-1, 1)  # Ensure mu is a column vector
@@ -147,7 +198,10 @@ cbm_quad_lap_ray = ray.remote(cbm_quad_lap)
 
 def quad_map(data, model, prior, config, fid):
     pconfig = config.copy()
-    pconfig["chance_v"] = np.linalg.inv(prior["precision"])
+    prior_precision, _, _ = _prepare_spd_matrix(
+        prior["precision"], "prior precision", repair=False
+    )
+    pconfig["chance_v"] = np.linalg.inv(prior_precision)
     numinit = pconfig["numinit"]
     init0 = pconfig["inits"]
     rng = pconfig["range"]
@@ -562,6 +616,17 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
                     success = False
                     return (cbm, success)
 
+            matrix_name = f"subject precision/Hessian for subject {n:02d}"
+            A_n, chol_A_n, jitter = _prepare_spd_matrix(
+                A_n, matrix_name, repair=True
+            )
+            if jitter > 0 and verbose:
+                with open(logfile, "a") as fid:
+                    print(
+                        f"Applied diagonal jitter {jitter:.3e} to {matrix_name}",
+                        file=fid,
+                    )
+
             # Update result collections
             flags.append(flag_n)
             theta.append(theta_n)
@@ -570,7 +635,7 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             # Ainvdiag.append(np.diag(A_n ** (-1)))
             Ainvdiag.append(np.diag(np.linalg.inv(A_n)))
             G.append(G_n.T)
-            logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
+            logdetAn = _logdet_from_upper_cholesky(chol_A_n)
             logdetA.append(logdetAn)
 
             lme.append(loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn)
@@ -707,10 +772,13 @@ def cbm_lap_loop(data, model, prior, pconfig):
             failed = True
             return failed, 8 * [None]
 
+    matrix_name = "subject precision/Hessian"
+    A_n, chol_A_n, _ = _prepare_spd_matrix(A_n, matrix_name, repair=True)
+
     # Update result collections
     # Ainvdiag = np.diag(A_n ** (-1))
     Ainvdiag = np.diag(np.linalg.inv(A_n))
-    logdetAn = 2 * np.sum(np.log(np.diag(cholesky(A_n))))
+    logdetAn = _logdet_from_upper_cholesky(chol_A_n)
     lme = loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn
     failed = False
     return failed, flag_n, theta_n, loglik_n, A_n, Ainvdiag, G_n.T, logdetAn, lme
