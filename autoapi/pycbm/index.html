@@ -172,12 +172,12 @@
 <li class="toctree-l3"><a class="reference internal" href="utils/index.html">pycbm.utils</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="../model_mf/index.html">model_mf</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../model_mb/index.html">model_mb</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../model_RL/index.html">model_RL</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../model_RL_jax/index.html">model_RL_jax</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../model_mb/index.html">model_mb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../model_mf/index.html">model_mf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../model_dualRL/index.html">model_dualRL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../model_hybrid/index.html">model_hybrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../model_RL_jax/index.html">model_RL_jax</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../model_dualRL_jax/index.html">model_dualRL_jax</a></li>
 </ul>
 </details></li>
@@ -446,8 +446,8 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_optim" title="pycbm.cbm_optim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_optim</span></code></a>(h, optconfig, rng[, grad, hess, numrep, ...])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_plot" title="pycbm.cbm_hbi_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_plot</span></code></a>(cbm[, model_names, param_names, transform, k])</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm_hbi_plot" title="pycbm.cbm_hbi_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_plot</span></code></a>(cbm[, model_names, param_names, ...])</p></td>
+<td><p>Plot HBI model comparison and group-parameter summaries.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm_check_input" title="pycbm.cbm_check_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_check_input</span></code></a>(mu, hfunc, data[, fname])</p></td>
 <td><p>Check if the model function can be evaluated at the mean for each data sample.</p></td>
@@ -1361,8 +1361,40 @@ value variances. See eq. 13 in Piray et at 2019.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_hbi_plot">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transform</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_hbi_plot" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_hbi_plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cbm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transform</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'errorbar'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.95</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_hbi_plot" title="Link to this definition">#</a></dt>
+<dd><p>Plot HBI model comparison and group-parameter summaries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cbm</strong> (<em>str</em><em> or </em><em>dict</em>) – Path to a saved HBI result or an in-memory cbm output dictionary.</p></li>
+<li><p><strong>model_names</strong> (<em>list</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Labels for the models.</p></li>
+<li><p><strong>param_names</strong> (<em>list</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Labels for the parameters of the selected model.</p></li>
+<li><p><strong>transform</strong> (<em>list</em><em> of </em><em>{&quot;sigmoid&quot;</em><em>, </em><em>&quot;exp&quot;</em><em>, </em><em>&quot;none&quot;}</em><em> or </em><em>None</em><em>, </em><em>optional</em>) – Optional parameter-wise transforms applied for visualization.</p></li>
+<li><p><strong>k</strong> (<em>int</em><em> or </em><em>None</em><em>, </em><em>optional</em>) – Index of the model to plot. If omitted, the most frequent model is used.</p></li>
+<li><p><strong>style</strong> (<em>{&quot;errorbar&quot;</em><em>, </em><em>&quot;group_mean_posterior&quot;</em><em>, </em><em>&quot;posterior_predictive&quot;</em><em>,</em>) – <p>“group_mean_credible_interval”, “posterior_predictive_interval”}, optional
+Visualization used for the group-parameter panel.</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;errorbar&quot;</span></code> plots the transformed image of the latent summary
+<code class="docutils literal notranslate"><span class="pre">a_k</span> <span class="pre">+/-</span> <span class="pre">he</span></code>. This preserves the original HBI hierarchical-error
+interpretation and is not a 95% interval.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;group_mean_posterior&quot;</span></code> plots the marginal posterior over the group
+mean <code class="docutils literal notranslate"><span class="pre">mu_k</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;posterior_predictive&quot;</span></code> plots the posterior predictive distribution
+for a new subject parameter <code class="docutils literal notranslate"><span class="pre">h*_k</span></code>. This is not the same quantity as
+the posterior over the group-level latent variables <code class="docutils literal notranslate"><span class="pre">q(mu_k,</span> <span class="pre">tau_k)</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;group_mean_credible_interval&quot;</span></code> plots a central credible interval
+derived from the marginal posterior over <code class="docutils literal notranslate"><span class="pre">mu_k</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;posterior_predictive_interval&quot;</span></code> plots a central interval derived
+from the posterior predictive distribution for <code class="docutils literal notranslate"><span class="pre">h*_k</span></code>.</p></li>
+</ul>
+</p></li>
+<li><p><strong>level</strong> (<em>float</em><em>, </em><em>optional</em>) – <p>Central interval probability used by the interval styles. Default is 0.95.</p>
+<p>Legacy aliases <code class="docutils literal notranslate"><span class="pre">&quot;density&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;predictive&quot;</span></code> are still accepted.</p>
+</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_check_input">

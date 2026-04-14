@@ -731,7 +731,41 @@ Package Contents
 
 .. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
 
-.. py:function:: cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None)
+.. py:function:: cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None, style='errorbar', level=0.95)
+
+   Plot HBI model comparison and group-parameter summaries.
+
+   :param cbm: Path to a saved HBI result or an in-memory cbm output dictionary.
+   :type cbm: str or dict
+   :param model_names: Labels for the models.
+   :type model_names: list of str, optional
+   :param param_names: Labels for the parameters of the selected model.
+   :type param_names: list of str, optional
+   :param transform: Optional parameter-wise transforms applied for visualization.
+   :type transform: list of {"sigmoid", "exp", "none"} or None, optional
+   :param k: Index of the model to plot. If omitted, the most frequent model is used.
+   :type k: int or None, optional
+   :param style:      "group_mean_credible_interval", "posterior_predictive_interval"}, optional
+                 Visualization used for the group-parameter panel.
+
+                 - ``"errorbar"`` plots the transformed image of the latent summary
+                   ``a_k +/- he``. This preserves the original HBI hierarchical-error
+                   interpretation and is not a 95% interval.
+                 - ``"group_mean_posterior"`` plots the marginal posterior over the group
+                   mean ``mu_k``.
+                 - ``"posterior_predictive"`` plots the posterior predictive distribution
+                   for a new subject parameter ``h*_k``. This is not the same quantity as
+                   the posterior over the group-level latent variables ``q(mu_k, tau_k)``.
+                 - ``"group_mean_credible_interval"`` plots a central credible interval
+                   derived from the marginal posterior over ``mu_k``.
+                 - ``"posterior_predictive_interval"`` plots a central interval derived
+                   from the posterior predictive distribution for ``h*_k``.
+   :type style: {"errorbar", "group_mean_posterior", "posterior_predictive",
+   :param level: Central interval probability used by the interval styles. Default is 0.95.
+
+                 Legacy aliases ``"density"`` and ``"predictive"`` are still accepted.
+   :type level: float, optional
+
 
 .. py:function:: cbm_check_input(mu, hfunc, data, fname=None)
 
