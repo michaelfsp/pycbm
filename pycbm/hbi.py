@@ -721,11 +721,12 @@ def hbi_sumstats(r, qh):
     for k in range(K):
         Nk = np.sum(r[k, :])
         Nbar[k] = Nk
+        eps = np.finfo(float).eps
 
         # Calculate weighted average
         # If no single subject has an r value greater than 0 for model k, then the weighted average of theta values will yield an invalid value in divide because Nk is the sum of all subjects r values for model k. We need to explicitly catch these cases
         # if Nk == 0:
-        if Nk < np.finfo(float).eps:
+        if Nk < eps:
             # If Nk is zero we can't take the weighted average and use a simple mean instead
             thetabar[k] = np.mean(theta[k], axis=0)
         else:
@@ -749,9 +750,12 @@ def hbi_sumstats(r, qh):
         # square_plus_diag = (theta[k] ** 2 + Ainvdiag[k]) * r[k, :][:, np.newaxis]
         # Sdiag2[k] = np.sum(square_plus_diag, axis=0) / Nk - thetabar[k] ** 2
 
-        # Ensure non-negative variance by checking elementwise if any is negative or smaller than epsilon
-        if np.any(Sdiag[k] >= 0):
-            Sdiag[k] = np.maximum(Sdiag[k], np.finfo(float).eps)
+        # These terms enter the Gaussian-Gamma variance update and must remain
+        # finite, strictly positive variance-like quantities.
+        Sdiag_k = np.asarray(Sdiag[k], dtype=float)
+        bad = ~np.isfinite(Sdiag_k) | (Sdiag_k <= eps)
+        Sdiag_k[bad] = eps
+        Sdiag[k] = Sdiag_k
     return Nbar, thetabar, Sdiag
 
 
