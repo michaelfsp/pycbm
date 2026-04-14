@@ -10,7 +10,13 @@ import ray
 from scipy.special import gammaln, log1p, psi
 from scipy.stats import t
 
-from .cbm import cbm_loggaussian, cbm_quad_lap, cbm_quad_lap_ray
+from .cbm import (
+    _logdet_from_upper_cholesky,
+    _prepare_spd_matrix,
+    cbm_loggaussian,
+    cbm_quad_lap,
+    cbm_quad_lap_ray,
+)
 from .config import cbm_hbi_config, cbm_optim_config
 from .exceedance import cbm_hbi_exceedance
 from .utils import logging, save_cbm_to_file
@@ -1161,7 +1167,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
                 data=data[n],
                 model=models[k],
                 prior=priors[k],
-                config=pconfig[k],
+                config=allconfigs[k][n],
                 fid=None,
                 mode="LAP",
             )
@@ -1189,7 +1195,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
             theta.append([])
             for n in range(N):
                 logf[k, n], theta_k_n, A_k_n, _, flag_k_n, _ = cbm_quad_lap(
-                    data[n], models[k], priors[k], pconfig[k], fid, "LAP"
+                    data[n], models[k], priors[k], allconfigs[k][n], fid, "LAP"
                 )
                 theta[-1].append(theta_k_n)
                 A[k][n] = A_k_n
@@ -1214,7 +1220,11 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
                 )
                 A[k][n] = priors[k]["precision"]
                 theta[k][n] = theta_n
-            logdetA_kn = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(A[k][n]))))
+            matrix_name = f"HBI subject precision/Hessian for model {k}, subject {n}"
+            A[k][n], chol_A_kn, _ = _prepare_spd_matrix(
+                A[k][n], matrix_name, repair=True
+            )
+            logdetA_kn = _logdet_from_upper_cholesky(chol_A_kn)
             Ainvdiag[k][n] = np.diag(np.linalg.inv(A[k][n]))
             logdetA[k, n] = logdetA_kn
 
