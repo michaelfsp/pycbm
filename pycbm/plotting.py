@@ -101,21 +101,15 @@ def _get_latent_scale(style, sigma, nu, beta):
 def _get_parameter_panel_metadata(style, level):
     pct = int(round(level * 100))
     if style == "errorbar":
-        return "Group mean parameter", "Hierarchical Error Summary"
+        return "Group parameters", "hierarchical error"
     if style == "group_mean_posterior":
-        return "Group mean parameter", "Group Mean Posterior"
+        return "Group parameters", "group mean posterior"
     if style == "posterior_predictive":
-        return "New-subject parameter", "Posterior Predictive for New Subject"
+        return "Group parameters", "posterior predictive dist."
     if style == "group_mean_credible_interval":
-        return (
-            "Group mean parameter",
-            f"Group Mean {pct}% Credible Interval",
-        )
+        return ("Group parameters", f"group mean {pct}% C.I.")
     if style == "posterior_predictive_interval":
-        return (
-            "New-subject parameter",
-            f"Posterior Predictive {pct}% Interval for New Subject",
-        )
+        return ("Group parameters", f"posterior predictive {pct}% C.I.")
     raise ValueError(f"Unsupported style {style}")
 
 
@@ -329,7 +323,7 @@ def cbm_hbi_plot(
                 )
         plt.xticks(range(D), param_names, rotation=45, ha="right")
         plt.ylabel(ylabel)
-        plt.title(f"{title_prefix}: {model_names[k]}")
+        plt.title(f"Parameters ({title_prefix}) of: {model_names[k]}")
         plt.tight_layout()
 
     plt.show()
