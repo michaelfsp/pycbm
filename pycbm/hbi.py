@@ -197,6 +197,14 @@ def cbm_hbi_init(flap, hyper, limInf=False, initialize_r="all_r_1", families=Non
     D = np.nan * np.ones(K)
     a0 = [None] * K
     N = cbm_maps[0]["output"]["parameters"].shape[1]
+
+    def _validate_finite_array(name, value, model_index):
+        arr = np.asarray(value, dtype=float)
+        if not np.all(np.isfinite(arr)):
+            raise ValueError(
+                f"Non-finite {name} loaded from cbm_lap for model {model_index}."
+            )
+
     for k in range(K):
         cbm_map = cbm_maps[k]
         logrho[k] = cbm_map["math"]["lme"]
@@ -205,6 +213,11 @@ def cbm_hbi_init(flap, hyper, limInf=False, initialize_r="all_r_1", families=Non
         theta[k] = np.array(cbm_map["math"]["theta"])
         Ainvdiag[k] = np.array(cbm_map["math"]["Ainvdiag"])
         logdetA[k] = cbm_map["math"]["logdetA"]
+        _validate_finite_array("log model evidence", logrho[k], k)
+        _validate_finite_array("log likelihood", logf[k], k)
+        _validate_finite_array("theta", theta[k], k)
+        _validate_finite_array("Ainvdiag", Ainvdiag[k], k)
+        _validate_finite_array("logdetA", logdetA[k], k)
         D[k] = theta[k].shape[0]
     logf = np.array(logf)
     logdetA = np.array(logdetA)
