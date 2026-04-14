@@ -1368,7 +1368,10 @@ def cbm_hbi_null(data, fname_cbm, models=None):
         Updated CBM structure with protected exceedance probabilities.
     """
     inputisfile = False
-    if isinstance(fname_cbm, str):
+    if isinstance(fname_cbm, dict):
+        cbm = fname_cbm
+        fname0 = ""
+    elif isinstance(fname_cbm, str):
         try:
             with open(fname_cbm, "rb") as pickle_file:
                 cbm = pickle.load(pickle_file)
@@ -1381,6 +1384,8 @@ def cbm_hbi_null(data, fname_cbm, models=None):
         fname = fname_cbm
         fdir, fname0 = os.path.split(fname)
         fname0 = os.path.join(fdir, f"{os.path.splitext(fname0)[0]}_null.pickle")
+    else:
+        raise Exception("Invalid cbm file or object")
 
     if not models:
         models = cbm["input"]["models"]
@@ -1436,7 +1441,6 @@ def cbm_hbi_null(data, fname_cbm, models=None):
     cbm["exceedance"] = cbm_hbi_exceedance(alpha=alpha, L=L, L0=L0, calc_pxp_bor=True)
 
     # Update cbm
-    cbm["output"]["protected_exceedance_prob"] = cbm["exceedance"]["xp"]
     cbm["output"]["protected_exceedance_prob"] = cbm["exceedance"]["pxp"]
     cbm["output"]["bor"] = cbm["exceedance"]["bor"]
     if inputisfile:
