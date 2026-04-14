@@ -17,6 +17,9 @@ Functions
 
 .. autoapisummary::
 
+   pycbm.cbm._spd_failure_message
+   pycbm.cbm._prepare_spd_matrix
+   pycbm.cbm._logdet_from_upper_cholesky
    pycbm.cbm.cholesky
    pycbm.cbm.cbm_loggaussian
    pycbm.cbm.prior_logp_grad_hessian
@@ -32,9 +35,18 @@ Functions
 Module Contents
 ---------------
 
-.. py:function:: cholesky(T)
+.. py:function:: _spd_failure_message(name, matrix, symmetry_tol=1e-08, min_eig=None)
 
-   Return the upper triangle matrix of a Cholesky decomposition. This is only necessary because of need to use numpy<2. Numpy >=2 has option upper=True
+.. py:function:: _prepare_spd_matrix(matrix, name, repair=False, symmetry_tol=1e-08, near_spd_tol=1e-08, jitter_eps=1e-08)
+
+   Validate a matrix as SPD and optionally repair finite near-SPD matrices.
+
+
+.. py:function:: _logdet_from_upper_cholesky(upper_chol)
+
+.. py:function:: cholesky(T, matrix_name='matrix', repair=False)
+
+   Return the upper triangle matrix of a Cholesky decomposition.
 
 
 .. py:function:: cbm_loggaussian(theta, model, prior, data, Gconf='off', Hconf='off', numba_optims=True)

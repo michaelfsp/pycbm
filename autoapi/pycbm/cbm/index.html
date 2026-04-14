@@ -296,6 +296,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#attributes">Attributes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm._spd_failure_message"><code class="docutils literal notranslate"><span class="pre">_spd_failure_message()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm._prepare_spd_matrix"><code class="docutils literal notranslate"><span class="pre">_prepare_spd_matrix()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm._logdet_from_upper_cholesky"><code class="docutils literal notranslate"><span class="pre">_logdet_from_upper_cholesky()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm.cholesky"><code class="docutils literal notranslate"><span class="pre">cholesky()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm.cbm_loggaussian"><code class="docutils literal notranslate"><span class="pre">cbm_loggaussian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm.prior_logp_grad_hessian"><code class="docutils literal notranslate"><span class="pre">prior_logp_grad_hessian()</span></code></a></li>
@@ -337,34 +340,43 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.cholesky" title="pycbm.cbm.cholesky"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cholesky</span></code></a>(T)</p></td>
-<td><p>Return the upper triangle matrix of a Cholesky decomposition. This is only necessary because of need to use numpy&lt;2. Numpy &gt;=2 has option upper=True</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm._spd_failure_message" title="pycbm.cbm._spd_failure_message"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_spd_failure_message</span></code></a>(name, matrix[, symmetry_tol, min_eig])</p></td>
+<td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_loggaussian" title="pycbm.cbm.cbm_loggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_loggaussian</span></code></a>(theta, model, prior, data[, Gconf, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm._prepare_spd_matrix" title="pycbm.cbm._prepare_spd_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_prepare_spd_matrix</span></code></a>(matrix, name[, repair, ...])</p></td>
+<td><p>Validate a matrix as SPD and optionally repair finite near-SPD matrices.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm._logdet_from_upper_cholesky" title="pycbm.cbm._logdet_from_upper_cholesky"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_logdet_from_upper_cholesky</span></code></a>(upper_chol)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.cholesky" title="pycbm.cbm.cholesky"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cholesky</span></code></a>(T[, matrix_name, repair])</p></td>
+<td><p>Return the upper triangle matrix of a Cholesky decomposition.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_loggaussian" title="pycbm.cbm.cbm_loggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_loggaussian</span></code></a>(theta, model, prior, data[, Gconf, ...])</p></td>
 <td><p>Computes log-Gaussian of a joint model and prior.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.prior_logp_grad_hessian" title="pycbm.cbm.prior_logp_grad_hessian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prior_logp_grad_hessian</span></code></a>(theta, prior_mean, prior_precision)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.prior_logp_grad_hessian" title="pycbm.cbm.prior_logp_grad_hessian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prior_logp_grad_hessian</span></code></a>(theta, prior_mean, prior_precision)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_quad_lap" title="pycbm.cbm.cbm_quad_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_quad_lap</span></code></a>(data, model, prior, config, fid, mode)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_quad_lap" title="pycbm.cbm.cbm_quad_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_quad_lap</span></code></a>(data, model, prior, config, fid, mode)</p></td>
 <td><p>Quadratic approximation using Laplace approximation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.quad_map" title="pycbm.cbm.quad_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quad_map</span></code></a>(data, model, prior, config, fid)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.quad_map" title="pycbm.cbm.quad_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quad_map</span></code></a>(data, model, prior, config, fid)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.neglogloggaussian" title="pycbm.cbm.neglogloggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">neglogloggaussian</span></code></a>(theta, model, prior, data, Gconf, Hconf)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.neglogloggaussian" title="pycbm.cbm.neglogloggaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">neglogloggaussian</span></code></a>(theta, model, prior, data, Gconf, Hconf)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_lap" title="pycbm.cbm.cbm_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap</span></code></a>(data, model, prior[, fname, pconfig])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_lap" title="pycbm.cbm.cbm_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap</span></code></a>(data, model, prior[, fname, pconfig])</p></td>
 <td><p>Compute the Laplace quadratic approximation of model evidence and parameter</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_lap_loop" title="pycbm.cbm.cbm_lap_loop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap_loop</span></code></a>(data, model, prior, pconfig)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_lap_loop" title="pycbm.cbm.cbm_lap_loop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap_loop</span></code></a>(data, model, prior, pconfig)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_loop_quad_lap" title="pycbm.cbm.cbm_loop_quad_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_loop_quad_lap</span></code></a>(data, models, priors, allconfigs, fid)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_loop_quad_lap" title="pycbm.cbm.cbm_loop_quad_lap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_loop_quad_lap</span></code></a>(data, models, priors, allconfigs, fid)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_lap_aggregate" title="pycbm.cbm.cbm_lap_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap_aggregate</span></code></a>(fname_subjs[, fname_agg])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.cbm.cbm_lap_aggregate" title="pycbm.cbm.cbm_lap_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_lap_aggregate</span></code></a>(fname_subjs[, fname_agg])</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -374,9 +386,25 @@
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">#</a></h2>
 <dl class="py function">
+<dt class="sig sig-object py" id="pycbm.cbm._spd_failure_message">
+<span class="sig-prename descclassname"><span class="pre">pycbm.cbm.</span></span><span class="sig-name descname"><span class="pre">_spd_failure_message</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symmetry_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_eig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm._spd_failure_message" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.cbm._prepare_spd_matrix">
+<span class="sig-prename descclassname"><span class="pre">pycbm.cbm.</span></span><span class="sig-name descname"><span class="pre">_prepare_spd_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symmetry_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">near_spd_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jitter_eps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-08</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm._prepare_spd_matrix" title="Link to this definition">#</a></dt>
+<dd><p>Validate a matrix as SPD and optionally repair finite near-SPD matrices.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.cbm._logdet_from_upper_cholesky">
+<span class="sig-prename descclassname"><span class="pre">pycbm.cbm.</span></span><span class="sig-name descname"><span class="pre">_logdet_from_upper_cholesky</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">upper_chol</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm._logdet_from_upper_cholesky" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm.cholesky">
-<span class="sig-prename descclassname"><span class="pre">pycbm.cbm.</span></span><span class="sig-name descname"><span class="pre">cholesky</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm.cholesky" title="Link to this definition">#</a></dt>
-<dd><p>Return the upper triangle matrix of a Cholesky decomposition. This is only necessary because of need to use numpy&lt;2. Numpy &gt;=2 has option upper=True</p>
+<span class="sig-prename descclassname"><span class="pre">pycbm.cbm.</span></span><span class="sig-name descname"><span class="pre">cholesky</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'matrix'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm.cholesky" title="Link to this definition">#</a></dt>
+<dd><p>Return the upper triangle matrix of a Cholesky decomposition.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -542,6 +570,9 @@ Payam Piray.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#attributes">Attributes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm._spd_failure_message"><code class="docutils literal notranslate"><span class="pre">_spd_failure_message()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm._prepare_spd_matrix"><code class="docutils literal notranslate"><span class="pre">_prepare_spd_matrix()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm._logdet_from_upper_cholesky"><code class="docutils literal notranslate"><span class="pre">_logdet_from_upper_cholesky()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm.cholesky"><code class="docutils literal notranslate"><span class="pre">cholesky()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm.cbm_loggaussian"><code class="docutils literal notranslate"><span class="pre">cbm_loggaussian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.cbm.prior_logp_grad_hessian"><code class="docutils literal notranslate"><span class="pre">prior_logp_grad_hessian()</span></code></a></li>
