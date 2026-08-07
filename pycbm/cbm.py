@@ -793,51 +793,10 @@ def cbm_lap_loop(data, model, prior, pconfig):
 # TODO: complete or remove this function
 @ray.remote
 def cbm_loop_quad_lap(data, models, priors, allconfigs, fid, mode="LAP"):
-    verbose = pconfig["verbose"]
-
-    mu = prior["mean"]
-    d = len(mu)
-
-    ## loop starts here
-    # TODO: implement verbose for parallel loop
-    # if verbose:
-    #     with open(logfile, "a") as fid:
-    #         print(f"Subject: {n+1:02d}", file=fid)
-
-    dat = data[n]
-    loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
-        dat, model, prior, pconfig, None, "LAP"
+    raise NotImplementedError(
+        "cbm_loop_quad_lap is not yet implemented; "
+        "use cbm_lap_loop or cbm_quad_lap instead."
     )
-
-    if flag_n != 1 and pconfig["tolgrad_liberal"]:
-        # init vars
-        # l = 0
-        theta_n_l = [theta_n]
-        loglik_n_l = [loglik_n]
-        A_n_l = [A_n]
-        G_n_l = [G_n]
-        flag_n_l = [flag_n]
-
-        for tolgrad in pconfig["tolgrad_liberal"]:
-            if flag_n != 1:
-                # if verbose:
-                # FIXME: pass the right log file name
-                # with open(logfile, "a") as fid:
-                #     print(
-                #         f"\nbad subject {n:02d} ... use liberal tolgrad {tolgrad:.4f}\n",
-                #         file=fid,
-                #     )
-                ptconfig = pconfig.copy()
-                ptconfig["tolgrad"] = tolgrad
-                loglik_n, theta_n, A_n, G_n, flag_n, _ = cbm_quad_lap(
-                    dat, model, prior, ptconfig, 0, "LAP"
-                )
-                theta_n_l.append(theta_n)
-                loglik_n_l.append(loglik_n)
-                A_n_l.append(A_n)
-                G_n_l.append(G_n)
-                flag_n_l.append(flag_n)
-    pass
 
 
 def cbm_lap_aggregate(fname_subjs, fname_agg=None):
