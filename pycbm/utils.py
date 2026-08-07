@@ -98,7 +98,10 @@ def valid_range(d, arg):
     """
     Validate the 'range' configuration parameter.
     """
-    return (len(arg) == 2) and (len(arg[0]) == d or len(arg[0]) == 1)
+    try:
+        return len(arg) == 2 and (len(arg[0]) == d or len(arg[0]) == 1)
+    except (TypeError, IndexError):
+        return False
 
 
 def logging(verbose, fid, message):
