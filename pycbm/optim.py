@@ -591,11 +591,15 @@ def cbm_optim_single_process(
             H_tmp = res.H
 
         elif hasattr(res, "hess_inv"):
-            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+            # Otherwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
             if optconfig["algorithm"] == "L-BFGS-B":
                 # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
                 res.hess_inv = res.hess_inv.todense()
-            H_tmp = np.linalg.inv(res.hess_inv)
+            try:
+                L = np.linalg.cholesky(res.hess_inv)
+                H_tmp = np.linalg.solve(L.T, np.linalg.solve(L, np.eye(len(L))))
+            except np.linalg.LinAlgError:
+                H_tmp = np.linalg.inv(res.hess_inv)
 
         else:
             # if all of the options above are unsuccessfully exhausted we set H_tmp to trigger fallback calculation
@@ -999,11 +1003,15 @@ def cbm_optim_shard(
             H_tmp = res.H
 
         elif hasattr(res, "hess_inv"):
-            # Oterwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
+            # Otherwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
             if optconfig["algorithm"] == "L-BFGS-B":
                 # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
                 res.hess_inv = res.hess_inv.todense()
-            H_tmp = np.linalg.inv(res.hess_inv)
+            try:
+                L = np.linalg.cholesky(res.hess_inv)
+                H_tmp = np.linalg.solve(L.T, np.linalg.solve(L, np.eye(len(L))))
+            except np.linalg.LinAlgError:
+                H_tmp = np.linalg.inv(res.hess_inv)
 
         else:
             # if all of the options above are unsuccessfully exhausted we set H_tmp to trigger fallback calculation
