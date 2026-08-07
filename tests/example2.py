@@ -13,7 +13,9 @@ import pycbm
 from pycbm import model_hybrid, model_mb, model_mf
 
 # %% 26
-example_2step_task_dir = "/home/michael/git/pycbm/pycbm/examples/example_2step_task/"
+example_2step_task_dir = os.path.join(
+    os.path.dirname(__file__), "..", "pycbm", "examples", "example_2step_task"
+)
 
 # load data from all_data.mat file
 fdata = scio.loadmat(
@@ -49,8 +51,13 @@ pconfig_def = {
 # )
 
 # %% 28
-lap_subjects_dir = (
-    "/home/michael/git/pycbm/pycbm/examples/example_2step_task/lap_subjects/"
+lap_subjects_dir = os.path.join(
+    os.path.dirname(__file__),
+    "..",
+    "pycbm",
+    "examples",
+    "example_2step_task",
+    "lap_subjects",
 )
 
 # 1st input: data

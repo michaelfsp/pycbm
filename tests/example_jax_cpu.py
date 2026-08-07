@@ -18,7 +18,9 @@ model_dualRL = model_dualRL_jax
 
 # %% 1
 # Init
-example_RL_task_dir = "/home/michael/git/pycbm/pycbm/examples/example_RL_task/"
+example_RL_task_dir = os.path.join(
+    os.path.dirname(__file__), "..", "pycbm", "examples", "example_RL_task"
+)
 
 # %% 2
 fdata = scio.loadmat(

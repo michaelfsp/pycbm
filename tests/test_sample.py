@@ -24,7 +24,9 @@ from pycbm import model_dualRL, model_dualRL_jax, model_RL, model_RL_jax
 # optconfig = pycbm.cbm_optim_config(d, {"gradient": "on"})
 # print(optconfig)
 
-example_RL_task_dir = "/home/michael/git/pycbm/pycbm/examples/example_RL_task/"
+example_RL_task_dir = os.path.join(
+    os.path.dirname(__file__), "..", "pycbm", "examples", "example_RL_task"
+)
 cbm_out_param_RL = np.array(
     [
         [-0.9099, -0.1596],

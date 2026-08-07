@@ -93,7 +93,9 @@ hbi_group_means = [
 rtol_hbi = 0.01
 
 # Init
-example_RL_task_dir = "/home/michael/git/pycbm/pycbm/examples/example_RL_task/"
+example_RL_task_dir = os.path.join(
+    os.path.dirname(__file__), "..", "pycbm", "examples", "example_RL_task"
+)
 
 fdata = scio.loadmat(
     os.path.join(example_RL_task_dir, "all_data.mat"), simplify_cells=True
