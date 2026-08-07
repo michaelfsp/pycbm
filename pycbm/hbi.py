@@ -22,6 +22,15 @@ from .exceedance import cbm_hbi_exceedance
 from .utils import logging, save_cbm_to_file
 
 
+def _compute_ElogpH(Nk, Dk, beta_k, ElogdetT_k, Etau_k, Sdiag_k, thetabar_k, a_k):
+    return (
+        0.5 * Nk * ElogdetT_k
+        - 0.5 * Nk * Dk * np.log(2 * np.pi)
+        - 0.5 * Nk * Dk / beta_k
+        - 0.5 * Nk * np.sum(Etau_k * (Sdiag_k + (thetabar_k - a_k) ** 2))
+    )
+
+
 def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None):
     """
     Implements Hierarchical Bayesian Inference (HBI) for model fitting and
@@ -856,11 +865,8 @@ def hbi_qmutau(pmutau, Nbar, thetabar, Sdiag):
         )
         Elogqtau[k] = (nu[k] - 1) * ElogdetT - Dk * nu[k] + logG[k]
 
-        ElogpH[k] = (
-            0.5 * Nk * ElogdetT
-            - 0.5 * Nk * Dk * np.log(2 * np.pi)
-            - 0.5 * Nk * Dk / beta[k]
-            - 0.5 * sum(Etau[k] * (Nk * Sdiag[k] + Nk * (thetabar[k] - a[k]) ** 2))
+        ElogpH[k] = _compute_ElogpH(
+            Nk, Dk, beta[k], ElogdetT, Etau[k], Sdiag[k], thetabar[k], a[k]
         )
 
     qmutau = [
@@ -1054,15 +1060,8 @@ def hbi_qHZ(qmutau, qm, qh, thetabar, Sdiag):
         Nk = np.sum(r[k, :])
         Dk = D[k]
 
-        ElogpH[k] = (
-            0.5 * Nk * ElogdetT[k]
-            - 0.5 * Nk * Dk * np.log(2 * np.pi)
-            - 0.5 * Nk * Dk / beta[k]
-            - 0.5
-            * Nk
-            * np.sum(
-                qmutau[k]["Etau"] * (Sdiag[k] + (thetabar[k] - qmutau[k]["a"]) ** 2)
-            )
+        ElogpH[k] = _compute_ElogpH(
+            Nk, Dk, beta[k], ElogdetT[k], qmutau[k]["Etau"], Sdiag[k], thetabar[k], qmutau[k]["a"]
         )
         ElogpZ[k] = Nk * qm["Elogm"][k]
         ElogpX[k] = np.sum(r[k, :] * (logf[k, :] - 0.5 * Dk + lambda_[k])) - ElogpH[k]
