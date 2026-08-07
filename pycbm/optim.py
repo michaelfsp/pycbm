@@ -899,7 +899,7 @@ def cbm_optim_shard(
             # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
             # TODO: handle that more explicitly or at least report how many failed attempts there have been
             # one way would be to set maximal trust radius params, etc.
-            breakpoint()
+            # breakpoint()
             return None
 
     elif optconfig["interface"] == "jaxopt":
