@@ -109,6 +109,10 @@ def logging(verbose, fid, message):
 
 
 def save_cbm_to_file(cbm, fname):
-    # Placeholder for function to save cbm output to file
-    # Implement file saving logic here (e.g., using pickle)
-    pass
+    import pickle
+
+    try:
+        with open(fname, "wb") as f:
+            pickle.dump(cbm, f)
+    except Exception as e:
+        raise IOError(f"Failed to save cbm to file '{fname}': {e}")
