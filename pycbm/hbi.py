@@ -1402,10 +1402,10 @@ def cbm_hbi_null(data, fname_cbm, models=None):
             with open(fname_cbm, "rb") as pickle_file:
                 cbm = pickle.load(pickle_file)
             inputisfile = True
-
         except FileNotFoundError:
-            if not isinstance(fname_cbm, dict):
-                raise Exception("Invalid cbm file or object")
+            raise FileNotFoundError(f"CBM file not found: '{fname_cbm}'")
+        except (pickle.UnpicklingError, EOFError):
+            raise Exception(f"Invalid or corrupted CBM file: '{fname_cbm}'")
 
         fname = fname_cbm
         fdir, fname0 = os.path.split(fname)
