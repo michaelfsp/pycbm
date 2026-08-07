@@ -149,11 +149,17 @@ def cbm_loggaussian(
     # Combine model and prior contributions
     F += prior_logp.item()  # convert to scalar
     if mode == 2 or mode == 3:
-        if not np.isnan(G).all():
-            G += prior_dlogp.reshape(-1)  # ensure G is a 1D array
+        if np.isnan(G).any():
+            raise ValueError(
+                "Model returned NaN gradient but gradient configuration is 'on'."
+            )
+        G += prior_dlogp.reshape(-1)  # ensure G is a 1D array
     if mode == 3:
-        if not np.isnan(H).all():
-            H += prior_ddlogp
+        if np.isnan(H).any():
+            raise ValueError(
+                "Model returned NaN Hessian but Hessian configuration is 'on'."
+            )
+        H += prior_ddlogp
 
     return F, G, H
 
