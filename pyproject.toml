@@ -1,12 +1,34 @@
-[tool.pyright]
-# # venvPath = "/home/michael/miniforge3/envs/"
-# # venv = "m311cuda126"
-venvPath = "/home/michael/git/pycbm/.pixi/envs/"
-venv = "default"
-extraPahts = ["pycbm"]
-pythonVersion = "3.11"
-pythonPlatform = "Linux"
-# # python.pythonPath = "/home/michael/miniforge3/envs/m311cuda126/bin/python"
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pycbm"
+version = "1.0.0"
+description = "Python implementation of Hierarchical Bayesian Inference (HBI) and Computational & Behavioral Modeling"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Michael Pereira", email = "michael.fsp@gmail.com" }]
+dependencies = [
+    "fides",
+    "jax==0.4.28",
+    "jaxlib==0.4.28",
+    "jaxopt",
+    "matplotlib",
+    "numba",
+    "numdifftools",
+    "numpy<2",
+    "optimagic",
+    "pdfo",
+    "ray",
+    "scipy",
+    "tqdm",
+]
+
+[tool.setuptools.packages.find]
+include = ["pycbm*"]
+exclude = ["tests*", "*ipynb_checkpoints*"]
 
 [tool.pytest.ini_options]
 addopts = "-ra -q"
