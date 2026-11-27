@@ -10,6 +10,12 @@ from pdfo import pdfo
 from .utils import logging
 
 
+def _extract_derivative(result):
+    if isinstance(result, dict):
+        return result["derivative"]
+    return result.derivative
+
+
 @dataclass
 class OptimResults:
     x: np.ndarray = np.nan
@@ -97,13 +103,13 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
     elif optconfig["algorithm"] == "BFGS":
         solver = jaxopt.BFGS(
             fun=h,
-            tol=options["gtol"],
-            maxiter=options["maxiter"],
+            tol=optconfig.get("gtol", 1e-6),
+            maxiter=optconfig.get("maxiter", 200),
             # linesearch="backtracking",
             # jit=False,
-            implicit_diff=optconfig["implicit"],
+            implicit_diff=optconfig.get("implicit", False),
             verbose=False,
-            jit=optconfig["jaxopt_jit"],
+            jit=optconfig.get("jaxopt_jit", True),
         )
 
     elif optconfig["algorithm"] == "ScipyBFGS":
@@ -287,9 +293,13 @@ def optim_optimagic(h, init, optconfig, grad=False):
         res.jac = Gradient(h)(optimagic_res.x)
 
     if optconfig["explicit_hess"] == "optimagic":
-        res.H = om.second_derivative(
-            func=h, params=optimagic_res.x, f0=optimagic_res.fun
-        )["derivative"]
+        try:
+            sd_result = om.second_derivative(
+                func=h, params=optimagic_res.x, f0=optimagic_res.fun
+            )
+            res.H = _extract_derivative(sd_result)
+        except Exception:
+            res.H = np.nan
     elif optconfig["explicit_hess"] == "numdifftools":
         res.H = Hessian(h)(optimagic_res.x)
     else:
@@ -565,22 +575,29 @@ def cbm_optim_single_process(
                 if optconfig["explicit_hess"] == "numdifftools":
                     H_tmp = Jacobian(grad)(res.x)
                 elif optconfig["explicit_hess"] == "optimagic":
-                    H_tmp = om.first_derivative(
-                        func=grad,
-                        params=res.x,
-                        f0=res.fun,
-                    ).derivative
+                    try:
+                        H_tmp = om.first_derivative(
+                            func=grad,
+                            params=res.x,
+                            f0=res.fun,
+                        ).derivative
+                    except Exception:
+                        H_tmp = np.nan
 
             else:
                 # if we don't have the jacobian then we have to compute the second derivative of the function
                 if optconfig["explicit_hess"] == "numdifftools":
                     H_tmp = Hessian(h)(res.x)
                 elif optconfig["explicit_hess"] == "optimagic":
-                    H_tmp = om.second_derivative(
-                        func=h,
-                        params=res.x,
-                        f0=res.fun,
-                    ).derivative
+                    try:
+                        sd_result = om.second_derivative(
+                            func=h,
+                            params=res.x,
+                            f0=res.fun,
+                        )
+                        H_tmp = _extract_derivative(sd_result)
+                    except Exception:
+                        H_tmp = np.nan
 
         # TODO: deduplicate the code between here and cbm_optim_shard
         elif callable(hess):
@@ -614,7 +631,11 @@ def cbm_optim_single_process(
             if optconfig["fallback_hess"] == "numdifftools":
                 H_tmp = Hessian(h)(res.x)
             elif optconfig["fallback_hess"] == "optimagic":
-                H_tmp = om.second_derivative(func=h, params=res.x).derivative
+                try:
+                    sd_result = om.second_derivative(func=h, params=res.x)
+                    H_tmp = _extract_derivative(sd_result)
+                except Exception:
+                    H_tmp = np.nan
 
         try:
             ishesspos = np.all(np.linalg.eigvals(H_tmp) > 0)
@@ -989,11 +1010,15 @@ def cbm_optim_shard(
                 if optconfig["explicit_hess"] == "numdifftools":
                     H_tmp = Hessian(h)(res.x)
                 elif optconfig["explicit_hess"] == "optimagic":
-                    H_tmp = om.second_derivative(
-                        func=h,
-                        params=res.x,
-                        f0=res.fun,
-                    ).derivative
+                    try:
+                        sd_result = om.second_derivative(
+                            func=h,
+                            params=res.x,
+                            f0=res.fun,
+                        )
+                        H_tmp = _extract_derivative(sd_result)
+                    except Exception:
+                        H_tmp = np.nan
 
         elif callable(hess):
             H_tmp = hess(res.x)
@@ -1026,7 +1051,11 @@ def cbm_optim_shard(
             if optconfig["fallback_hess"] == "numdifftools":
                 H_tmp = Hessian(h)(res.x)
             elif optconfig["fallback_hess"] == "optimagic":
-                H_tmp = om.second_derivative(func=h, params=res.x).derivative
+                try:
+                    sd_result = om.second_derivative(func=h, params=res.x)
+                    H_tmp = _extract_derivative(sd_result)
+                except Exception:
+                    H_tmp = np.nan
 
             if np.any(np.isnan(H_tmp)):
                 ishesspos = False
