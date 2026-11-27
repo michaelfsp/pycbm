@@ -17,6 +17,7 @@ Functions
 
 .. autoapisummary::
 
+   pycbm.optim._extract_derivative
    pycbm.optim.optim_scipy
    pycbm.optim.optim_jaxopt
    pycbm.optim.optim_jax
@@ -31,6 +32,8 @@ Functions
 
 Module Contents
 ---------------
+
+.. py:function:: _extract_derivative(result)
 
 .. py:class:: OptimResults
 

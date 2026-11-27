@@ -9,6 +9,7 @@ Functions
 
 .. autoapisummary::
 
+   pycbm.hbi._compute_ElogpH
    pycbm.hbi.cbm_hbi
    pycbm.hbi.cbm_hbi_init
    pycbm.hbi.init_cluster_r
@@ -27,6 +28,8 @@ Functions
 
 Module Contents
 ---------------
+
+.. py:function:: _compute_ElogpH(Nk, Dk, beta_k, ElogdetT_k, Etau_k, Sdiag_k, thetabar_k, a_k)
 
 .. py:function:: cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
 
