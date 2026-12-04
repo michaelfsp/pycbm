@@ -10,6 +10,7 @@ Functions
 .. autoapisummary::
 
    pycbm.hbi._compute_ElogpH
+   pycbm.hbi._fallback_warning_context
    pycbm.hbi.cbm_hbi
    pycbm.hbi.cbm_hbi_init
    pycbm.hbi.init_cluster_r
@@ -31,6 +32,11 @@ Module Contents
 
 .. py:function:: _compute_ElogpH(Nk, Dk, beta_k, ElogdetT_k, Etau_k, Sdiag_k, thetabar_k, a_k)
 
+.. py:function:: _fallback_warning_context(isnull)
+
+   Return (stacklevel, profile_key) for prior-fallback warnings.
+
+
 .. py:function:: cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
 
    Implements Hierarchical Bayesian Inference (HBI) for model fitting and
@@ -49,7 +55,9 @@ Module Contents
    :param optimconfigs: Configuration for optimization algorithm.
    :type optimconfigs: dict, optional
 
-   :returns: Dictionary containing the output of HBI.
+   :returns: Dictionary containing the output of HBI. The profile's
+             `prior_fallbacks` records (iteration, model, subject) indices,
+             all one-based, for updates that used the prior after a fit failure.
    :rtype: dict
 
 
@@ -301,6 +309,8 @@ Module Contents
              - theta: Parameter estimates
              - Ainvdiag: Diagonal of inverse Hessian
              - logdetA: Log determinant of Hessian
+             - prior_fallbacks: One-based (model, subject) indices of updates that used
+               the prior mean and precision.
    :rtype: dict
 
 
@@ -354,7 +364,8 @@ Module Contents
                   well.
    :type models: list, optional
 
-   :returns: Updated CBM structure with protected exceedance probabilities.
+   :returns: Updated CBM structure with protected exceedance probabilities and the
+             null model's `null_prior_fallbacks` in the fit profile.
    :rtype: dict
 
 

@@ -25,6 +25,8 @@ Functions
    pycbm.optim.optim_pybads
    pycbm.optim.optim_pdfo
    pycbm.optim.cbm_optim
+   pycbm.optim._failure_reason
+   pycbm.optim._log_optimization_attempts
    pycbm.optim.cbm_optim_single_process
    pycbm.optim.cbm_optim_parallel_inits
    pycbm.optim.cbm_optim_shard
@@ -99,9 +101,13 @@ Module Contents
 
 .. py:function:: optim_pdfo(h, init, optconfig=None, callback=None)
 
-.. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
+.. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=None)
 
-.. py:function:: cbm_optim_single_process(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
+.. py:function:: _failure_reason(result)
+
+.. py:function:: _log_optimization_attempts(failures, attempted, flag, verbose, fid)
+
+.. py:function:: cbm_optim_single_process(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=None)
 
    parameters:
    -----------
@@ -110,7 +116,7 @@ Module Contents
        hess: (None or function) function yielding the Hessian of h
 
 
-.. py:function:: cbm_optim_parallel_inits(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
+.. py:function:: cbm_optim_parallel_inits(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=None)
 
    parameters:
    -----------

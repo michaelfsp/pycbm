@@ -306,12 +306,19 @@ Package Contents
                          disp : bool
                              Whether to display optimizer interim results. Default is `False`.
                          tol : {None, float}
-                             Tolerance stopping condition to pass on to the optimizer. Please
-                             note that the exact interpretation of this value by the optimizer
-                             will depend on the selected algorithm but it typically is the
-                             maximum allowed L-infinity norm of the gradient at the found
-                             optimum. If set to None, the default configuration for the optimizer
-                             interface and algorithm will be used. Default is `None`.
+                             Generic optimizer tolerance. Its interpretation depends on the
+                             algorithm. For SciPy L-BFGS-B it sets both `ftol` and `gtol`
+                             unless they are supplied explicitly. Default is `None`.
+                         ftol : {None, float}
+                             Relative objective reduction tolerance for SciPy L-BFGS-B.
+                             If omitted or None, use the optimizer's setting from `tol`
+                             or its default.
+                         gtol : {None, float}
+                             Gradient norm tolerance for SciPy BFGS, L-BFGS-B, trust-ncg,
+                             trust-exact, and trust-krylov, as well as JAXopt BFGS.
+                             If omitted or None, use the optimizer's setting from `tol`
+                             or its default. This is separate from pyCBM's `tolgrad`,
+                             which checks the gradient at the returned point.
                          inits : list
                              Initialization points for the optimization algorithm in addition
                              to the prior mean and the random inits. Default is `[]`.
@@ -356,7 +363,9 @@ Package Contents
    :param optimconfigs: Configuration for optimization algorithm.
    :type optimconfigs: dict, optional
 
-   :returns: Dictionary containing the output of HBI.
+   :returns: Dictionary containing the output of HBI. The profile's
+             `prior_fallbacks` records (iteration, model, subject) indices,
+             all one-based, for updates that used the prior after a fit failure.
    :rtype: dict
 
 
@@ -469,7 +478,8 @@ Package Contents
                   well.
    :type models: list, optional
 
-   :returns: Updated CBM structure with protected exceedance probabilities.
+   :returns: Updated CBM structure with protected exceedance probabilities and the
+             null model's `null_prior_fallbacks` in the fit profile.
    :rtype: dict
 
 
@@ -564,6 +574,8 @@ Package Contents
              - theta: Parameter estimates
              - Ainvdiag: Diagonal of inverse Hessian
              - logdetA: Log determinant of Hessian
+             - prior_fallbacks: One-based (model, subject) indices of updates that used
+               the prior mean and precision.
    :rtype: dict
 
 
@@ -729,7 +741,7 @@ Package Contents
       :type:  numpy.ndarray
 
 
-.. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1)
+.. py:function:: cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=None)
 
 .. py:function:: cbm_hbi_plot(cbm, model_names=None, param_names=None, transform=None, k=None, style='errorbar', level=0.95)
 

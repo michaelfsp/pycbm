@@ -836,12 +836,19 @@ differences. Default is <cite>None</cite>.</p>
 </dd>
 <dt>disp<span class="classifier">bool</span></dt><dd><p>Whether to display optimizer interim results. Default is <cite>False</cite>.</p>
 </dd>
-<dt>tol<span class="classifier">{None, float}</span></dt><dd><p>Tolerance stopping condition to pass on to the optimizer. Please
-note that the exact interpretation of this value by the optimizer
-will depend on the selected algorithm but it typically is the
-maximum allowed L-infinity norm of the gradient at the found
-optimum. If set to None, the default configuration for the optimizer
-interface and algorithm will be used. Default is <cite>None</cite>.</p>
+<dt>tol<span class="classifier">{None, float}</span></dt><dd><p>Generic optimizer tolerance. Its interpretation depends on the
+algorithm. For SciPy L-BFGS-B it sets both <cite>ftol</cite> and <cite>gtol</cite>
+unless they are supplied explicitly. Default is <cite>None</cite>.</p>
+</dd>
+<dt>ftol<span class="classifier">{None, float}</span></dt><dd><p>Relative objective reduction tolerance for SciPy L-BFGS-B.
+If omitted or None, use the optimizer’s setting from <cite>tol</cite>
+or its default.</p>
+</dd>
+<dt>gtol<span class="classifier">{None, float}</span></dt><dd><p>Gradient norm tolerance for SciPy BFGS, L-BFGS-B, trust-ncg,
+trust-exact, and trust-krylov, as well as JAXopt BFGS.
+If omitted or None, use the optimizer’s setting from <cite>tol</cite>
+or its default. This is separate from pyCBM’s <cite>tolgrad</cite>,
+which checks the gradient at the returned point.</p>
 </dd>
 <dt>inits<span class="classifier">list</span></dt><dd><p>Initialization points for the optimization algorithm in addition
 to the prior mean and the random inits. Default is <cite>[]</cite>.</p>
@@ -895,7 +902,9 @@ comparison. This is a wrapper around <cite>cbm_hbi_hbi</cite>.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dictionary containing the output of HBI.</p>
+<dd class="field-even"><p>Dictionary containing the output of HBI. The profile’s
+<cite>prior_fallbacks</cite> records (iteration, model, subject) indices,
+all one-based, for updates that used the prior after a fit failure.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict</p>
@@ -1036,7 +1045,8 @@ well.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Updated CBM structure with protected exceedance probabilities.</p>
+<dd class="field-even"><p>Updated CBM structure with protected exceedance probabilities and the
+null model’s <cite>null_prior_fallbacks</cite> in the fit profile.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict</p>
@@ -1157,11 +1167,16 @@ implementation in MATLAB by Payam Piray.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Updated individual posterior parameters containing:
+<dd class="field-even"><p><p>Updated individual posterior parameters containing:
 - logf: Log likelihood values
 - theta: Parameter estimates
 - Ainvdiag: Diagonal of inverse Hessian
-- logdetA: Log determinant of Hessian</p>
+- logdetA: Log determinant of Hessian
+- prior_fallbacks: One-based (model, subject) indices of updates that used</p>
+<blockquote>
+<div><p>the prior mean and precision.</p>
+</div></blockquote>
+</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict</p>
@@ -1414,7 +1429,7 @@ value variances. See eq. 13 in Piray et at 2019.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.cbm_optim">
-<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_optim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numrep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_optim" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pycbm.</span></span><span class="sig-name descname"><span class="pre">cbm_optim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optconfig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numrep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.cbm_optim" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">

@@ -724,6 +724,7 @@ window.runMermaid = runMermaid;</script>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters">3. Update parameters of the posterior over each individual’s parameters</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-the-model-responsibilities">4. Update the model responsibilities:</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnosing-individual-fits">Diagnosing individual fits</a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#computation-dependency-graph">Computation dependency graph</a></li>
@@ -888,6 +889,23 @@ q(\mathbf m) &amp;= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha})
 <div class="math notranslate nohighlight">
 \[\hat{\theta}_{ki}^j = \frac{\overline{\theta}_{ki}}{\sqrt{\overline{V}_{ki}}}\]</div>
 <p>If <span class="math notranslate nohighlight">\(\hat d &lt; \text{tolx}\)</span> stop iteration, otherwise go to 1. Default value of covergence criterium is <span class="math notranslate nohighlight">\(\text{tolx}=0.01\)</span>. See <code class="docutils literal notranslate"><span class="pre">tolx</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to <code class="docutils literal notranslate"><span class="pre">50</span></code> iterations (see <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> in <code class="docutils literal notranslate"><span class="pre">cbm_hbi_config</span></code>).</p>
+</section>
+<section id="diagnosing-individual-fits">
+<h4>Diagnosing individual fits<a class="headerlink" href="#diagnosing-individual-fits" title="Link to this heading">#</a></h4>
+<p>Each HBI update tries the group-prior mean and the previous subject estimate as
+starting points, in addition to any configured random starts. A failed start is
+reported with the solver reason even when <code class="docutils literal notranslate"><span class="pre">verbose=False</span></code>, noting when another
+start passed the fit checks. When no start passes the optimizer,
+gradient and Hessian checks, HBI uses the group-prior mean and precision and
+issues a runtime warning. The fit profile stores one-based
+<code class="docutils literal notranslate"><span class="pre">(iteration,</span> <span class="pre">model,</span> <span class="pre">subject)</span></code> tuples in <code class="docutils literal notranslate"><span class="pre">prior_fallbacks</span></code>. After
+<code class="docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code>, <code class="docutils literal notranslate"><span class="pre">null_prior_fallbacks</span></code> records this information for the null fit.</p>
+<p>For SciPy L-BFGS-B, the generic <code class="docutils literal notranslate"><span class="pre">tol</span></code> sets both the relative objective
+tolerance and the gradient tolerance. A very tight gradient tolerance can
+make the line search continue after changes in the objective become too small
+to resolve numerically. To tune the two criteria independently, set <code class="docutils literal notranslate"><span class="pre">ftol</span></code>
+and <code class="docutils literal notranslate"><span class="pre">gtol</span></code> in the optimizer configuration. pyCBM checks the returned
+gradient against <code class="docutils literal notranslate"><span class="pre">tolgrad</span></code> and checks Hessian curvature separately.</p>
 </section>
 </section>
 <section id="computation-dependency-graph">
@@ -1083,6 +1101,7 @@ q(\mathbf m) &amp;= \text{Dir}(\mathbf{m} | \boldsymbol{\alpha})
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-parameters-of-the-posterior-over-each-individual-s-parameters">3. Update parameters of the posterior over each individual’s parameters</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#update-the-model-responsibilities">4. Update the model responsibilities:</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#check-for-convergence">5. Check for convergence</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnosing-individual-fits">Diagnosing individual fits</a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#computation-dependency-graph">Computation dependency graph</a></li>

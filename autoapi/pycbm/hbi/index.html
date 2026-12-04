@@ -354,6 +354,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi._compute_ElogpH"><code class="docutils literal notranslate"><span class="pre">_compute_ElogpH()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi._fallback_warning_context"><code class="docutils literal notranslate"><span class="pre">_fallback_warning_context()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.init_cluster_r"><code class="docutils literal notranslate"><span class="pre">init_cluster_r()</span></code></a></li>
@@ -390,46 +391,49 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi._compute_ElogpH" title="pycbm.hbi._compute_ElogpH"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_compute_ElogpH</span></code></a>(Nk, Dk, beta_k, ElogdetT_k, Etau_k, ...)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi" title="pycbm.hbi.cbm_hbi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi</span></code></a>(data, models, fcbm_maps[, fname, config, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi._fallback_warning_context" title="pycbm.hbi._fallback_warning_context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_fallback_warning_context</span></code></a>(isnull)</p></td>
+<td><p>Return (stacklevel, profile_key) for prior-fallback warnings.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi" title="pycbm.hbi.cbm_hbi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi</span></code></a>(data, models, fcbm_maps[, fname, config, ...])</p></td>
 <td><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_init" title="pycbm.hbi.cbm_hbi_init"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code></a>(flap, hyper[, limInf, initialize_r, families])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_init" title="pycbm.hbi.cbm_hbi_init"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_init</span></code></a>(flap, hyper[, limInf, initialize_r, families])</p></td>
 <td><p>Initializes the HBI algorithm.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.init_cluster_r" title="pycbm.hbi.init_cluster_r"><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_cluster_r</span></code></a>(lme, alpha0)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.init_cluster_r" title="pycbm.hbi.init_cluster_r"><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_cluster_r</span></code></a>(lme, alpha0)</p></td>
 <td><p>Init HBI by estimating the contribution of each model to each subject's</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_hbi" title="pycbm.hbi.cbm_hbi_hbi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_hbi</span></code></a>(data, user_input, inits, priors)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_hbi" title="pycbm.hbi.cbm_hbi_hbi"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_hbi</span></code></a>(data, user_input, inits, priors)</p></td>
 <td><p>Implements Hierarchical Bayesian Inference (HBI) for model fitting and</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_sumstats" title="pycbm.hbi.hbi_sumstats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_sumstats</span></code></a>(r, qh)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_sumstats" title="pycbm.hbi.hbi_sumstats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_sumstats</span></code></a>(r, qh)</p></td>
 <td><p>Calculates summary statistics of HBI.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qmutau" title="pycbm.hbi.hbi_qmutau"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qmutau</span></code></a>(pmutau, Nbar, thetabar, Sdiag)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qmutau" title="pycbm.hbi.hbi_qmutau"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qmutau</span></code></a>(pmutau, Nbar, thetabar, Sdiag)</p></td>
 <td><p>Update variational parameters for the Gaussian-Gamma distribution over mu</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qm" title="pycbm.hbi.hbi_qm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qm</span></code></a>(pm, Nbar)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qm" title="pycbm.hbi.hbi_qm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qm</span></code></a>(pm, Nbar)</p></td>
 <td><p>Updates q(m) for the Dirichlet distribution.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qHZ" title="pycbm.hbi.hbi_qHZ"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qHZ</span></code></a>(qmutau, qm, qh, thetabar, Sdiag)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qHZ" title="pycbm.hbi.hbi_qHZ"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qHZ</span></code></a>(qmutau, qm, qh, thetabar, Sdiag)</p></td>
 <td><p>Updates the variational parameters for q(H,Z), which represents the joint posterior</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qhquad" title="pycbm.hbi.hbi_qhquad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qhquad</span></code></a>(models, data, pconfig, qmutau, qh, fid, ...)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_qhquad" title="pycbm.hbi.hbi_qhquad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_qhquad</span></code></a>(models, data, pconfig, qmutau, qh, fid, ...)</p></td>
 <td><p>Updates individual posterior q(H|Z) for each subject and model.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_prog" title="pycbm.hbi.hbi_prog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_prog</span></code></a>(prog, L, alpha, thetabar, Sdiag)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_prog" title="pycbm.hbi.hbi_prog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_prog</span></code></a>(prog, L, alpha, thetabar, Sdiag)</p></td>
 <td><p>Calculates parameters for testing convergence of the HBI algorithm.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_bound" title="pycbm.hbi.hbi_bound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_bound</span></code></a>(bound, lastmodule)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.hbi_bound" title="pycbm.hbi.hbi_bound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hbi_bound</span></code></a>(bound, lastmodule)</p></td>
 <td><p>Updates the variational lower bound after each step of the HBI algorithm.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_null" title="pycbm.hbi.cbm_hbi_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code></a>(data, fname_cbm[, models])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_null" title="pycbm.hbi.cbm_hbi_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_null</span></code></a>(data, fname_cbm[, models])</p></td>
 <td><p>Implements hierarchical Bayesian inference (HBI) under the null hypothesis.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_ttest" title="pycbm.hbi.cbm_hbi_ttest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_ttest</span></code></a>(cbm, k, m[, d])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.cbm_hbi_ttest" title="pycbm.hbi.cbm_hbi_ttest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cbm_hbi_ttest</span></code></a>(cbm, k, m[, d])</p></td>
 <td><p>Uses the hierarchical errorbars computed by cbm_hbi to make an inference</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pycbm.hbi.calculate_r_k_stable" title="pycbm.hbi.calculate_r_k_stable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calculate_r_k_stable</span></code></a>(logrho, k)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pycbm.hbi.calculate_r_k_stable" title="pycbm.hbi.calculate_r_k_stable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calculate_r_k_stable</span></code></a>(logrho, k)</p></td>
 <td><p>Calculates the k-th row of the softmax probabilities for logrho columns</p></td>
 </tr>
 </tbody>
@@ -442,6 +446,12 @@
 <dt class="sig sig-object py" id="pycbm.hbi._compute_ElogpH">
 <span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">_compute_ElogpH</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">Nk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Dk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta_k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ElogdetT_k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Etau_k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Sdiag_k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thetabar_k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a_k</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi._compute_ElogpH" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pycbm.hbi._fallback_warning_context">
+<span class="sig-prename descclassname"><span class="pre">pycbm.hbi.</span></span><span class="sig-name descname"><span class="pre">_fallback_warning_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">isnull</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pycbm.hbi._fallback_warning_context" title="Link to this definition">#</a></dt>
+<dd><p>Return (stacklevel, profile_key) for prior-fallback warnings.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pycbm.hbi.cbm_hbi">
@@ -460,7 +470,9 @@ comparison. This is a wrapper around <cite>cbm_hbi_hbi</cite>.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dictionary containing the output of HBI.</p>
+<dd class="field-even"><p>Dictionary containing the output of HBI. The profile’s
+<cite>prior_fallbacks</cite> records (iteration, model, subject) indices,
+all one-based, for updates that used the prior after a fit failure.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict</p>
@@ -816,11 +828,16 @@ and N is number of subjects</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Updated individual posterior parameters containing:
+<dd class="field-even"><p><p>Updated individual posterior parameters containing:
 - logf: Log likelihood values
 - theta: Parameter estimates
 - Ainvdiag: Diagonal of inverse Hessian
-- logdetA: Log determinant of Hessian</p>
+- logdetA: Log determinant of Hessian
+- prior_fallbacks: One-based (model, subject) indices of updates that used</p>
+<blockquote>
+<div><p>the prior mean and precision.</p>
+</div></blockquote>
+</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict</p>
@@ -894,7 +911,8 @@ well.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Updated CBM structure with protected exceedance probabilities.</p>
+<dd class="field-even"><p>Updated CBM structure with protected exceedance probabilities and the
+null model’s <cite>null_prior_fallbacks</cite> in the fit profile.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict</p>
@@ -1025,6 +1043,7 @@ but avoids overflow/underflow issues with standard float precision.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functions">Functions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-contents">Module Contents</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi._compute_ElogpH"><code class="docutils literal notranslate"><span class="pre">_compute_ElogpH()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi._fallback_warning_context"><code class="docutils literal notranslate"><span class="pre">_fallback_warning_context()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi"><code class="docutils literal notranslate"><span class="pre">cbm_hbi()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.cbm_hbi_init"><code class="docutils literal notranslate"><span class="pre">cbm_hbi_init()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pycbm.hbi.init_cluster_r"><code class="docutils literal notranslate"><span class="pre">init_cluster_r()</span></code></a></li>

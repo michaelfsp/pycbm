@@ -182,12 +182,19 @@ Module Contents
                          disp : bool
                              Whether to display optimizer interim results. Default is `False`.
                          tol : {None, float}
-                             Tolerance stopping condition to pass on to the optimizer. Please
-                             note that the exact interpretation of this value by the optimizer
-                             will depend on the selected algorithm but it typically is the
-                             maximum allowed L-infinity norm of the gradient at the found
-                             optimum. If set to None, the default configuration for the optimizer
-                             interface and algorithm will be used. Default is `None`.
+                             Generic optimizer tolerance. Its interpretation depends on the
+                             algorithm. For SciPy L-BFGS-B it sets both `ftol` and `gtol`
+                             unless they are supplied explicitly. Default is `None`.
+                         ftol : {None, float}
+                             Relative objective reduction tolerance for SciPy L-BFGS-B.
+                             If omitted or None, use the optimizer's setting from `tol`
+                             or its default.
+                         gtol : {None, float}
+                             Gradient norm tolerance for SciPy BFGS, L-BFGS-B, trust-ncg,
+                             trust-exact, and trust-krylov, as well as JAXopt BFGS.
+                             If omitted or None, use the optimizer's setting from `tol`
+                             or its default. This is separate from pyCBM's `tolgrad`,
+                             which checks the gradient at the returned point.
                          inits : list
                              Initialization points for the optimization algorithm in addition
                              to the prior mean and the random inits. Default is `[]`.
