@@ -27,7 +27,10 @@ def test_cbm_hbi_null_accepts_dict_and_writes_pxp(monkeypatch):
         return {"qh": None, "r": None, "bound": None}, {"hyper": hyper}
 
     def fake_hbi_hbi(data, user_input, inits, priors):
-        return {"math": {"bound": {"bound": {"L": 0.5}}}}
+        return {
+            "math": {"bound": {"bound": {"L": 0.5}}},
+            "profile": {"prior_fallbacks": [(2, 1, 1)]},
+        }
 
     def fake_exceedance(alpha, L=np.nan, L0=np.nan, calc_pxp_bor=False):
         return {
@@ -45,3 +48,4 @@ def test_cbm_hbi_null_accepts_dict_and_writes_pxp(monkeypatch):
 
     assert np.allclose(out["output"]["protected_exceedance_prob"], np.array([0.3, 0.7]))
     assert np.isclose(out["output"]["bor"], 0.1)
+    assert out["profile"]["null_prior_fallbacks"] == [(2, 1, 1)]

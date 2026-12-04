@@ -197,6 +197,24 @@ $$
 
 If $\hat d < \text{tolx}$ stop iteration, otherwise go to 1. Default value of covergence criterium is $\text{tolx}=0.01$. See `tolx` in `cbm_hbi_config`. Additionally a maximum number of iterations over the HBI loop can be defined as an additional stopping criterium. The default value is set to `50` iterations (see `maxiter` in `cbm_hbi_config`).
 
+#### Diagnosing individual fits
+
+Each HBI update tries the group-prior mean and the previous subject estimate as
+starting points, in addition to any configured random starts. A failed start is
+reported with the solver reason even when `verbose=False`, noting when another
+start passed the fit checks. When no start passes the optimizer,
+gradient and Hessian checks, HBI uses the group-prior mean and precision and
+issues a runtime warning. The fit profile stores one-based
+`(iteration, model, subject)` tuples in `prior_fallbacks`. After
+`cbm_hbi_null`, `null_prior_fallbacks` records this information for the null fit.
+
+For SciPy L-BFGS-B, the generic `tol` sets both the relative objective
+tolerance and the gradient tolerance. A very tight gradient tolerance can
+make the line search continue after changes in the objective become too small
+to resolve numerically. To tune the two criteria independently, set `ftol`
+and `gtol` in the optimizer configuration. pyCBM checks the returned
+gradient against `tolgrad` and checks Hessian curvature separately.
+
 ### Computation dependency graph
 
 ```mermaid

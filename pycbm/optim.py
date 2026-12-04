@@ -1,3 +1,5 @@
+from collections import Counter
+
 import numpy as np
 import scipy.optimize as sciopt
 import ray
@@ -32,16 +34,29 @@ class OptimResults:
 
 
 def optim_scipy(h, init, optconfig, grad=False, hess=None, callback=None):
+    algorithm = optconfig["algorithm"].lower()
     options = {
-        "disp": optconfig["disp"],
         "maxiter": optconfig["maxiter"],
-        "eps": optconfig["eps"],
         # "eps": 1.4901161193847656e-08,
         # "finite_diff_rel_step": np.sqrt(1.4901161193847656e-08),
     }
-    if optconfig["algorithm"] == "L-BFGS-B":
+    if (
+        algorithm not in ("trust-ncg", "trust-exact", "trust-krylov")
+        and optconfig.get("eps") is not None
+    ):
+        options["eps"] = optconfig["eps"]
+    if optconfig["disp"]:
+        options["disp"] = True
+    if algorithm == "l-bfgs-b":
         # L-BFGS-B doesn't support Hessian
         hess = None
+        if optconfig.get("ftol") is not None:
+            options["ftol"] = optconfig["ftol"]
+    if (
+        algorithm in ("bfgs", "l-bfgs-b", "trust-ncg", "trust-exact", "trust-krylov")
+        and optconfig.get("gtol") is not None
+    ):
+        options["gtol"] = optconfig["gtol"]
 
     res = sciopt.minimize(
         fun=h,
@@ -87,10 +102,11 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
     else:
         value_and_grad = False
 
+    effective_tol = optconfig["tol"]
     if optconfig["algorithm"] == "LBFGS":
         solver = jaxopt.LBFGS(
             fun=h,
-            tol=optconfig["tol"],
+            tol=effective_tol,
             maxiter=optconfig["maxiter"],
             # linesearch="backtracking",
             # jit=False,
@@ -100,10 +116,17 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
             jit=optconfig["jaxopt_jit"],
         )
 
-    elif optconfig["algorithm"] == "BFGS":
+    elif optconfig["algorithm"].lower() == "bfgs":
+        gtol = optconfig.get("gtol")
+        if gtol is not None:
+            effective_tol = gtol
+        elif optconfig.get("tol") is not None:
+            effective_tol = optconfig["tol"]
+        else:
+            effective_tol = 1e-6
         solver = jaxopt.BFGS(
             fun=h,
-            tol=optconfig.get("gtol", 1e-6),
+            tol=effective_tol,
             maxiter=optconfig.get("maxiter", 200),
             # linesearch="backtracking",
             # jit=False,
@@ -180,12 +203,11 @@ def optim_jaxopt(h, init, optconfig, grad=False, hess=None, callback=None):
             else:
                 res.H = np.nan
     else:
-        if optconfig["tol"]:
-            if jnp.isfinite(optconfig["tol"]):
-                if state.error < optconfig["tol"]:
-                    res.success = True
-                else:
-                    res.success = False
+        if effective_tol is not None:
+            if jnp.isfinite(effective_tol):
+                res.success = bool(
+                    jnp.isfinite(state.error) and state.error <= effective_tol
+                )
         else:
             # WARNING: we label success = True in cases where tol is None or -jnp.inf
             res.success = True
@@ -399,7 +421,7 @@ def optim_pdfo(h, init, optconfig=None, callback=None):
     return res
 
 
-def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1):
+def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=None):
     # Warm up the optimization function with a dummy input to ensure compilation is
     # ready before optimization starts and avoid errors inside optim_jaxopt
     # if optconfig["inferface"] == "jaxopt":
@@ -421,8 +443,32 @@ def cbm_optim(h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=
     )
 
 
+def _failure_reason(result):
+    message = str(getattr(result, "message", "") or "").strip()
+    return message or f"optimizer status {getattr(result, 'status', 'unknown')}"
+
+
+def _log_optimization_attempts(failures, attempted, flag, verbose, fid):
+    if failures:
+        reasons = "; ".join(f"{count} × {reason}" for reason, count in failures.items())
+        message = (
+            f"The optimizer reported failure for {sum(failures.values())} of "
+            f"{attempted} starts ({reasons})."
+        )
+        if flag == 1:
+            message += " A different start passed the fit checks."
+        logging(True, fid, message + "\n")
+
+    if flag == 0:
+        logging(verbose, fid, f"No eligible mode was found after {attempted} starts.\n")
+    elif flag == 0.5:
+        logging(
+            verbose, fid, f"No mode met the gradient tolerance after {attempted} starts.\n"
+        )
+
+
 def cbm_optim_single_process(
-    h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1
+    h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=None
 ):
     """
     parameters:
@@ -469,7 +515,7 @@ def cbm_optim_single_process(
     P = []
     NLL = []
     k = 0
-    failed_init_count = 0
+    failures = Counter()
 
     while (
         k < numrep
@@ -497,11 +543,9 @@ def cbm_optim_single_process(
                     hess=hess,
                     callback=callback,
                 )
-            except ValueError:
-                # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
-                # TODO: handle that more explicitly or at least report how many failed attempts there have been
-                # one way would be to set maximal trust radius params, etc.
-                failed_init_count += 1
+            except ValueError as exc:
+                # Some solvers raise when a trial point has invalid derivatives.
+                failures[f"ValueError: {exc}"] += 1
                 continue
 
         elif optconfig["interface"] == "jaxopt":
@@ -550,7 +594,7 @@ def cbm_optim_single_process(
 
         if not res.success:
             # in case the optimizer didn't deem the optimization successful we skip it
-            failed_init_count += 1
+            failures[_failure_reason(res)] += 1
             continue
 
         sumG = np.mean(np.abs(res.jac))
@@ -609,7 +653,7 @@ def cbm_optim_single_process(
 
         elif hasattr(res, "hess_inv"):
             # Otherwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
-            if optconfig["algorithm"] == "L-BFGS-B":
+            if optconfig["algorithm"].lower() == "l-bfgs-b":
                 # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
                 res.hess_inv = res.hess_inv.todense()
             try:
@@ -678,27 +722,13 @@ def cbm_optim_single_process(
         #     )
         #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
 
-    if failed_init_count > 0:
-        print("{} / {} initializations failed.\n".format(failed_init_count, k))
-
-    if flag == 0:
-        logging(
-            optconfig["verbose"],
-            fid,
-            f"--- No positive Hessian found in spite of {k} initializations.\n",
-        )
-    elif flag == 0.5:
-        logging(
-            optconfig["verbose"],
-            fid,
-            f"--- Positive Hessian found, but not a good gradient in spite of {k} initializations.\n",
-        )
+    _log_optimization_attempts(failures, k, flag, optconfig["verbose"], fid)
 
     return tx, F, H, G, flag, k, P, NLL
 
 
 def cbm_optim_parallel_inits(
-    h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=1
+    h, optconfig, rng, grad=False, hess=None, numrep=1, init0=[], fid=None
 ):
     """
     parameters:
@@ -734,7 +764,7 @@ def cbm_optim_parallel_inits(
     P = []
     NLL = []
     k = 0
-    failed_init_count = 0
+    failures = Counter()
 
     cbm_optim_res = []
     while (
@@ -803,16 +833,10 @@ def cbm_optim_parallel_inits(
 
         res, H_tmp, ishesspos = cbm_optim_res[k]
 
-        if res is None:
-            # in case the optimization crashed with a ValueError we skip it
-            k += 1
-            failed_init_count += 1
-            continue
-
-        elif not res.success:
+        if not res.success:
             # in case the optimizer didn't deem the optimization successful we skip it too
             k += 1
-            failed_init_count += 1
+            failures[_failure_reason(res)] += 1
             continue
 
         else:
@@ -861,21 +885,7 @@ def cbm_optim_parallel_inits(
         #     )
         #     logging(optconfig["verbose"], fid, f"---    {str(e)}\n")
 
-    if failed_init_count > 0:
-        print("{} / {} initializations failed.\n".format(failed_init_count, k))
-
-    if flag == 0:
-        logging(
-            optconfig["verbose"],
-            fid,
-            f"--- No positive Hessian found in spite of {k} initializations.\n",
-        )
-    elif flag == 0.5:
-        logging(
-            optconfig["verbose"],
-            fid,
-            f"--- Positive Hessian found, but not a good gradient in spite of {k} initializations.\n",
-        )
+    _log_optimization_attempts(failures, k, flag, optconfig["verbose"], fid)
 
     return tx, F, H, G, flag, k, P, NLL
 
@@ -920,12 +930,9 @@ def cbm_optim_shard(
                 hess=hess,
                 callback=callback,
             )
-        except ValueError:
-            # some algorithms, such as 'trust-exact' can crash in searching for candidate minima if the hessian can't be evaluated at that point
-            # TODO: handle that more explicitly or at least report how many failed attempts there have been
-            # one way would be to set maximal trust radius params, etc.
-            # breakpoint()
-            return None
+        except ValueError as exc:
+            res = sciopt.OptimizeResult(success=False, message=f"ValueError: {exc}")
+            return res, None, False
 
     elif optconfig["interface"] == "jaxopt":
         if not grad:
@@ -1029,7 +1036,7 @@ def cbm_optim_shard(
 
         elif hasattr(res, "hess_inv"):
             # Otherwise we have it from the optimizer. BFGS/L-BFGS-B returns the inverse of the Hessian so we need to invert it
-            if optconfig["algorithm"] == "L-BFGS-B":
+            if optconfig["algorithm"].lower() == "l-bfgs-b":
                 # L-BFGS-B returns the inverse of the hessian in a sparse array so we need to cast it to a dense array first
                 res.hess_inv = res.hess_inv.todense()
             try:

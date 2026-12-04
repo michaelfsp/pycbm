@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycbm"
-version = "1.0.0"
+version = "1.0.1"
 description = "Python implementation of Hierarchical Bayesian Inference (HBI) and Computational & Behavioral Modeling"
 readme = "README.md"
 license = { file = "LICENSE" }

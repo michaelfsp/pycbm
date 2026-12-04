@@ -1,6 +1,7 @@
 import datetime
 import pickle
 import time
+import warnings
 from functools import partial
 
 import numpy as np
@@ -647,6 +648,16 @@ def cbm_lap(data, model, prior, fname="", pconfig=None):
             lme.append(loglik_n + 0.5 * d * np.log(2 * np.pi) - 0.5 * logdetAn)
 
             # Further calculations as in MATLAB code, adapted to Python
+
+    failed_checks = sum(flag != 1 for flag in flags)
+    if failed_checks:
+        warnings.warn(
+            f"Laplace fitting returned {failed_checks} of {N} subjects without "
+            f"passing all optimization checks. Used the prior for {flags.count(0)}. "
+            "See profile['optim']['flag'] for subject-level results.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
 
     telapsed = time.time() - start_timer
     if pconfig["save_data"]:

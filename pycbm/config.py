@@ -1,5 +1,6 @@
-import datetime
 import copy
+import datetime
+from numbers import Real
 
 import numpy as np
 
@@ -253,12 +254,19 @@ def cbm_optim_config(d, optconfig=None):
             disp : bool
                 Whether to display optimizer interim results. Default is `False`.
             tol : {None, float}
-                Tolerance stopping condition to pass on to the optimizer. Please
-                note that the exact interpretation of this value by the optimizer
-                will depend on the selected algorithm but it typically is the
-                maximum allowed L-infinity norm of the gradient at the found
-                optimum. If set to None, the default configuration for the optimizer
-                interface and algorithm will be used. Default is `None`.
+                Generic optimizer tolerance. Its interpretation depends on the
+                algorithm. For SciPy L-BFGS-B it sets both `ftol` and `gtol`
+                unless they are supplied explicitly. Default is `None`.
+            ftol : {None, float}
+                Relative objective reduction tolerance for SciPy L-BFGS-B.
+                If omitted or None, use the optimizer's setting from `tol`
+                or its default.
+            gtol : {None, float}
+                Gradient norm tolerance for SciPy BFGS, L-BFGS-B, trust-ncg,
+                trust-exact, and trust-krylov, as well as JAXopt BFGS.
+                If omitted or None, use the optimizer's setting from `tol`
+                or its default. This is separate from pyCBM's `tolgrad`,
+                which checks the gradient at the returned point.
             inits : list
                 Initialization points for the optimization algorithm in addition
                 to the prior mean and the random inits. Default is `[]`.
@@ -305,6 +313,8 @@ def cbm_optim_config(d, optconfig=None):
         "objective_limit": -1e-10,
         "maxiter": 400,
         "tol": None,
+        "ftol": None,
+        "gtol": None,
         "eps": None,
         "disp": False,  # display optimizer interim results
         "range": np.array(
@@ -365,6 +375,28 @@ def cbm_optim_config(d, optconfig=None):
         raise ValueError("Gradient must be 'on' or 'off'")
     if optconfig["hessian"].lower() not in ["on", "off"]:
         raise ValueError("Hessian must be 'on' or 'off'")
+    interface = optconfig["interface"].lower()
+    algorithm = optconfig["algorithm"].lower()
+    ftol_supported = interface == "scipy" and algorithm == "l-bfgs-b"
+    gtol_supported = (
+        interface == "scipy"
+        and algorithm in ("bfgs", "l-bfgs-b", "trust-ncg", "trust-exact", "trust-krylov")
+    ) or (interface == "jaxopt" and algorithm == "bfgs")
+    for key, supported in (("ftol", ftol_supported), ("gtol", gtol_supported)):
+        value = optconfig.get(key)
+        if value is not None:
+            if not supported:
+                raise ValueError(
+                    f"{key} is not supported for interface '{optconfig['interface']}' "
+                    f"with algorithm '{optconfig['algorithm']}'."
+                )
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, Real)
+                or not np.isfinite(value)
+                or value < 0
+            ):
+                raise ValueError(f"{key} must be a finite nonnegative number or None.")
     if not valid_range(d, optconfig["range"]):
         raise ValueError("Invalid range configuration")
 

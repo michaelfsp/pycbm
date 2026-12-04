@@ -1,5 +1,6 @@
 import datetime
 import functools
+import inspect
 import itertools
 import os
 import pickle
@@ -31,6 +32,29 @@ def _compute_ElogpH(Nk, Dk, beta_k, ElogdetT_k, Etau_k, Sdiag_k, thetabar_k, a_k
     )
 
 
+def _fallback_warning_context(isnull):
+    """Return (stacklevel, profile_key) for prior-fallback warnings."""
+    hbi_file = os.path.realpath(__file__)
+    called_via_null = False
+    stacklevel = 1
+    frame = inspect.currentframe()
+    try:
+        frame = frame.f_back if frame is not None else None
+        while frame is not None:
+            if os.path.realpath(frame.f_code.co_filename) != hbi_file:
+                break
+            if frame.f_code.co_name == "cbm_hbi_null":
+                called_via_null = True
+            stacklevel += 1
+            frame = frame.f_back
+    finally:
+        del frame
+    profile_key = (
+        "null_prior_fallbacks" if (isnull and called_via_null) else "prior_fallbacks"
+    )
+    return stacklevel, profile_key
+
+
 def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None):
     """
     Implements Hierarchical Bayesian Inference (HBI) for model fitting and
@@ -54,7 +78,9 @@ def cbm_hbi(data, models, fcbm_maps, fname=None, config=None, optimconfigs=None)
     Returns
     -------
     dict
-        Dictionary containing the output of HBI.
+        Dictionary containing the output of HBI. The profile's
+        `prior_fallbacks` records (iteration, model, subject) indices,
+        all one-based, for updates that used the prior after a fit failure.
     """
     # Default configurations and hyperparameters
     if config is None:
@@ -519,6 +545,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
     prog = [{"L": bound["bound"]["L"], "alpha": pm["alpha"], "x": np.nan}]
     terminate = False
     iter = 0
+    prior_fallbacks = []
 
     math = []
     while not terminate and iter <= maxiter:
@@ -537,6 +564,9 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         # 3: Update individual posteriors
         qhquad = hbi_qhquad(
             models, data, config["optconfigs"], qmutau, qhquad, fid, opt_parallel
+        )
+        prior_fallbacks.extend(
+            (iter, model, subject) for model, subject in qhquad["prior_fallbacks"]
         )
 
         # 4: Update responsibilities
@@ -610,6 +640,18 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
         )
 
     math = math[-1]
+    if prior_fallbacks:
+        first_iter, first_model, first_subject = prior_fallbacks[0]
+        fit_name = "Null HBI" if isnull else "HBI"
+        stacklevel, profile_key = _fallback_warning_context(isnull)
+        warnings.warn(
+            f"{fit_name} used prior means and precisions for {len(prior_fallbacks)} "
+            "subject-model updates after optimization failed its checks "
+            f"(first at iteration {first_iter}, model {first_model}, "
+            f"subject {first_subject}). See profile['{profile_key}'] for all updates.",
+            RuntimeWarning,
+            stacklevel=stacklevel,
+        )
 
     # Final steps: Calculating hierarchical errorbars,
     # exceedance probabilities, creating output structure
@@ -674,6 +716,7 @@ def cbm_hbi_hbi(data, user_input, inits, priors):
             "optconfigs"
         ],  # Assuming this structure matches your Python version
         "hyper": hyper,
+        "prior_fallbacks": prior_fallbacks,
     }
 
     # test whether user_input["models"] is pickleable. pickling tends to fail with JAX models
@@ -1123,6 +1166,8 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
         - theta: Parameter estimates
         - Ainvdiag: Diagonal of inverse Hessian
         - logdetA: Log determinant of Hessian
+        - prior_fallbacks: One-based (model, subject) indices of updates that used
+          the prior mean and precision.
     """
     N = len(data)
     K = len(models)
@@ -1202,6 +1247,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
 
     Ainvdiag = [None] * K
     logdetA = np.nan * np.ones((K, N))
+    prior_fallbacks = []
     for k in range(K):
         Ainvdiag[k] = [None] * N
         for n in range(N):
@@ -1209,6 +1255,7 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
             #     for k in range(K):
             if flag[k, n] < 1:
                 # if no good gradient found(i.e. optimization wasn't successful), use the prior values for this subject-model
+                prior_fallbacks.append((k + 1, n + 1))
                 theta_n = priors[k]["mean"]
                 logf[k, n], _, _ = cbm_loggaussian(
                     theta_n,
@@ -1229,8 +1276,13 @@ def hbi_qhquad(models, data, pconfig, qmutau, qh, fid, opt_parallel):
 
     for k in range(len(theta)):
         theta[k] = np.array(theta[k])
-    qh_new = {"logf": logf, "theta": theta, "Ainvdiag": Ainvdiag, "logdetA": logdetA}
-    return qh_new
+    return {
+        "logf": logf,
+        "theta": theta,
+        "Ainvdiag": Ainvdiag,
+        "logdetA": logdetA,
+        "prior_fallbacks": prior_fallbacks,
+    }
 
 
 def hbi_prog(prog, L, alpha, thetabar, Sdiag):
@@ -1391,7 +1443,8 @@ def cbm_hbi_null(data, fname_cbm, models=None):
     Returns
     -------
     dict
-        Updated CBM structure with protected exceedance probabilities.
+        Updated CBM structure with protected exceedance probabilities and the
+        null model's `null_prior_fallbacks` in the fit profile.
     """
     inputisfile = False
     if isinstance(fname_cbm, dict):
@@ -1469,6 +1522,9 @@ def cbm_hbi_null(data, fname_cbm, models=None):
     # Update cbm
     cbm["output"]["protected_exceedance_prob"] = cbm["exceedance"]["pxp"]
     cbm["output"]["bor"] = cbm["exceedance"]["bor"]
+    cbm.setdefault("profile", {})["null_prior_fallbacks"] = (
+        cbm0.get("profile", {}).get("prior_fallbacks", [])
+    )
     if inputisfile:
         with open(fname, "wb") as f:
             pickle.dump(cbm, f)
